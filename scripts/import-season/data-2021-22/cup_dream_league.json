@@ -66,7 +66,11 @@
       "home_score": 3,
       "away_score": 2,
       "played_on": null,
-      "source_row": 9
+      "source_row": 9,
+      "home_gf": 4,
+      "home_ga": 1,
+      "away_gf": 4,
+      "away_ga": 2
     },
     {
       "competition": "dream_league_cup",
@@ -79,7 +83,11 @@
       "home_score": 1,
       "away_score": 4,
       "played_on": null,
-      "source_row": 10
+      "source_row": 10,
+      "home_gf": 1,
+      "home_ga": 0,
+      "away_gf": 4,
+      "away_ga": 0
     },
     {
       "competition": "dream_league_cup",
@@ -92,7 +100,11 @@
       "home_score": 1,
       "away_score": 0,
       "played_on": null,
-      "source_row": 11
+      "source_row": 11,
+      "home_gf": 5,
+      "home_ga": 4,
+      "away_gf": 2,
+      "away_ga": 2
     },
     {
       "competition": "dream_league_cup",
@@ -105,7 +117,11 @@
       "home_score": 0,
       "away_score": 1,
       "played_on": null,
-      "source_row": 12
+      "source_row": 12,
+      "home_gf": 2,
+      "home_ga": 2,
+      "away_gf": 2,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -118,7 +134,11 @@
       "home_score": 6,
       "away_score": 0,
       "played_on": null,
-      "source_row": 19
+      "source_row": 19,
+      "home_gf": 6,
+      "home_ga": 0,
+      "away_gf": 0,
+      "away_ga": 0
     },
     {
       "competition": "dream_league_cup",
@@ -131,7 +151,11 @@
       "home_score": 0,
       "away_score": 1,
       "played_on": null,
-      "source_row": 20
+      "source_row": 20,
+      "home_gf": 1,
+      "home_ga": 1,
+      "away_gf": 2,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -144,9 +168,13 @@
       "home_score": 0,
       "away_score": -1,
       "played_on": null,
-      "source_row": 23
+      "source_row": 23,
+      "home_gf": 1,
+      "home_ga": 1,
+      "away_gf": 0,
+      "away_ga": 1
     }
   ],
   "count": 10,
-  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) when recovered from Excel dumps"
+  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) from Excel"
 }

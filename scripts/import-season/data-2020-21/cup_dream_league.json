@@ -66,7 +66,11 @@
       "home_score": 2,
       "away_score": 1,
       "played_on": null,
-      "source_row": 8
+      "source_row": 8,
+      "home_gf": 2,
+      "home_ga": 0,
+      "away_gf": 2,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -79,7 +83,11 @@
       "home_score": 0,
       "away_score": 0,
       "played_on": null,
-      "source_row": 9
+      "source_row": 9,
+      "home_gf": 0,
+      "home_ga": 0,
+      "away_gf": 2,
+      "away_ga": 2
     },
     {
       "competition": "dream_league_cup",
@@ -92,7 +100,28 @@
       "home_score": 6,
       "away_score": 1,
       "played_on": null,
-      "source_row": 10
+      "source_row": 10,
+      "home_gf": 6,
+      "home_ga": 0,
+      "away_gf": 3,
+      "away_ga": 2
+    },
+    {
+      "competition": "dream_league_cup",
+      "round_name": "2nd Round Replay",
+      "slot": "Game 3 Replay",
+      "home_team": "ERIMUS",
+      "away_team": "SHEFSPANYOL",
+      "home_name": "ERIMUS",
+      "away_name": "SHEFSPANYOL",
+      "home_score": 1,
+      "away_score": -1,
+      "home_gf": 2,
+      "home_ga": 1,
+      "away_gf": 0,
+      "away_ga": 1,
+      "played_on": null,
+      "source_row": 13
     },
     {
       "competition": "dream_league_cup",
@@ -105,7 +134,11 @@
       "home_score": 3,
       "away_score": 0,
       "played_on": null,
-      "source_row": 17
+      "source_row": 17,
+      "home_gf": 3,
+      "home_ga": 0,
+      "away_gf": 3,
+      "away_ga": 3
     },
     {
       "competition": "dream_league_cup",
@@ -118,7 +151,11 @@
       "home_score": -1,
       "away_score": 0,
       "played_on": null,
-      "source_row": 18
+      "source_row": 18,
+      "home_gf": 2,
+      "home_ga": 3,
+      "away_gf": 2,
+      "away_ga": 2
     },
     {
       "competition": "dream_league_cup",
@@ -131,9 +168,13 @@
       "home_score": 1,
       "away_score": 3,
       "played_on": null,
-      "source_row": 21
+      "source_row": 21,
+      "home_gf": 3,
+      "home_ga": 2,
+      "away_gf": 4,
+      "away_ga": 1
     }
   ],
-  "count": 9,
-  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) when recovered from Excel dumps"
+  "count": 10,
+  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) from Excel"
 }

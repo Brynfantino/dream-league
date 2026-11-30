@@ -2,12 +2,10 @@
 """
 Backfill home_gf/home_ga/away_gf/away_ga on archived cup_dream_league.json ties.
 
-Source: Cup sheet row dumps recovered from the historical Excel import transcript.
-Excel layout per side is always Team | Points (net GF−GA) | (GF-GA) — column order
-of the paren string vs net varies by season (see LAYOUT notes below).
+Source: Cup sheet dumps from DreamLeague season Excel (Team | Points | (GF-GA) per
+side; column order of points vs paren string varies by season).
 
-Historical workbooks are not in-repo; this script encodes the verified dumps so
-Cup History can show real scorelines without re-reading xlsx.
+DUMPS are the verified Game rows; re-run after updating DUMPS when workbooks change.
 """
 
 from __future__ import annotations
@@ -35,32 +33,65 @@ def parse_gf_ga(val) -> tuple[int, int] | None:
 # Raw Game rows: (slot, home, home_a, home_b, away, away_a, away_b)
 # home_a/home_b are the two score cells (order varies); we pick paren + net.
 DUMPS: dict[str, list[tuple]] = {
-  # Variant C: home | '(gf-ga) net' | '(gf-ga) net' | away  — peek only (partial)
+  # Variant C: home | '(gf-ga) net' | '(gf-ga) net' | away
   "2020-21": [
     ("Game 1", "Robs Rovers", "(3-0) 3", "(0-1) -1", "Rash in the Attic", None, None),
     ("Game 2", "Shefspanyol", "(2-0) 2", "(0-1) -1", "Show me the Mane", None, None),
     ("Game 3", "Erimus", "(1-0) 1", "(1-0) 1", "Shefspanyol", None, None),
+    ("Game 4", "Amalga Santos", "(2-0) 2", "(2-1) 1", "FC Wales", None, None),
+    ("Game 5", "Los Borrachos", "(0-0) 0", "(2-2) 0", "Yorkshire Pirlo", None, None),
+    ("Game 6", "Durham Dynamo", "(6-0) 6", "(3-2) 1", "Robs Rovers", None, None),
+    # Sheet row 13: unlabeled 2nd Round Replay (prior extract skipped — inserted below)
+    ("Game 3 Replay", "Erimus", "(2-1) 1", "(0-1) -1", "Shefspanyol", None, None),
+    ("Game 7", "Erimus", "(3-0) 3", "(3-3) 0", "Amalga Santos", None, None),
+    ("Game 8", "Yorkshire Pirlo", "(2-3) -1", "(2-2) 0", "Durham Dynamo", None, None),
+    ("Game 9", "Erimus", "(3-2) 1", "(4-1) 3", "Durham Dynamo", None, None),
   ],
-  # Variant B: home | net | (GF-GA) | away | net | (GF-GA) — peek only
+  # Variant B: home | net | (GF-GA) | away | net | (GF-GA)
   "2021-22": [
     ("Game 1", "ERIMUS", 3, "(3-0)", "ROBS ROVERS", 4, "(4-0)"),
     ("Game 2", "ALPEN FLAGE", 0, "(0-0)", "DREAMVILLE", 1, "(2-1)"),
     ("Game 3", "HALF A HARPER FC", 1, "(1-0)", "RASH IN THE ATTIC", 0, "(0-0)"),
+    ("Game 4", "SPORTING HOOF", 3, "(4-1)", "SHEFSPANYOL", 2, "(4-2)"),
+    ("Game 5", "MICHU IN DE GEA BAR", 1, "(1-0)", "NUTMEG UTD", 4, "(4-0)"),
+    ("Game 6", "DREAMVILLE", 1, "(5-4)", "DYNAMO DURHAM", 0, "(2-2)"),
+    ("Game 7", "HALF A HARPER FC", 0, "(2-2)", "ROBS ROVERS", 1, "(2-1)"),
+    ("Game 8", "ROBS ROVERS", 6, "(6-0)", "SPORTING HOOF", 0, "(0-0)"),
+    ("Game 9", "DREAMVILLE", 0, "(1-1)", "NUTMEG UTD", 1, "(2-1)"),
+    ("Game 10", "ROBS ROVERS", 0, "(1-1)", "NUTMEG UTD", -1, "(0-1)"),
   ],
-  # Variant A: home | (GF-GA) | net | away | (GF-GA) | net — peek only
+  # Variant A: home | (GF-GA) | net | away | (GF-GA) | net
   "2022-23": [
     ("Game 1", "MICHU IN DE GEA BAR", "(4 - 1)", 3, "NUTMEG UTD", "(3 - 0)", 3),
     ("Game 2", "TIKI TAKA FC", "(0 - 0)", 0, "SHEFSPANYOL", "(1 - 1)", 0),
     ("Game 3", "HALF-A-HARPER FC", "(1 - 0)", 1, "DURHAM DYNAMO", "(6 - 1)", 5),
     ("Game 4", "SPORTING HOOF", "(1 - 0)", 1, "DUGGAN'S DREAMERS", "(1 - 1)", 0),
+    ("Game 5", "RASH IN THE ATTIC", "(1 - 2)", -1, "ALPENFLAGE", "(1 - 0)", 1),
+    ("Game 6", "ALPENFLAGE", "(0 - 0)", 0, "ROBS ROVERS", "(1 - 1)", 0),
+    ("Game 7", "SPORTING HOOF", "(5 - 1)", 4, "SHEFSPANYOL", "(4 - 2)", 2),
+    ("Game 8", "DREAMVILLE", "(2 - 0)", 2, "ERIMUS", "(2 - 0)", 2),
+    ("Game 9", "MICHU IN DE GEA BAR", "(3 - 2)", 1, "DURHAM DYNAMO", "(6 - 0)", 6),
+    ("Game 10", "ERIMUS", "(3 - 2)", 1, "DREAMVILLE", "(8 - 1)", 7),
+    ("Game 11", "ROBS ROVERS", "(2 - 1)", 1, "DYNAMO DURHAM", "(5 - 3)", 2),
+    ("Game 12", "SPORTING HOOF", "(4 - 4)", 0, "DREAMVILLE", "(3 - 1)", 2),
+    ("Game 13", "DYNAMO DURHAM", "(4 - 2)", 2, "DREAMVILLE", "(3 - 0)", 3),
   ],
   "2023-24": [
     ("Game 1", "DREAMVILLE", "(0 - 1)", -1, "ONE AND A HALF HARPER FC", "(2 - 4)", -2),
     ("Game 2", "SHEFSPANYOL", "(5 - 0)", 5, "DUGGANS DREAMERS", "(2 - 2)", 0),
     ("Game 3", "NUTMEG UTD", "(1 - 0)", 1, "ERIMUS", "(4 - 2)", 2),
     ("Game 4", "MICHU IN DE GEA BAR", "(3 - 1)", 2, "TIKI TAKA FC", "(3 - 1)", 2),
+    ("Game 5", "RASH IN THE ATTIC", "(3 - 0)", 3, "DURHAM DYNAMO", "(2 - 2)", 0),
+    ("Game 6", "CHARLIE'S ANGELS", "(1 - 2)", -1, "SPORTING HOOF", "(1 - 0)", 1),
+    ("Game 7", "MICHU IN DE GEA BAR", "(3 - 0)", 3, "TIKI TAKA FC", "(0 - 0)", 0),
+    ("Game 8", "CASEMIGOS", "(0 - 0)", 0, "ERIMUS", "(2 - 2)", 0),
+    ("Game 9", "SHEFSPANYOL", "(5 - 0)", 5, "RASH IN THE ATTIC", "(1 - 0)", 1),
+    ("Game 10", "DREAMVILLE", "(2 - 2)", 0, "SPORTING HOOF", "(3 - 1)", 2),
+    ("Game 11", "MICHU IN DE GEA BAR", "(3 - 1)", 2, "ROBS ROVERS", "(2 - 0)", 2),
+    ("Game 12", "ERIMUS", "(1 - 1)", 0, "MICHU IN DE GEA BAR", "(0 - 1)", -1),
+    ("Game 13", "SHEFSPANYOL", "(4 - 1)", 3, "SPORTING HOOF", "(2 - 2)", 0),
+    ("Game 14", "ERIMUS", "(0 - 1)", -1, "SHEFSPANYOL", "(1 - 1)", 0),
   ],
-  # Full sheets
   "2024-25": [
     ("Game 1", "ONE AND A HALF A HARPER FC", "(2 - 0)", 2, "DYNAMO DURHAM", "(0 - 0)", 0),
     ("Game 2", "NUTMEG UTD", "(1 - 1)", 0, "SHEFSPANYOL", "(2 - 4)", -2),
@@ -143,8 +174,45 @@ def dump_index(rows: list[tuple]) -> dict[str, dict]:
   return out
 
 
+def ensure_2020_21_replay(data: dict) -> None:
+  """Prior extract skipped the unlabeled 2nd Round Replay row on the Cup sheet."""
+  if any(t.get("slot") == "Game 3 Replay" for t in data["ties"]):
+    return
+  info = dump_index(DUMPS["2020-21"])["Game 3 Replay"]
+  replay = {
+    "competition": "dream_league_cup",
+    "round_name": "2nd Round Replay",
+    "slot": "Game 3 Replay",
+    "home_team": "ERIMUS",
+    "away_team": "SHEFSPANYOL",
+    "home_name": "ERIMUS",
+    "away_name": "SHEFSPANYOL",
+    "home_score": info["home_net"],
+    "away_score": info["away_net"],
+    "home_gf": info["home_gf"],
+    "home_ga": info["home_ga"],
+    "away_gf": info["away_gf"],
+    "away_ga": info["away_ga"],
+    "played_on": None,
+    "source_row": 13,
+  }
+  # Insert after last 2nd Round tie (before Semi-Finals).
+  insert_at = next(
+    (
+      i + 1
+      for i, t in enumerate(data["ties"])
+      if t.get("round_name") == "2nd Round" and t.get("slot") == "Game 6"
+    ),
+    len(data["ties"]),
+  )
+  data["ties"].insert(insert_at, replay)
+  data["count"] = len(data["ties"])
+
+
 def enrich_file(path: Path, dumps: list[tuple]) -> tuple[int, int]:
   data = json.loads(path.read_text())
+  if path.parent.name == "data-2020-21":
+    ensure_2020_21_replay(data)
   by_slot = dump_index(dumps)
   matched = 0
   for tie in data["ties"]:
@@ -166,8 +234,6 @@ def enrich_file(path: Path, dumps: list[tuple]) -> tuple[int, int]:
         raise SystemExit(
           f"{path}: {slot} away net mismatch archive={tie['away_score']} dump={info['away_net']}"
         )
-    if info["home_gf"] - info["home_ga"] != (info["home_net"] if info["home_net"] is not None else info["home_gf"] - info["home_ga"]):
-      pass  # already consistent by construction
     tie["home_gf"] = info["home_gf"]
     tie["home_ga"] = info["home_ga"]
     tie["away_gf"] = info["away_gf"]
@@ -175,7 +241,7 @@ def enrich_file(path: Path, dumps: list[tuple]) -> tuple[int, int]:
     matched += 1
   data["score_semantics"] = (
     "home_score/away_score = weekend net points (GF−GA); "
-    "home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) when recovered from Excel dumps"
+    "home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) from Excel"
   )
   path.write_text(json.dumps(data, indent=2) + "\n")
   return matched, len(data["ties"])
@@ -192,7 +258,7 @@ def main() -> None:
     print(f"{slug}: enriched {m}/{t}")
     total_m += m
     total_t += t
-  print(f"done {total_m} ties enriched")
+  print(f"done {total_m} ties enriched across {total_t} archive ties")
 
 
 if __name__ == "__main__":

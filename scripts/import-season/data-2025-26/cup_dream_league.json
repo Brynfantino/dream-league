@@ -310,5 +310,5 @@
     }
   ],
   "count": 16,
-  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) when recovered from Excel dumps"
+  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) from Excel"
 }

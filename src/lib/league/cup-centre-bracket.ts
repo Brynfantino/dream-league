@@ -83,7 +83,21 @@ export function nestReplays(ties: CupCentreTieView[]): CupCentreTieView[] {
         replay.winner_side &&
         (!parent.winner_side || parent.status === "replay_needed")
       ) {
-        parent.winner_side = replay.winner_side;
+        // Replays sometimes swap home/away vs the primary — map by team name.
+        const replayWinnerName =
+          replay.winner_side === "home"
+            ? replay.home?.name
+            : replay.away?.name;
+        const norm = (n: string | null | undefined) =>
+          (n ?? "").trim().toLowerCase();
+        const rw = norm(replayWinnerName);
+        if (rw && norm(parent.home?.name) === rw) {
+          parent.winner_side = "home";
+        } else if (rw && norm(parent.away?.name) === rw) {
+          parent.winner_side = "away";
+        } else {
+          parent.winner_side = replay.winner_side;
+        }
         parent.advancement_reason = replay.advancement_reason;
         parent.advancement_label = replay.advancement_label;
         if (parent.status === "replay_needed" || parent.status === "played") {
