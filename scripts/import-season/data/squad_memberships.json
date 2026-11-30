@@ -1636,11 +1636,11 @@
       "source_row": 197
     },
     {
-      "id": "WEETABIX 2 LONG FC::VIRGIL VAN DJIK::LIVERPOOL::r198",
+      "id": "WEETABIX 2 LONG FC::VIRGIL VAN DIJK::LIVERPOOL::r198",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
-      "player_key": "VIRGIL VAN DJIK::LIVERPOOL",
-      "player_name": "VIRGIL VAN DJIK",
+      "player_key": "VIRGIL VAN DIJK::LIVERPOOL",
+      "player_name": "VIRGIL VAN DIJK",
       "club": "LIVERPOOL",
       "position": "DEF",
       "acquired_how": "auction",
@@ -1772,11 +1772,11 @@
       "source_row": 208
     },
     {
-      "id": "WEETABIX 2 LONG FC::ALEKSANDER ISAK::LIVERPOOL::r209",
+      "id": "WEETABIX 2 LONG FC::ALEXANDER ISAK::LIVERPOOL::r209",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
-      "player_key": "ALEKSANDER ISAK::LIVERPOOL",
-      "player_name": "ALEKSANDER ISAK",
+      "player_key": "ALEXANDER ISAK::LIVERPOOL",
+      "player_name": "ALEXANDER ISAK",
       "club": "LIVERPOOL",
       "position": "FWD",
       "acquired_how": "auction",
@@ -3081,11 +3081,11 @@
       "source_row": 367
     },
     {
-      "id": "ATLETICO DEC::YOANNE WISSA::NEWCASTLE::r368",
+      "id": "ATLETICO DEC::YOANE WISSA::NEWCASTLE::r368",
       "team": "ATLETICO DEC",
       "manager": "CHARLIE, ELIO & DAVE",
-      "player_key": "YOANNE WISSA::NEWCASTLE",
-      "player_name": "YOANNE WISSA",
+      "player_key": "YOANE WISSA::NEWCASTLE",
+      "player_name": "YOANE WISSA",
       "club": "NEWCASTLE",
       "position": "FWD",
       "acquired_how": "transfer",

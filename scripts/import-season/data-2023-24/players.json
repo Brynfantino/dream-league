@@ -206,8 +206,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEKSANDER ISAK::NEWCASTLE",
-      "name": "ALEKSANDER ISAK",
+      "key": "ALEXANDER ISAK::NEWCASTLE",
+      "name": "ALEXANDER ISAK",
       "club": "NEWCASTLE",
       "position": "FWD"
     },
@@ -248,8 +248,8 @@
       "position": "FWD"
     },
     {
-      "key": "BRANDON THOMAS ASANTE::WEST BROMWICH ALBION",
-      "name": "BRANDON THOMAS ASANTE",
+      "key": "BRANDON THOMAS-ASANTE::WEST BROMWICH ALBION",
+      "name": "BRANDON THOMAS-ASANTE",
       "club": "WEST BROMWICH ALBION",
       "position": "FWD"
     },
@@ -344,8 +344,8 @@
       "position": "FWD"
     },
     {
-      "key": "DANIEL ORSI::CRAWLEY",
-      "name": "DANIEL ORSI",
+      "key": "DANILO ORSI::CRAWLEY",
+      "name": "DANILO ORSI",
       "club": "CRAWLEY",
       "position": "FWD"
     },
@@ -464,8 +464,8 @@
       "position": "FWD"
     },
     {
-      "key": "GEORGINO RUTTER::LEEDS",
-      "name": "GEORGINO RUTTER",
+      "key": "GEORGINIO RUTTER::LEEDS",
+      "name": "GEORGINIO RUTTER",
       "club": "LEEDS",
       "position": "FWD"
     },
@@ -476,8 +476,8 @@
       "position": "FWD"
     },
     {
-      "key": "HEUNG MIN SON::TOTTENHAM",
-      "name": "HEUNG MIN SON",
+      "key": "SON HEUNG-MIN::TOTTENHAM",
+      "name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD"
     },
@@ -620,8 +620,8 @@
       "position": "FWD"
     },
     {
-      "key": "KYLE WOOTON::STOCKPORT",
-      "name": "KYLE WOOTON",
+      "key": "KYLE WOOTTON::STOCKPORT",
+      "name": "KYLE WOOTTON",
       "club": "STOCKPORT",
       "position": "FWD"
     },
@@ -740,8 +740,8 @@
       "position": "FWD"
     },
     {
-      "key": "NICHOLAS JACKSON::CHELSEA",
-      "name": "NICHOLAS JACKSON",
+      "key": "NICOLAS JACKSON::CHELSEA",
+      "name": "NICOLAS JACKSON",
       "club": "CHELSEA",
       "position": "FWD"
     },
@@ -866,8 +866,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEX MAC ALLISTER::LIVERPOOL",
-      "name": "ALEX MAC ALLISTER",
+      "key": "ALEXIS MAC ALLISTER::LIVERPOOL",
+      "name": "ALEXIS MAC ALLISTER",
       "club": "LIVERPOOL",
       "position": "MID"
     },
@@ -890,8 +890,8 @@
       "position": "MID"
     },
     {
-      "key": "BRYAN MBUEMO::BRENTFORD",
-      "name": "BRYAN MBUEMO",
+      "key": "BRYAN MBEUMO::BRENTFORD",
+      "name": "BRYAN MBEUMO",
       "club": "BRENTFORD",
       "position": "MID"
     },
@@ -1112,8 +1112,8 @@
       "position": "MID"
     },
     {
-      "key": "KIERNAN DEWSBURY HALL::LEICESTER",
-      "name": "KIERNAN DEWSBURY HALL",
+      "key": "KIERNAN DEWSBURY-HALL::LEICESTER",
+      "name": "KIERNAN DEWSBURY-HALL",
       "club": "LEICESTER",
       "position": "MID"
     },

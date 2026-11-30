@@ -147,11 +147,11 @@
       "source_row": 16
     },
     {
-      "id": "DURHAM DYNAMO::PIERRE EMERICK AUBAMEYANG::ARSENAL::r17",
+      "id": "DURHAM DYNAMO::PIERRE-EMERICK AUBAMEYANG::ARSENAL::r17",
       "team": "DURHAM DYNAMO",
       "manager": "BRYN COOMBE",
-      "player_key": "PIERRE EMERICK AUBAMEYANG::ARSENAL",
-      "player_name": "PIERRE EMERICK AUBAMEYANG",
+      "player_key": "PIERRE-EMERICK AUBAMEYANG::ARSENAL",
+      "player_name": "PIERRE-EMERICK AUBAMEYANG",
       "club": "ARSENAL",
       "position": "FWD",
       "acquired_how": "auction",
@@ -771,11 +771,11 @@
       "source_row": 74
     },
     {
-      "id": "AMALGA SANTOS::DOMINIC CALVERT LEWIN::EVERTON::r75",
+      "id": "AMALGA SANTOS::DOMINIC CALVERT-LEWIN::EVERTON::r75",
       "team": "AMALGA SANTOS",
       "manager": "JOE HARPER",
-      "player_key": "DOMINIC CALVERT LEWIN::EVERTON",
-      "player_name": "DOMINIC CALVERT LEWIN",
+      "player_key": "DOMINIC CALVERT-LEWIN::EVERTON",
+      "player_name": "DOMINIC CALVERT-LEWIN",
       "club": "EVERTON",
       "position": "FWD",
       "acquired_how": "auction",
@@ -1107,11 +1107,11 @@
       "source_row": 121
     },
     {
-      "id": "FC WALES::RAUL JIMINEZ::WOLVES::r124",
+      "id": "FC WALES::RAUL JIMENEZ::WOLVES::r124",
       "team": "FC WALES",
       "manager": "RHYS KINSEY",
-      "player_key": "RAUL JIMINEZ::WOLVES",
-      "player_name": "RAUL JIMINEZ",
+      "player_key": "RAUL JIMENEZ::WOLVES",
+      "player_name": "RAUL JIMENEZ",
       "club": "WOLVES",
       "position": "FWD",
       "acquired_how": "auction",
@@ -1299,11 +1299,11 @@
       "source_row": 149
     },
     {
-      "id": "RASH IN THE ATTIC::ADAM PHILIPS::MORECAMBE::r150",
+      "id": "RASH IN THE ATTIC::ADAM PHILLIPS::MORECAMBE::r150",
       "team": "RASH IN THE ATTIC",
       "manager": "MARK WHITTLE",
-      "player_key": "ADAM PHILIPS::MORECAMBE",
-      "player_name": "ADAM PHILIPS",
+      "player_key": "ADAM PHILLIPS::MORECAMBE",
+      "player_name": "ADAM PHILLIPS",
       "club": "MORECAMBE",
       "position": "MID",
       "acquired_how": "transfer",
@@ -1939,11 +1939,11 @@
       "source_row": 232
     },
     {
-      "id": "SHOW ME THE MANE::HEUNG MIN SON::TOTTENHAM::r233",
+      "id": "SHOW ME THE MANE::SON HEUNG-MIN::TOTTENHAM::r233",
       "team": "SHOW ME THE MANE",
       "manager": "LUKE WAIN",
-      "player_key": "HEUNG MIN SON::TOTTENHAM",
-      "player_name": "HEUNG MIN SON",
+      "player_key": "SON HEUNG-MIN::TOTTENHAM",
+      "player_name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD",
       "acquired_how": "auction",

@@ -107,7 +107,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     position: "FWD",
     transferred_on: "2026-09-03",
     player_out_name: "JEAN-PHILIPPE MATETA",
-    player_in_name: "YOANNE WISSA",
+    player_in_name: "YOANE WISSA",
   },
   {
     team_name: "ATLETICO DEC",
@@ -121,7 +121,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     team_name: "ATLETICO DEC",
     position: "FWD",
     transferred_on: "2026-10-29",
-    player_out_name: "YOANNE WISSA",
+    player_out_name: "YOANE WISSA",
     player_in_name: "EVANILSON",
   },
   {
@@ -182,7 +182,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     team_name: "ERIMUS",
     position: "FWD",
     transferred_on: "2026-01-01",
-    player_out_name: "ALEKSANDER ISAK",
+    player_out_name: "ALEXANDER ISAK",
     player_in_name: "JOVON MAKAMA",
   },
   {
@@ -489,7 +489,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     team_name: "ERIMUS",
     position: "FWD",
     transferred_on: "2022-09-01",
-    player_out_name: "KELECHI IHEANCHO",
+    player_out_name: "KELECHI IHEANACHO",
     player_in_name: "ANTONY DOS SANTOS",
   },
   // 2022/2023
@@ -521,7 +521,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     team_name: "RASH IN THE ATTIC",
     position: "FWD",
     transferred_on: "2023-01-12",
-    player_out_name: "PIERRE EMERICK AUBAMEYANG",
+    player_out_name: "PIERRE-EMERICK AUBAMEYANG",
     player_in_name: "ANASS ZAROURY",
   },
   // 2022/2023
@@ -618,7 +618,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     position: "FWD",
     transferred_on: "2023-11-16",
     player_out_name: "PADDY MADDEN",
-    player_in_name: "DANIEL ORSI",
+    player_in_name: "DANILO ORSI",
   },
   // 2023/2024
   {
@@ -634,7 +634,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     position: "FWD",
     transferred_on: "2023-11-16",
     player_out_name: "CHE ADAMS",
-    player_in_name: "KYLE WOOTON",
+    player_in_name: "KYLE WOOTTON",
   },
   // 2023/2024
   {
@@ -721,7 +721,7 @@ export const APPROVED_OUTFIELD_PAIRINGS: ApprovedOutfieldPairing[] = [
     team_name: "RASH IN THE ATTIC",
     position: "FWD",
     transferred_on: "2024-10-10",
-    player_out_name: "KEIFFER MOORE",
+    player_out_name: "KIEFFER MOORE",
     player_in_name: "NATHAN LOWE",
   },
   // 2024/2025

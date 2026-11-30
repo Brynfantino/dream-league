@@ -2574,11 +2574,11 @@
         "source_row": 197
       },
       {
-        "id": "WEETABIX 2 LONG FC::VIRGIL VAN DJIK::LIVERPOOL::r198",
+        "id": "WEETABIX 2 LONG FC::VIRGIL VAN DIJK::LIVERPOOL::r198",
         "team": "WEETABIX 2 LONG FC",
         "manager": "ADAM, NATHAN & DYLAN",
-        "player_key": "VIRGIL VAN DJIK::LIVERPOOL",
-        "player_name": "VIRGIL VAN DJIK",
+        "player_key": "VIRGIL VAN DIJK::LIVERPOOL",
+        "player_name": "VIRGIL VAN DIJK",
         "club": "LIVERPOOL",
         "position": "Defender",
         "is_goalkeeper": false,
@@ -2707,11 +2707,11 @@
         "source_row": 208
       },
       {
-        "id": "WEETABIX 2 LONG FC::ALEKSANDER ISAK::LIVERPOOL::r209",
+        "id": "WEETABIX 2 LONG FC::ALEXANDER ISAK::LIVERPOOL::r209",
         "team": "WEETABIX 2 LONG FC",
         "manager": "ADAM, NATHAN & DYLAN",
-        "player_key": "ALEKSANDER ISAK::LIVERPOOL",
-        "player_name": "ALEKSANDER ISAK",
+        "player_key": "ALEXANDER ISAK::LIVERPOOL",
+        "player_name": "ALEXANDER ISAK",
         "club": "LIVERPOOL",
         "position": "Forward",
         "is_goalkeeper": false,

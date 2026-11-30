@@ -787,11 +787,11 @@
       "source_row": 75
     },
     {
-      "id": "CASEMIGOS::YOANNE WISSA::BRENTFORD::r76",
+      "id": "CASEMIGOS::YOANE WISSA::BRENTFORD::r76",
       "team": "CASEMIGOS",
       "manager": "JOE HARPER",
-      "player_key": "YOANNE WISSA::BRENTFORD",
-      "player_name": "YOANNE WISSA",
+      "player_key": "YOANE WISSA::BRENTFORD",
+      "player_name": "YOANE WISSA",
       "club": "BRENTFORD",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -883,11 +883,11 @@
       "source_row": 92
     },
     {
-      "id": "SHEFSPANYOL::ELLIOTT LEE::WREXHAM::r93",
+      "id": "SHEFSPANYOL::ELLIOT LEE::WREXHAM::r93",
       "team": "SHEFSPANYOL",
       "manager": "SEAN HELSBY",
-      "player_key": "ELLIOTT LEE::WREXHAM",
-      "player_name": "ELLIOTT LEE",
+      "player_key": "ELLIOT LEE::WREXHAM",
+      "player_name": "ELLIOT LEE",
       "club": "WREXHAM",
       "position": "MID",
       "acquired_how": "auction",
@@ -915,11 +915,11 @@
       "source_row": 94
     },
     {
-      "id": "SHEFSPANYOL::ADAM PHILIPS::BARNSLEY::r95",
+      "id": "SHEFSPANYOL::ADAM PHILLIPS::BARNSLEY::r95",
       "team": "SHEFSPANYOL",
       "manager": "SEAN HELSBY",
-      "player_key": "ADAM PHILIPS::BARNSLEY",
-      "player_name": "ADAM PHILIPS",
+      "player_key": "ADAM PHILLIPS::BARNSLEY",
+      "player_name": "ADAM PHILLIPS",
       "club": "BARNSLEY",
       "position": "MID",
       "acquired_how": "transfer",
@@ -1219,11 +1219,11 @@
       "source_row": 123
     },
     {
-      "id": "SPORTING HOPE::JOEY TAYLOR::HUDDERSFIELD::r124",
+      "id": "SPORTING HOPE::JOE TAYLOR::HUDDERSFIELD::r124",
       "team": "SPORTING HOPE",
       "manager": "MIKE ASTLEY",
-      "player_key": "JOEY TAYLOR::HUDDERSFIELD",
-      "player_name": "JOEY TAYLOR",
+      "player_key": "JOE TAYLOR::HUDDERSFIELD",
+      "player_name": "JOE TAYLOR",
       "club": "HUDDERSFIELD",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -1539,11 +1539,11 @@
       "source_row": 154
     },
     {
-      "id": "RASH IN THE ATTIC::KEIFFER MOORE::SHEFFIELD UNITED::r155",
+      "id": "RASH IN THE ATTIC::KIEFFER MOORE::SHEFFIELD UNITED::r155",
       "team": "RASH IN THE ATTIC",
       "manager": "MARK WHITTLE",
-      "player_key": "KEIFFER MOORE::SHEFFIELD UNITED",
-      "player_name": "KEIFFER MOORE",
+      "player_key": "KIEFFER MOORE::SHEFFIELD UNITED",
+      "player_name": "KIEFFER MOORE",
       "club": "SHEFFIELD UNITED",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2099,11 +2099,11 @@
       "source_row": 225
     },
     {
-      "id": "MICHU IN DE GEA BAR::BUKAYA SAKA::ARSENAL::r227",
+      "id": "MICHU IN DE GEA BAR::BUKAYO SAKA::ARSENAL::r227",
       "team": "MICHU IN DE GEA BAR",
       "manager": "SEB BATE",
-      "player_key": "BUKAYA SAKA::ARSENAL",
-      "player_name": "BUKAYA SAKA",
+      "player_key": "BUKAYO SAKA::ARSENAL",
+      "player_name": "BUKAYO SAKA",
       "club": "ARSENAL",
       "position": "MID",
       "acquired_how": "auction",
@@ -2483,11 +2483,11 @@
       "source_row": 260
     },
     {
-      "id": "ONE AND A HALF A HARPER FC::HEUNG MIN SON::TOTTENHAM::r261",
+      "id": "ONE AND A HALF A HARPER FC::SON HEUNG-MIN::TOTTENHAM::r261",
       "team": "ONE AND A HALF A HARPER FC",
       "manager": "SAM HARPER",
-      "player_key": "HEUNG MIN SON::TOTTENHAM",
-      "player_name": "HEUNG MIN SON",
+      "player_key": "SON HEUNG-MIN::TOTTENHAM",
+      "player_name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2707,11 +2707,11 @@
       "source_row": 283
     },
     {
-      "id": "MIDDLESBROTHERS::ALEKSANDER ISAK::NEWCASTLE::r286",
+      "id": "MIDDLESBROTHERS::ALEXANDER ISAK::NEWCASTLE::r286",
       "team": "MIDDLESBROTHERS",
       "manager": "TAMIKO & MAX",
-      "player_key": "ALEKSANDER ISAK::NEWCASTLE",
-      "player_name": "ALEKSANDER ISAK",
+      "player_key": "ALEXANDER ISAK::NEWCASTLE",
+      "player_name": "ALEXANDER ISAK",
       "club": "NEWCASTLE",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2723,11 +2723,11 @@
       "source_row": 286
     },
     {
-      "id": "MIDDLESBROTHERS::ELLIOTT NEVITT::GILLINGHAM::r287",
+      "id": "MIDDLESBROTHERS::ELLIOT NEVITT::GILLINGHAM::r287",
       "team": "MIDDLESBROTHERS",
       "manager": "TAMIKO & MAX",
-      "player_key": "ELLIOTT NEVITT::GILLINGHAM",
-      "player_name": "ELLIOTT NEVITT",
+      "player_key": "ELLIOT NEVITT::GILLINGHAM",
+      "player_name": "ELLIOT NEVITT",
       "club": "GILLINGHAM",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2771,11 +2771,11 @@
       "source_row": 289
     },
     {
-      "id": "MIDDLESBROTHERS::NICHOLAS JACKSON::CHELSEA::r290",
+      "id": "MIDDLESBROTHERS::NICOLAS JACKSON::CHELSEA::r290",
       "team": "MIDDLESBROTHERS",
       "manager": "TAMIKO & MAX",
-      "player_key": "NICHOLAS JACKSON::CHELSEA",
-      "player_name": "NICHOLAS JACKSON",
+      "player_key": "NICOLAS JACKSON::CHELSEA",
+      "player_name": "NICOLAS JACKSON",
       "club": "CHELSEA",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2883,11 +2883,11 @@
       "source_row": 305
     },
     {
-      "id": "TIKI TAKA FC::GABRIEL MAGAELHAES::ARSENAL::r306",
+      "id": "TIKI TAKA FC::GABRIEL MAGALHAES::ARSENAL::r306",
       "team": "TIKI TAKA FC",
       "manager": "CHRIS MCD, JIMBO & ADG",
-      "player_key": "GABRIEL MAGAELHAES::ARSENAL",
-      "player_name": "GABRIEL MAGAELHAES",
+      "player_key": "GABRIEL MAGALHAES::ARSENAL",
+      "player_name": "GABRIEL MAGALHAES",
       "club": "ARSENAL",
       "position": "DEF",
       "acquired_how": "auction",
@@ -2947,11 +2947,11 @@
       "source_row": 309
     },
     {
-      "id": "TIKI TAKA FC::BRYAN MBUEMO::BRENTFORD::r310",
+      "id": "TIKI TAKA FC::BRYAN MBEUMO::BRENTFORD::r310",
       "team": "TIKI TAKA FC",
       "manager": "CHRIS MCD, JIMBO & ADG",
-      "player_key": "BRYAN MBUEMO::BRENTFORD",
-      "player_name": "BRYAN MBUEMO",
+      "player_key": "BRYAN MBEUMO::BRENTFORD",
+      "player_name": "BRYAN MBEUMO",
       "club": "BRENTFORD",
       "position": "MID",
       "acquired_how": "transfer",
@@ -3043,11 +3043,11 @@
       "source_row": 315
     },
     {
-      "id": "TIKI TAKA FC::JEAN PHILIPPE MATETA::CRYSTAL PALACE::r316",
+      "id": "TIKI TAKA FC::JEAN-PHILIPPE MATETA::CRYSTAL PALACE::r316",
       "team": "TIKI TAKA FC",
       "manager": "CHRIS MCD, JIMBO & ADG",
-      "player_key": "JEAN PHILIPPE MATETA::CRYSTAL PALACE",
-      "player_name": "JEAN PHILIPPE MATETA",
+      "player_key": "JEAN-PHILIPPE MATETA::CRYSTAL PALACE",
+      "player_name": "JEAN-PHILIPPE MATETA",
       "club": "CRYSTAL PALACE",
       "position": "FWD",
       "acquired_how": "auction",
@@ -3251,11 +3251,11 @@
       "source_row": 338
     },
     {
-      "id": "DUGGAN'S DREAMERS::RICKY JADE-JONES::PETERBOROUGH::r339",
+      "id": "DUGGAN'S DREAMERS::RICKY-JADE JONES::PETERBOROUGH::r339",
       "team": "DUGGAN'S DREAMERS",
       "manager": "JAMIE DUGGAN",
-      "player_key": "RICKY JADE-JONES::PETERBOROUGH",
-      "player_name": "RICKY JADE-JONES",
+      "player_key": "RICKY-JADE JONES::PETERBOROUGH",
+      "player_name": "RICKY-JADE JONES",
       "club": "PETERBOROUGH",
       "position": "MID",
       "acquired_how": "transfer",

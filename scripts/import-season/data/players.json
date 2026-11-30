@@ -178,8 +178,8 @@
       "position": "DEF"
     },
     {
-      "key": "VIRGIL VAN DJIK::LIVERPOOL",
-      "name": "VIRGIL VAN DJIK",
+      "key": "VIRGIL VAN DIJK::LIVERPOOL",
+      "name": "VIRGIL VAN DIJK",
       "club": "LIVERPOOL",
       "position": "DEF"
     },
@@ -208,8 +208,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEKSANDER ISAK::LIVERPOOL",
-      "name": "ALEKSANDER ISAK",
+      "key": "ALEXANDER ISAK::LIVERPOOL",
+      "name": "ALEXANDER ISAK",
       "club": "LIVERPOOL",
       "position": "FWD"
     },
@@ -724,8 +724,8 @@
       "position": "FWD"
     },
     {
-      "key": "YOANNE WISSA::NEWCASTLE",
-      "name": "YOANNE WISSA",
+      "key": "YOANE WISSA::NEWCASTLE",
+      "name": "YOANE WISSA",
       "club": "NEWCASTLE",
       "position": "FWD"
     },

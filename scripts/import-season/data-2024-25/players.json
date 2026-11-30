@@ -44,8 +44,8 @@
       "position": "DEF"
     },
     {
-      "key": "GABRIEL MAGAELHAES::ARSENAL",
-      "name": "GABRIEL MAGAELHAES",
+      "key": "GABRIEL MAGALHAES::ARSENAL",
+      "name": "GABRIEL MAGALHAES",
       "club": "ARSENAL",
       "position": "DEF"
     },
@@ -200,8 +200,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEKSANDER ISAK::NEWCASTLE",
-      "name": "ALEKSANDER ISAK",
+      "key": "ALEXANDER ISAK::NEWCASTLE",
+      "name": "ALEXANDER ISAK",
       "club": "NEWCASTLE",
       "position": "FWD"
     },
@@ -410,8 +410,8 @@
       "position": "FWD"
     },
     {
-      "key": "ELLIOTT NEVITT::GILLINGHAM",
-      "name": "ELLIOTT NEVITT",
+      "key": "ELLIOT NEVITT::GILLINGHAM",
+      "name": "ELLIOT NEVITT",
       "club": "GILLINGHAM",
       "position": "FWD"
     },
@@ -464,8 +464,8 @@
       "position": "FWD"
     },
     {
-      "key": "HEUNG MIN SON::TOTTENHAM",
-      "name": "HEUNG MIN SON",
+      "key": "SON HEUNG-MIN::TOTTENHAM",
+      "name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD"
     },
@@ -518,8 +518,8 @@
       "position": "FWD"
     },
     {
-      "key": "JEAN PHILIPPE MATETA::CRYSTAL PALACE",
-      "name": "JEAN PHILIPPE MATETA",
+      "key": "JEAN-PHILIPPE MATETA::CRYSTAL PALACE",
+      "name": "JEAN-PHILIPPE MATETA",
       "club": "CRYSTAL PALACE",
       "position": "FWD"
     },
@@ -554,8 +554,8 @@
       "position": "FWD"
     },
     {
-      "key": "JOEY TAYLOR::HUDDERSFIELD",
-      "name": "JOEY TAYLOR",
+      "key": "JOE TAYLOR::HUDDERSFIELD",
+      "name": "JOE TAYLOR",
       "club": "HUDDERSFIELD",
       "position": "FWD"
     },
@@ -620,8 +620,8 @@
       "position": "FWD"
     },
     {
-      "key": "KEIFFER MOORE::SHEFFIELD UNITED",
-      "name": "KEIFFER MOORE",
+      "key": "KIEFFER MOORE::SHEFFIELD UNITED",
+      "name": "KIEFFER MOORE",
       "club": "SHEFFIELD UNITED",
       "position": "FWD"
     },
@@ -746,8 +746,8 @@
       "position": "FWD"
     },
     {
-      "key": "NICHOLAS JACKSON::CHELSEA",
-      "name": "NICHOLAS JACKSON",
+      "key": "NICOLAS JACKSON::CHELSEA",
+      "name": "NICOLAS JACKSON",
       "club": "CHELSEA",
       "position": "FWD"
     },
@@ -884,8 +884,8 @@
       "position": "FWD"
     },
     {
-      "key": "YOANNE WISSA::BRENTFORD",
-      "name": "YOANNE WISSA",
+      "key": "YOANE WISSA::BRENTFORD",
+      "name": "YOANE WISSA",
       "club": "BRENTFORD",
       "position": "FWD"
     },
@@ -902,8 +902,8 @@
       "position": "MID"
     },
     {
-      "key": "ADAM PHILIPS::BARNSLEY",
-      "name": "ADAM PHILIPS",
+      "key": "ADAM PHILLIPS::BARNSLEY",
+      "name": "ADAM PHILLIPS",
       "club": "BARNSLEY",
       "position": "MID"
     },
@@ -956,14 +956,14 @@
       "position": "MID"
     },
     {
-      "key": "BRYAN MBUEMO::BRENTFORD",
-      "name": "BRYAN MBUEMO",
+      "key": "BRYAN MBEUMO::BRENTFORD",
+      "name": "BRYAN MBEUMO",
       "club": "BRENTFORD",
       "position": "MID"
     },
     {
-      "key": "BUKAYA SAKA::ARSENAL",
-      "name": "BUKAYA SAKA",
+      "key": "BUKAYO SAKA::ARSENAL",
+      "name": "BUKAYO SAKA",
       "club": "ARSENAL",
       "position": "MID"
     },
@@ -1046,8 +1046,8 @@
       "position": "MID"
     },
     {
-      "key": "ELLIOTT LEE::WREXHAM",
-      "name": "ELLIOTT LEE",
+      "key": "ELLIOT LEE::WREXHAM",
+      "name": "ELLIOT LEE",
       "club": "WREXHAM",
       "position": "MID"
     },
@@ -1250,8 +1250,8 @@
       "position": "MID"
     },
     {
-      "key": "RICKY JADE-JONES::PETERBOROUGH",
-      "name": "RICKY JADE-JONES",
+      "key": "RICKY-JADE JONES::PETERBOROUGH",
+      "name": "RICKY-JADE JONES",
       "club": "PETERBOROUGH",
       "position": "MID"
     },

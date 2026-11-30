@@ -236,8 +236,8 @@
       "position": "FWD"
     },
     {
-      "key": "DOMINIC CALVERT LEWIN::EVERTON",
-      "name": "DOMINIC CALVERT LEWIN",
+      "key": "DOMINIC CALVERT-LEWIN::EVERTON",
+      "name": "DOMINIC CALVERT-LEWIN",
       "club": "EVERTON",
       "position": "FWD"
     },
@@ -290,8 +290,8 @@
       "position": "FWD"
     },
     {
-      "key": "HEUNG MIN SON::TOTTENHAM",
-      "name": "HEUNG MIN SON",
+      "key": "SON HEUNG-MIN::TOTTENHAM",
+      "name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD"
     },
@@ -488,14 +488,14 @@
       "position": "FWD"
     },
     {
-      "key": "PIERRE EMERICK AUBAMEYANG::ARSENAL",
-      "name": "PIERRE EMERICK AUBAMEYANG",
+      "key": "PIERRE-EMERICK AUBAMEYANG::ARSENAL",
+      "name": "PIERRE-EMERICK AUBAMEYANG",
       "club": "ARSENAL",
       "position": "FWD"
     },
     {
-      "key": "RAUL JIMINEZ::WOLVES",
-      "name": "RAUL JIMINEZ",
+      "key": "RAUL JIMENEZ::WOLVES",
+      "name": "RAUL JIMENEZ",
       "club": "WOLVES",
       "position": "FWD"
     },
@@ -566,8 +566,8 @@
       "position": "FWD"
     },
     {
-      "key": "ADAM PHILIPS::MORECAMBE",
-      "name": "ADAM PHILIPS",
+      "key": "ADAM PHILLIPS::MORECAMBE",
+      "name": "ADAM PHILLIPS",
       "club": "MORECAMBE",
       "position": "MID"
     },
