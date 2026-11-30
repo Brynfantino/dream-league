@@ -1,4 +1,4 @@
--- Cup competition model for Cup Centre / Cup History / commissioner Generate Draw.
+-- Cup competition model for Cup Centre / Cup History / platform cup weekends.
 -- Rules: PRD §11 + random draw after a level replay (points and goals).
 -- Existing cup_ties archive rows remain valid; new columns are nullable.
 
@@ -20,12 +20,12 @@ create table public.cup_competitions (
 );
 
 comment on table public.cup_competitions is
-  'Season cup/BFL competition. Commissioner configures weekends then Generate Draw.';
+  'Season cup/BFL competition. Created with the season; official draw is a platform admin event.';
 comment on column public.cup_competitions.competition_key is
   'dream_league_cup | bfl_challenge (matches cup_ties.competition)';
 
 -- ---------------------------------------------------------------------------
--- cup_weekends — commissioner-configured scoring windows
+-- cup_weekends — competition scoring windows (synced from platform calendar)
 -- ---------------------------------------------------------------------------
 
 create table public.cup_weekends (

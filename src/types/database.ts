@@ -1,4 +1,19 @@
-export type UserRole = "visitor" | "manager" | "commissioner";
+export type UserRole =
+  | "visitor"
+  | "manager"
+  | "commissioner"
+  | "platform_admin";
+
+/** Platform Administration cup weekend calendar (per season). */
+export type PlatformCupWeekend = {
+  id: string;
+  season_id: string;
+  label: string;
+  starts_on: string;
+  ends_on: string;
+  sort_order: number;
+  created_at: string;
+};
 
 /** Outfield positions only (PRD §3). Goalkeepers are clubs. */
 export type PlayerPosition = "DEF" | "MID" | "FWD";
@@ -113,6 +128,7 @@ export type CupCompetition = "dream_league_cup" | "bfl_challenge";
 
 export type CupCompetitionStatus =
   | "draft"
+  | "awaiting_draw"
   | "draw_ready"
   | "in_progress"
   | "complete";
@@ -142,6 +158,9 @@ export type CupCompetitionRow = {
   status: CupCompetitionStatus;
   winner_team_id: string | null;
   winner_external_name: string | null;
+  /** Set when Platform Admin conducts the official draw. */
+  draw_conducted_at: string | null;
+  draw_conducted_by: string | null;
   created_at: string;
 };
 

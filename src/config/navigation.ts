@@ -24,6 +24,7 @@ export const primaryNav: NavItem[] = [
  */
 export const historyNav: NavItem[] = [
   { href: "/dream-league-history/trophy-room", label: "Trophy Room" },
+  { href: "/dream-league-history/cup-history", label: "Cup History" },
   { href: "/dream-league-history/all-time-table", label: "All-Time Table" },
   {
     href: "/dream-league-history/season-archive",
@@ -40,8 +41,15 @@ export const historyNav: NavItem[] = [
 ];
 
 /**
- * Commissioner Console (PRD §13) — single entry; console page hosts admin stubs.
+ * Commissioner Console (PRD §13) — league operations; does not own cup structure.
  */
 export const commissionerNav: NavItem[] = [
   { href: "/commissioner-console", label: "Commissioner Console" },
+];
+
+/**
+ * Platform Administration — competition structure (cup weekends, etc.).
+ */
+export const platformNav: NavItem[] = [
+  { href: "/platform-administration", label: "Platform Administration" },
 ];

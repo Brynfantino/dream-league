@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { commissionerNav, primaryNav } from "@/config/navigation";
+import {
+  commissionerNav,
+  platformNav,
+  primaryNav,
+} from "@/config/navigation";
 
 function SideLink({
   href,
@@ -53,9 +57,17 @@ export function SideNav({ onNavigate }: SideNavProps) {
         ))}
       </nav>
 
-      <div className="mt-auto border-t border-pitch-700 pt-4">
+      <div className="mt-auto space-y-4 border-t border-pitch-700 pt-4">
         <nav aria-label="Commissioner Console" className="flex flex-col gap-0.5">
           {commissionerNav.map((item) => (
+            <SideLink key={item.href} {...item} onNavigate={onNavigate} />
+          ))}
+        </nav>
+        <nav
+          aria-label="Platform Administration"
+          className="flex flex-col gap-0.5 border-t border-pitch-700 pt-4"
+        >
+          {platformNav.map((item) => (
             <SideLink key={item.href} {...item} onNavigate={onNavigate} />
           ))}
         </nav>

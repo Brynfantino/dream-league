@@ -155,7 +155,7 @@ function weekendIndexFor(
 
 /**
  * Build ordered primary rounds from entrant count down to the Final.
- * Weekend indices map onto commissioner-configured cup weekends in order.
+ * Weekend indices map onto platform-configured cup weekends in order.
  */
 export function planRounds(entrantCount: number): CupRoundPlan[] {
   const first = planFirstRound(entrantCount);
@@ -391,6 +391,28 @@ function placeEntrant(
   return side === "home" ? { ...shell, home: entrant } : { ...shell, away: entrant };
 }
 
+/** Every home/away seat in the opening knockout round. */
+export function allFeedSlots(shellCount: number): FeedSlot[] {
+  const slots: FeedSlot[] = [];
+  for (let i = 0; i < shellCount; i++) {
+    slots.push({ tieIndex: i, side: "home" });
+    slots.push({ tieIndex: i, side: "away" });
+  }
+  return slots;
+}
+
+/**
+ * Randomise next-round seats before placing byes and qualifier winners.
+ * A bye recipient may draw any other advancing side — another bye or a
+ * qualifier winner — with equal chance from the shuffle.
+ */
+export function shuffledFeedSlots(
+  shellCount: number,
+  random: () => number,
+): FeedSlot[] {
+  return shuffle(allFeedSlots(shellCount), random);
+}
+
 /**
  * Generate a full knockout draw from entrants + ordered cup weekends.
  * Byes auto-complete with advancement_reason = bye and feed the next round.
@@ -472,14 +494,11 @@ export function generateDraw(input: GenerateDrawInput): GenerateDrawResult {
     const byeTeams = shuffled.slice(0, firstPlan.bye_count);
     const playing = shuffled.slice(firstPlan.bye_count);
 
-    // Flat feed slots into the opening knockout round (home/away per tie).
-    const feedSlots: FeedSlot[] = [];
-    for (let i = 0; i < openingShells.length; i++) {
-      feedSlots.push({ tieIndex: i, side: "home" });
-      feedSlots.push({ tieIndex: i, side: "away" });
-    }
+    // Shuffle next-round seats so bye vs bye vs qualifier is random.
+    const feedSlots = shuffledFeedSlots(openingShells.length, random);
 
-    // Byes occupy the first bye_count feed slots.
+    // Byes take the first bye_count shuffled seats; qualifiers take the rest.
+    // Both are first-round paths — numbered sequentially after placement.
     for (let b = 0; b < byeTeams.length; b++) {
       const slot = feedSlots[b]!;
       const dest = openingShells[slot.tieIndex]!;
@@ -492,8 +511,8 @@ export function generateDraw(input: GenerateDrawInput): GenerateDrawResult {
         id: mintId(random),
         round_key: "preliminary",
         round_order: prelim.round_order,
-        round_name: "Bye",
-        bracket_slot: 1000 + b,
+        round_name: prelim.round_name,
+        bracket_slot: b,
         weekend_index: null,
         status: "bye",
         is_replay: false,
@@ -522,7 +541,7 @@ export function generateDraw(input: GenerateDrawInput): GenerateDrawResult {
         round_key: "preliminary",
         round_order: prelim.round_order,
         round_name: prelim.round_name,
-        bracket_slot: i,
+        bracket_slot: firstPlan.bye_count + i,
         weekend_index: prelimWeekend,
         status: "scheduled",
         is_replay: false,
@@ -541,6 +560,24 @@ export function generateDraw(input: GenerateDrawInput): GenerateDrawResult {
         advancement_reason: null,
       });
     }
+
+    // Renumber opening paths in feed order so byes and qualifiers share Q1…Qn.
+    const destOrder = new Map(
+      openingShells.map((shell, index) => [shell.id, index]),
+    );
+    const openingPaths = ties.filter((t) => t.round_key === "preliminary");
+    openingPaths.sort((a, b) => {
+      const ao =
+        (destOrder.get(a.feeds_into_tie_id ?? "") ?? 0) * 2 +
+        (a.feeds_into_side === "away" ? 1 : 0);
+      const bo =
+        (destOrder.get(b.feeds_into_tie_id ?? "") ?? 0) * 2 +
+        (b.feeds_into_side === "away" ? 1 : 0);
+      return ao - bo;
+    });
+    openingPaths.forEach((tie, index) => {
+      tie.bracket_slot = index;
+    });
   } else {
     // Power-of-two: fill opening knockout shells with shuffled pairs.
     for (let i = 0; i < openingShells.length; i++) {
