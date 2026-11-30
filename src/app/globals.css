@@ -76,6 +76,22 @@ body {
   animation-delay: 0.12s;
 }
 
+@keyframes cup-bracket-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cup-bracket-scroll {
+  scrollbar-color: var(--pitch-300) transparent;
+  animation: cup-bracket-in 0.55s ease-out both;
+}
+
 .cabinet-shelf {
   box-shadow:
     inset 0 1px 0 rgba(255, 220, 160, 0.12),
