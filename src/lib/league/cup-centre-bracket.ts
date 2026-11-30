@@ -3,6 +3,7 @@
  * Shared by the live loader and the local (pre-auth) preview builder.
  */
 
+import { formatCupDateRange } from "@/lib/league/cup-date-format";
 import type {
   CupCentrePageData,
   CupCentreRoundColumn,
@@ -130,6 +131,7 @@ export function buildRounds(ties: CupCentreTieView[]): {
         round_key: sample.round_key,
         round_order: sample.round_order,
         round_name: sample.round_name,
+        date_label: null,
         ties: sorted,
       };
     })
@@ -152,7 +154,6 @@ export function buildRounds(ties: CupCentreTieView[]): {
       return a.bracket_slot - b.bracket_slot;
     });
 
-    // Prefer a name that covers both qualifiers and byes when both exist.
     const openingName =
       first.round_key === "preliminary" || /qualif|1st/i.test(first.round_name)
         ? "1st Round"
@@ -172,12 +173,34 @@ export function buildRounds(ties: CupCentreTieView[]): {
         round_key: "preliminary",
         round_order: 0,
         round_name: "1st Round",
+        date_label: null,
         ties: [...byes].sort((a, b) => a.bracket_slot - b.bracket_slot),
       },
     ];
   }
 
   return { rounds, byes };
+}
+
+function enrichRoundDates(rounds: CupCentreRoundColumn[]): void {
+  for (const round of rounds) {
+    let start: string | null = null;
+    let end: string | null = null;
+    for (const tie of round.ties) {
+      if (tie.status === "bye") continue;
+      if (tie.weekend_starts_on) {
+        if (!start || tie.weekend_starts_on < start) {
+          start = tie.weekend_starts_on;
+        }
+      }
+      if (tie.weekend_ends_on) {
+        if (!end || tie.weekend_ends_on > end) {
+          end = tie.weekend_ends_on;
+        }
+      }
+    }
+    round.date_label = formatCupDateRange(start, end ?? start);
+  }
 }
 
 function enrichPlaceholders(
@@ -287,6 +310,7 @@ export function assembleCupCentreViews(views: CupCentreTieView[]): {
   const nested = nestReplays(views);
   const { rounds, byes } = buildRounds(nested);
   enrichPlaceholders(rounds, byes);
+  enrichRoundDates(rounds);
 
   const ties_by_id: Record<string, CupCentreTieView> = {};
   for (const t of nested) {

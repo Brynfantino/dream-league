@@ -7,7 +7,7 @@ Reusable engine for **Cup Centre** (active season) and **Cup History**
 
 | Surface | Scope |
 |---------|--------|
-| **Cup Centre** | Active season only — live bracket, Generate Draw |
+| **Cup Centre** | Active season — living bracket; commissioner sets weekend dates |
 | **Cup History** | Past seasons — holders, archived brackets, GF–GA scorelines |
 | **Trophy Room** | Current + previous cup holders |
 
@@ -17,30 +17,23 @@ Replays nest on the primary tie — never as separate bracket rounds.
 
 ## Commissioner flow
 
-1. Create / open a cup competition for the season.
-2. Configure ordered **cup weekends** (`starts_on` / `ends_on`) — or let
-   **Generate Draw** seed weekends when none exist.
-3. Press **Generate Draw** on Cup Centre — entrants (season teams, 2–16) are
-   shuffled into a knockout bracket with byes; primary rounds map onto the
-   configured weekends.
+1. Configure ordered **cup weekends** (`starts_on` / `ends_on`) on Cup Centre.
+2. On save, the system **automatically** generates the draw from active
+   franchises (2–16) — no separate Generate Draw action.
+3. Primary rounds map onto the configured weekends.
 
-Bye recipients skip the opening round and are placed into a **random** seat in
-the next knockout round. Their opponent may be another bye recipient or a
-qualifier winner — both are possible; the draw does not force or forbid
-bye-vs-bye.
+Bye recipients skip the opening round into a **random** next-round seat. Their
+opponent may be another bye or a qualifier winner.
 
 No per-tie manual pairing is required for a standard Dream League Cup draw.
 
-UI entry points: **Cup Centre** (Generate Draw button) and **Commissioner
-Console → Cup Administration**.
+UI: **Cup Centre → Cup calendar** and **Commissioner Console → Cup Administration**.
 
-### Local preview (pre-auth)
+### Preview competition (pre-auth)
 
-Cup Centre → **Preview local draw** runs `generateDraw` plus simulated weekend
-scores / nested replays entirely in the browser. Nothing is persisted. Use this
-to review bracket layout, progression, and replay behaviour before commissioner
-authentication is wired. Persist Generate Draw still requires a signed-in
-commissioner.
+Cup Centre → **Preview competition** runs `generateDraw` plus simulated scores
+in the browser. Nothing is persisted. Use this to review the living bracket
+before commissioner auth is available.
 
 ## Rules (PRD §11 + extension)
 

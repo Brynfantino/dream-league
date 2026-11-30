@@ -12,8 +12,8 @@ export default function CupCentrePage() {
           Cup Centre
         </h1>
         <p className="text-base text-pitch-800">
-          Active-season knockout — who remains, who plays whom, and the route to
-          the Final. Bracket first.
+          Living cup competition — who you play, how you reach the Final, and
+          who progressed. Bracket first.
         </p>
       </header>
 
@@ -34,8 +34,8 @@ async function CupCentreContent() {
       <div className="space-y-4">
         <p className="text-sm text-pitch-700">
           Supabase is not configured. You can still use{" "}
-          <strong className="font-medium">Preview local draw</strong> to review
-          bracket generation, progression, and replays in the browser.
+          <strong className="font-medium">Preview competition</strong> to review
+          the living bracket in the browser.
         </p>
         <CupCentreView data={buildCupCentreEmptyShell()} />
       </div>

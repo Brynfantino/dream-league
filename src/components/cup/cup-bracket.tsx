@@ -5,6 +5,11 @@ import type {
   CupCentreTieView,
 } from "@/lib/league/cup-centre-shared";
 
+const COL_WIDTH = 13.5; // rem
+const CONNECTOR_W = 1.35; // rem
+const HEADER_H = 3.6; // rem
+const SLOT_H = 5.5; // rem — fixed unit so connectors stay symmetrical
+
 function formatNet(net: number | null): string {
   if (net == null) return "";
   return net > 0 ? `+${net}` : `${net}`;
@@ -79,9 +84,6 @@ function SideRow({
   );
 }
 
-/**
- * Bye as a normal-sized tie card: recipient (winner row) + BYE / next-round path.
- */
 function ByeFixtureCard({
   bye,
   selected,
@@ -98,7 +100,7 @@ function ByeFixtureCard({
     <button
       type="button"
       onClick={() => onSelect(bye.id)}
-      className={`cup-tie-card w-full min-w-[12.5rem] overflow-hidden rounded-sm border border-dashed text-left transition ${
+      className={`cup-tie-card w-full overflow-hidden rounded-sm border border-dashed text-left transition ${
         selected
           ? "border-pitch-800 ring-2 ring-pitch-600/35"
           : "border-pitch-400 hover:border-pitch-600"
@@ -116,7 +118,6 @@ function ByeFixtureCard({
           Bye
         </span>
       </div>
-
       <div className="divide-y divide-pitch-100">
         <div className="flex items-center justify-between gap-2 bg-pitch-800 px-2.5 py-1.5 text-sm font-semibold tracking-wide text-[#f3e2c0]">
           <span className="min-w-0 truncate">{name}</span>
@@ -150,7 +151,7 @@ function TieCard({
     <button
       type="button"
       onClick={() => onSelect(tie.id)}
-      className={`cup-tie-card group relative w-full min-w-[12.5rem] overflow-hidden rounded-sm border text-left transition ${
+      className={`cup-tie-card group relative w-full overflow-hidden rounded-sm border text-left transition ${
         selected
           ? "border-pitch-800 ring-2 ring-pitch-600/35"
           : isFinal
@@ -165,7 +166,6 @@ function TieCard({
           aria-hidden
         />
       ) : null}
-
       <div className="flex items-center justify-between gap-2 border-b border-pitch-200/80 bg-pitch-50/60 px-2.5 py-1">
         <span className="text-[0.65rem] uppercase tracking-[0.16em] text-pitch-600">
           {isFinal
@@ -185,7 +185,6 @@ function TieCard({
           ) : null}
         </span>
       </div>
-
       <div className="divide-y divide-pitch-100">
         <SideRow
           side={tie.home}
@@ -206,18 +205,70 @@ function TieCard({
   );
 }
 
-function ConnectorColumn({ pairs }: { pairs: number }) {
+/** SVG merge connectors aligned to fixed slot geometry. */
+function BracketConnectors({
+  rounds,
+  maxSlots,
+}: {
+  rounds: CupCentreRoundColumn[];
+  maxSlots: number;
+}) {
+  const totalW =
+    rounds.length * COL_WIDTH + Math.max(0, rounds.length - 1) * CONNECTOR_W;
+  const bodyH = maxSlots * SLOT_H;
+  const totalH = HEADER_H + bodyH;
+
+  const paths: string[] = [];
+  for (let r = 0; r < rounds.length - 1; r++) {
+    const leftCount = rounds[r]!.ties.length;
+    const rightCount = rounds[r + 1]!.ties.length;
+    if (leftCount === 0 || rightCount === 0) continue;
+    const leftSpan = maxSlots / leftCount;
+    const rightSpan = maxSlots / rightCount;
+    const x0 = (r + 1) * COL_WIDTH + r * CONNECTOR_W;
+    const x1 = x0 + CONNECTOR_W;
+    const midX = (x0 + x1) / 2;
+
+    for (let i = 0; i < rightCount; i++) {
+      const leftA = i * 2;
+      const leftB = i * 2 + 1;
+      if (leftB >= leftCount) {
+        // Single feeder — straight line into destination mid.
+        const yL =
+          HEADER_H + (leftA + 0.5) * leftSpan * SLOT_H;
+        const yR = HEADER_H + (i + 0.5) * rightSpan * SLOT_H;
+        paths.push(`M ${x0} ${yL} H ${x1} V ${yR}`);
+        continue;
+      }
+      const yA = HEADER_H + (leftA + 0.5) * leftSpan * SLOT_H;
+      const yB = HEADER_H + (leftB + 0.5) * leftSpan * SLOT_H;
+      const yR = HEADER_H + (i + 0.5) * rightSpan * SLOT_H;
+      paths.push(
+        `M ${x0} ${yA} H ${midX} V ${yB} M ${midX} ${yA} V ${yB} M ${midX} ${yR} H ${x1}`,
+      );
+    }
+  }
+
   return (
-    <div
-      className="cup-bracket-connectors pointer-events-none flex w-5 shrink-0 flex-col justify-around self-stretch pt-12"
+    <svg
+      className="cup-bracket-connectors-svg pointer-events-none absolute inset-0"
+      width={`${totalW}rem`}
+      height={`${totalH}rem`}
+      viewBox={`0 0 ${totalW * 16} ${totalH * 16}`}
+      preserveAspectRatio="none"
       aria-hidden
     >
-      {Array.from({ length: pairs }, (_, i) => (
-        <div key={i} className="cup-bracket-elbow relative flex-1">
-          <span className="cup-bracket-elbow-line" />
-        </div>
+      {paths.map((d, i) => (
+        <path
+          key={i}
+          d={d.replace(/[\d.]+/g, (n) => String(Number(n) * 16))}
+          fill="none"
+          stroke="var(--pitch-600)"
+          strokeWidth="2"
+          opacity="0.45"
+        />
       ))}
-    </div>
+    </svg>
   );
 }
 
@@ -227,7 +278,6 @@ export function CupBracket({
   onSelectTie,
 }: {
   rounds: CupCentreRoundColumn[];
-  /** @deprecated Byes are merged into the opening round column. */
   byes?: CupCentreTieView[];
   selectedTieId: string | null;
   onSelectTie: (id: string) => void;
@@ -240,93 +290,114 @@ export function CupBracket({
     );
   }
 
-  const maxTies = Math.max(...rounds.map((r) => r.ties.length), 1);
-  const rowHeight = 5.75;
+  const maxSlots = Math.max(...rounds.map((r) => r.ties.length), 1);
+  const totalW =
+    rounds.length * COL_WIDTH + Math.max(0, rounds.length - 1) * CONNECTOR_W;
+  const bodyH = maxSlots * SLOT_H;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <p className="text-xs text-pitch-600">
-        Left → right to the Final. Bye fixtures sit in the opening column.
-        Empty slots show where the team will come from (e.g. Winner QF1).
+        Left → right to the Final. Select a tie for how it was won.
       </p>
 
       <div className="cup-bracket-scroll -mx-1 overflow-x-auto pb-3">
-        <div className="flex min-w-min items-stretch gap-0 px-1 py-2">
-          {rounds.map((round, roundIndex) => {
-            const isFinal = round.round_key === "final";
-            const next = rounds[roundIndex + 1];
-            const connectorPairs = next ? next.ties.length : 0;
-            const byeCount = round.ties.filter((t) => t.status === "bye").length;
-            const playCount = round.ties.length - byeCount;
+        <div
+          className="relative px-1 py-2"
+          style={{
+            width: `${totalW}rem`,
+            minHeight: `${HEADER_H + bodyH}rem`,
+          }}
+        >
+          <BracketConnectors rounds={rounds} maxSlots={maxSlots} />
 
-            return (
-              <div
-                key={`${round.round_order}-${round.round_key}`}
-                className="flex shrink-0 items-stretch"
-              >
-                <section
-                  className="flex w-[13.25rem] flex-col gap-3"
-                  aria-label={round.round_name}
-                >
-                  <header
-                    className={`rounded-sm border px-2 py-2 text-center ${
-                      isFinal
-                        ? "border-[#8a6a32] bg-gradient-to-b from-[#2a1a10] to-[#1a100a]"
-                        : "border-pitch-300 bg-pitch-900"
-                    }`}
-                  >
-                    <h3 className="font-display text-lg tracking-wide text-[#f3e2c0]">
-                      {round.round_name}
-                    </h3>
-                    {isFinal ? (
-                      <p className="text-[0.65rem] uppercase tracking-[0.16em] text-[#d4b483]">
-                        Route ends here
-                      </p>
-                    ) : (
-                      <p className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-300">
-                        {playCount > 0
-                          ? `${playCount} ${playCount === 1 ? "tie" : "ties"}`
-                          : null}
-                        {byeCount > 0
-                          ? `${playCount > 0 ? " · " : ""}${byeCount} ${
-                              byeCount === 1 ? "bye" : "byes"
-                            }`
-                          : null}
-                      </p>
-                    )}
-                  </header>
+          <div className="relative z-[1] flex">
+            {rounds.map((round, roundIndex) => {
+              const isFinal = round.round_key === "final";
+              const span = maxSlots / Math.max(round.ties.length, 1);
+              const byeCount = round.ties.filter((t) => t.status === "bye").length;
+              const playCount = round.ties.length - byeCount;
 
-                  <div
-                    className="flex flex-1 flex-col justify-around gap-3"
-                    style={{ minHeight: `${maxTies * rowHeight}rem` }}
+              return (
+                <div key={`${round.round_order}-${round.round_key}`} className="flex">
+                  <section
+                    className="flex flex-col"
+                    style={{ width: `${COL_WIDTH}rem` }}
+                    aria-label={round.round_name}
                   >
-                    {round.ties.map((tie) =>
-                      tie.status === "bye" ? (
-                        <ByeFixtureCard
-                          key={tie.id}
-                          bye={tie}
-                          selected={selectedTieId === tie.id}
-                          onSelect={onSelectTie}
-                        />
+                    <header
+                      className={`flex flex-col justify-center rounded-sm border px-2 text-center ${
+                        isFinal
+                          ? "border-[#8a6a32] bg-gradient-to-b from-[#2a1a10] to-[#1a100a]"
+                          : "border-pitch-300 bg-pitch-900"
+                      }`}
+                      style={{ height: `${HEADER_H}rem` }}
+                    >
+                      <h3 className="font-display text-lg leading-tight tracking-wide text-[#f3e2c0]">
+                        {round.round_name}
+                      </h3>
+                      {round.date_label ? (
+                        <p
+                          className={`text-[0.7rem] tabular-nums ${
+                            isFinal ? "text-[#d4b483]" : "text-pitch-200"
+                          }`}
+                        >
+                          {round.date_label}
+                        </p>
+                      ) : isFinal ? (
+                        <p className="text-[0.65rem] uppercase tracking-[0.16em] text-[#d4b483]">
+                          Route ends here
+                        </p>
                       ) : (
-                        <TieCard
-                          key={tie.id}
-                          tie={tie}
-                          selected={selectedTieId === tie.id}
-                          onSelect={onSelectTie}
-                          isFinal={isFinal}
-                        />
-                      ),
-                    )}
-                  </div>
-                </section>
+                        <p className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-300">
+                          {playCount > 0
+                            ? `${playCount} ${playCount === 1 ? "tie" : "ties"}`
+                            : ""}
+                          {byeCount > 0
+                            ? `${playCount > 0 ? " · " : ""}${byeCount} ${
+                                byeCount === 1 ? "bye" : "byes"
+                              }`
+                            : ""}
+                        </p>
+                      )}
+                    </header>
 
-                {connectorPairs > 0 ? (
-                  <ConnectorColumn pairs={connectorPairs} />
-                ) : null}
-              </div>
-            );
-          })}
+                    <div style={{ height: `${bodyH}rem` }}>
+                      {round.ties.map((tie, ti) => (
+                        <div
+                          key={tie.id}
+                          className="flex items-center px-0.5"
+                          style={{ height: `${span * SLOT_H}rem` }}
+                        >
+                          {tie.status === "bye" ? (
+                            <ByeFixtureCard
+                              bye={tie}
+                              selected={selectedTieId === tie.id}
+                              onSelect={onSelectTie}
+                            />
+                          ) : (
+                            <TieCard
+                              tie={tie}
+                              selected={selectedTieId === tie.id}
+                              onSelect={onSelectTie}
+                              isFinal={isFinal}
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {roundIndex < rounds.length - 1 ? (
+                    <div
+                      style={{ width: `${CONNECTOR_W}rem` }}
+                      aria-hidden
+                    />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

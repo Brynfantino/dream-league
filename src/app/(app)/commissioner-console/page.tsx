@@ -8,8 +8,8 @@ export default function CommissionerConsolePage() {
           Commissioner Console
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Competition management hub (PRD §13). Cup Administration lives on Cup
-          Centre for the active season.
+          Competition management hub (PRD §13). Cup Administration sets weekend
+          dates — the draw generates automatically from active franchises.
         </p>
       </header>
 
@@ -26,17 +26,18 @@ export default function CommissionerConsolePage() {
         <li className="rounded-sm border border-pitch-400 bg-white/80 px-4 py-4">
           <p className="font-medium text-pitch-950">Cup Administration</p>
           <p className="mt-1 text-pitch-700">
-            On Cup Centre, use{" "}
-            <strong className="font-medium">Preview local draw</strong> to review
-            bracket, progression, and replays without auth. Persist{" "}
-            <strong className="font-medium">Generate Draw</strong> when
-            commissioner sign-in is available (entrants = season teams, 2–16).
+            On Cup Centre, configure the{" "}
+            <strong className="font-medium">cup calendar</strong> (weekend
+            dates). Once saved, the system places active franchises into the
+            bracket automatically. Use{" "}
+            <strong className="font-medium">Preview competition</strong> to
+            review the living bracket without auth.
           </p>
           <Link
             href="/cup-centre"
             className="mt-3 inline-block rounded-sm border border-pitch-800 bg-pitch-900 px-3 py-1.5 text-[#f3e2c0] hover:bg-pitch-800"
           >
-            Open Cup Centre → Preview / Generate Draw
+            Open Cup Centre → Cup calendar
           </Link>
         </li>
         <li className="rounded-sm border border-pitch-300 bg-pitch-50/60 px-4 py-3">

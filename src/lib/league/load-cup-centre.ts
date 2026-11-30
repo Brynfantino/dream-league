@@ -2,10 +2,12 @@ import { connection } from "next/server";
 
 import { assembleCupCentreViews } from "@/lib/league/cup-centre-bracket";
 import type {
-  CupCentreCommissioner,
   CupCentrePageData,
+  CupCentreSetup,
   CupCentreTieView,
+  CupCentreWeekend,
 } from "@/lib/league/cup-centre-shared";
+import { formatCupDateRange } from "@/lib/league/cup-date-format";
 import { formatAdvancementReason } from "@/lib/league/cup-engine";
 import {
   linkTeamIdForName,
@@ -190,6 +192,8 @@ function toTieView(
     advancement_label: formatAdvancementReason(reason),
     played_on: tie.played_on,
     weekend_label: weekendLabel,
+    weekend_starts_on: null,
+    weekend_ends_on: null,
     replays: [],
     goalscorers: [],
   };
@@ -249,8 +253,11 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
   const competition = competitionRaw as CupCompetitionRow | null;
 
   let tiesRaw: TieRow[] = [];
-  let weekendsById = new Map<string, string>();
-  let weekend_count = 0;
+  let weekendsById = new Map<
+    string,
+    { label: string; starts_on: string; ends_on: string }
+  >();
+  let setupWeekends: CupCentreWeekend[] = [];
   let entrant_count: number | null = null;
   let stored_entrant_count = 0;
   let competition_status: CupCentrePageData["competition_status"] = "not_started";
@@ -266,7 +273,7 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
       supabase.from("cup_ties").select("*").eq("competition_id", competition.id),
       supabase
         .from("cup_weekends")
-        .select("id, label, sort_order")
+        .select("id, label, starts_on, ends_on, sort_order")
         .eq("competition_id", competition.id)
         .order("sort_order"),
       supabase
@@ -286,34 +293,49 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
     tiesRaw = (tiesRes.data ?? []) as TieRow[];
     const weekends = (weekendsRes.data ?? []) as Pick<
       CupWeekend,
-      "id" | "label"
+      "id" | "label" | "starts_on" | "ends_on" | "sort_order"
     >[];
-    weekend_count = weekends.length;
-    for (const w of weekends) weekendsById.set(w.id, w.label);
+    for (const w of weekends) {
+      weekendsById.set(w.id, {
+        label: w.label,
+        starts_on: w.starts_on,
+        ends_on: w.ends_on,
+      });
+      setupWeekends.push({
+        id: w.id,
+        label: w.label,
+        starts_on: w.starts_on,
+        ends_on: w.ends_on,
+        sort_order: w.sort_order,
+        date_label: formatCupDateRange(w.starts_on, w.ends_on) ?? w.label,
+      });
+    }
     stored_entrant_count = (entrantsRes.data ?? []).length;
     entrant_count = stored_entrant_count || null;
 
-    if (tiesRaw.length === 0) {
+    if (tiesRaw.length === 0 && weekends.length > 0) {
       note =
-        "Cup weekends and entrants are ready for a draw — use Generate Draw when prepared.";
+        "Cup weekends are set. The draw generates automatically from active franchises once saved — or use Preview competition to review the bracket.";
     }
   } else {
-    // Active season without a structured competition yet.
-    // Do not pull legacy archive ties into live Cup Centre.
     competition_status = "not_started";
     note =
-      "Cup draw not generated yet. Configure cup weekends, then press Generate Draw.";
+      "Set cup weekend dates to start the competition. The bracket generates automatically from active franchises.";
     entrant_count = teams.length || null;
   }
 
-  const flatViews = tiesRaw.map((t) =>
-    toTieView(
+  const flatViews = tiesRaw.map((t) => {
+    const weekend = t.weekend_id ? weekendsById.get(t.weekend_id) : undefined;
+    const view = toTieView(
       t,
       teamsById,
       activeByFranchise,
-      t.weekend_id ? (weekendsById.get(t.weekend_id) ?? null) : null,
-    ),
-  );
+      weekend?.label ?? null,
+    );
+    view.weekend_starts_on = weekend?.starts_on ?? null;
+    view.weekend_ends_on = weekend?.ends_on ?? null;
+    return view;
+  });
   const assembled = assembleCupCentreViews(flatViews);
 
   if (entrant_count == null && flatViews.length > 0) {
@@ -327,36 +349,32 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
 
   const hasPrimaryFixtures =
     assembled.rounds.length > 0 || assembled.byes.length > 0;
-  const can_generate_draw =
+  const franchiseCount = teams.length;
+  const needs_weekends = setupWeekends.length === 0 && !hasPrimaryFixtures;
+  const auto_draw_pending =
     !hasPrimaryFixtures &&
-    (competition_status === "not_started" ||
-      competition_status === "draft" ||
-      competition_status === "draw_ready");
+    setupWeekends.length > 0 &&
+    franchiseCount >= 2 &&
+    franchiseCount <= 16;
 
-  let commissionerHint: string | null = null;
-  if (can_generate_draw) {
-    if (teams.length < 2) {
-      commissionerHint =
-        "Need at least 2 active-season teams before Generate Draw. You can still Preview local draw.";
-    } else if (teams.length > 16) {
-      commissionerHint =
-        "Active season has more than 16 teams — trim entrants before Generate Draw. Preview local draw still works.";
-    } else if (weekend_count === 0) {
-      commissionerHint =
-        "Persist Generate Draw needs commissioner auth. Use Preview local draw to review the bracket without signing in.";
-    } else {
-      commissionerHint =
-        "Persist Generate Draw needs commissioner auth. Preview local draw reviews bracket, progression, and replays in-browser.";
-    }
+  let setupHint: string | null = null;
+  if (needs_weekends) {
+    setupHint =
+      "Commissioner sets cup weekend dates. Once saved, the draw places active franchises into the bracket automatically.";
+  } else if (auto_draw_pending) {
+    setupHint =
+      "Weekends ready — draw will generate automatically from active franchises (requires commissioner session to persist). Preview competition works now.";
+  } else if (franchiseCount < 2 && !hasPrimaryFixtures) {
+    setupHint = "Need at least 2 active franchises before the cup can start.";
   }
 
-  const commissioner: CupCentreCommissioner = {
-    can_generate_draw:
-      can_generate_draw && teams.length >= 2 && teams.length <= 16,
+  const setup: CupCentreSetup = {
     competition_id,
-    weekend_count,
-    entrant_count: stored_entrant_count || teams.length,
-    hint: commissionerHint,
+    entrant_count: stored_entrant_count || franchiseCount,
+    weekends: setupWeekends,
+    auto_draw_pending,
+    needs_weekends,
+    hint: setupHint,
   };
 
   return {
@@ -377,7 +395,7 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
       byes: assembled.byes,
       ties_by_id: assembled.ties_by_id,
       note,
-      commissioner,
+      setup,
     },
   };
 }

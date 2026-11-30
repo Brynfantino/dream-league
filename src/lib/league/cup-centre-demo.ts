@@ -8,6 +8,7 @@
 
 import { assembleCupCentreViews } from "@/lib/league/cup-centre-bracket";
 import type { CupCentrePageData, CupCentreTieView } from "@/lib/league/cup-centre-shared";
+import { formatCupDateRange } from "@/lib/league/cup-date-format";
 import {
   advanceWinner,
   applyResolution,
@@ -49,14 +50,16 @@ function rng(seed: number): () => number {
 }
 
 function weekends(count: number): CupWeekendInput[] {
+  // Staggered Feb–Apr 2027 windows for readable round headers.
+  const starts = ["2027-02-05", "2027-02-26", "2027-03-19", "2027-04-09", "2027-04-30"];
+  const ends = ["2027-02-08", "2027-03-01", "2027-03-22", "2027-04-12", "2027-05-03"];
   const out: CupWeekendInput[] = [];
   for (let i = 0; i < count; i++) {
-    const day = String(i + 1).padStart(2, "0");
     out.push({
       id: `demo-weekend-${i}`,
       label: `Cup Weekend ${i + 1}`,
-      starts_on: `2027-0${Math.min(i + 1, 9)}-${day}`,
-      ends_on: `2027-0${Math.min(i + 1, 9)}-${day}`,
+      starts_on: starts[i] ?? `2027-0${Math.min(i + 5, 9)}-01`,
+      ends_on: ends[i] ?? `2027-0${Math.min(i + 5, 9)}-04`,
       sort_order: i,
     });
   }
@@ -195,7 +198,7 @@ function simulateOpeningRound(
 
 function engineToView(
   tie: CupEngineTie,
-  weekendLabel: string | null,
+  weekend: CupWeekendInput | null,
 ): CupCentreTieView {
   const home = tie.home
     ? {
@@ -240,7 +243,9 @@ function engineToView(
     advancement_reason: tie.advancement_reason,
     advancement_label: formatAdvancementReason(tie.advancement_reason),
     played_on: null,
-    weekend_label: weekendLabel,
+    weekend_label: weekend?.label ?? null,
+    weekend_starts_on: weekend?.starts_on ?? null,
+    weekend_ends_on: weekend?.ends_on ?? null,
     replays: [],
     goalscorers: [],
   };
@@ -290,9 +295,7 @@ export function buildLocalCupCentrePreview(
   const views = simulated.map((t) =>
     engineToView(
       t,
-      t.weekend_index != null
-        ? (draw.weekends[t.weekend_index]?.label ?? null)
-        : null,
+      t.weekend_index != null ? (draw.weekends[t.weekend_index] ?? null) : null,
     ),
   );
 
@@ -314,12 +317,20 @@ export function buildLocalCupCentrePreview(
     byes: assembled.byes,
     ties_by_id: assembled.ties_by_id,
     note:
-      "Local preview — generated in the browser with simulated weekend scores and replays. Not saved. Persist Generate Draw still needs commissioner auth.",
-    commissioner: {
-      can_generate_draw: false,
+      "Living competition preview — bracket and scores are simulated in the browser and not saved.",
+    setup: {
       competition_id: null,
-      weekend_count: draw.weekends.length,
       entrant_count: names.length,
+      weekends: draw.weekends.map((w, i) => ({
+        id: w.id ?? `demo-weekend-${i}`,
+        label: w.label,
+        starts_on: w.starts_on,
+        ends_on: w.ends_on,
+        sort_order: w.sort_order,
+        date_label: formatCupDateRange(w.starts_on, w.ends_on) ?? w.label,
+      })),
+      auto_draw_pending: false,
+      needs_weekends: false,
       hint: null,
     },
   };
@@ -345,14 +356,15 @@ export function buildCupCentreEmptyShell(
     byes: [],
     ties_by_id: {},
     note:
-      "No live draw yet. Use Preview local draw to review bracket, progression, and replays without authentication.",
-    commissioner: {
-      can_generate_draw: true,
+      "No live draw yet. Set cup weekends (commissioner) — the bracket generates automatically from active franchises. Preview competition reviews the UX now.",
+    setup: {
       competition_id: null,
-      weekend_count: 0,
       entrant_count: DEMO_TEAM_NAMES.length,
+      weekends: [],
+      auto_draw_pending: false,
+      needs_weekends: true,
       hint:
-        "Preview local draw runs entirely in the browser. Persist Generate Draw requires a signed-in commissioner.",
+        "Commissioner configures cup weekend dates. The draw is automatic from active franchises once weekends are saved.",
     },
   };
 }
