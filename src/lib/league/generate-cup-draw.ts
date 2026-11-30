@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { generateDraw, planRounds } from "@/lib/league/cup-engine";
 import type { CupEntrantRef, CupWeekendInput } from "@/lib/league/cup-shared";
 import { createClient } from "@/lib/supabase/server";
+import type { UserRole } from "@/types/database";
 
 export type CupDrawActionResult =
   | {
@@ -22,11 +23,40 @@ export type CupWeekendInputRow = {
   sort_order: number;
 };
 
+type SupabaseServer = NonNullable<Awaited<ReturnType<typeof createClient>>>;
+
+async function requireRole(
+  supabase: SupabaseServer,
+  allowed: UserRole[],
+  unauthorizedMessage: string,
+): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { ok: false, error: unauthorizedMessage };
+  }
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error) return { ok: false, error: error.message };
+
+  const role = (profile as { role: UserRole } | null)?.role;
+  if (!role || !allowed.includes(role)) {
+    return { ok: false, error: unauthorizedMessage };
+  }
+
+  return { ok: true, userId: user.id };
+}
+
 /**
- * Commissioner: save cup weekend dates, then automatically generate the draw
- * from active-season franchises when none exists yet.
+ * Platform Administration: save the global cup weekend calendar for the
+ * active season, sync onto the season competition, then auto-draw.
  */
-export async function saveCupWeekendsAction(
+export async function savePlatformCupWeekendsAction(
   weekends: CupWeekendInputRow[],
 ): Promise<CupDrawActionResult> {
   if (weekends.length === 0) {
@@ -44,16 +74,12 @@ export async function saveCupWeekendsAction(
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Supabase is not configured." };
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return {
-      ok: false,
-      error:
-        "Sign in as a commissioner to save cup weekends. Preview competition still works without auth.",
-    };
-  }
+  const auth = await requireRole(
+    supabase,
+    ["platform_admin"],
+    "Sign in as a platform administrator to configure cup weekends.",
+  );
+  if (!auth.ok) return auth;
 
   const { data: seasonRaw, error: seasonError } = await supabase
     .from("seasons")
@@ -64,76 +90,64 @@ export async function saveCupWeekendsAction(
   if (!seasonRaw) return { ok: false, error: "No active season found." };
   const season = seasonRaw as { id: string; name: string };
 
-  let competitionId: string;
-  const { data: existingComp, error: compReadError } = await supabase
-    .from("cup_competitions")
-    .select("id")
-    .eq("season_id", season.id)
-    .eq("competition_key", "dream_league_cup")
-    .maybeSingle();
-  if (compReadError) return { ok: false, error: compReadError.message };
+  await supabase
+    .from("platform_cup_weekends")
+    .delete()
+    .eq("season_id", season.id);
 
-  if (existingComp) {
-    competitionId = (existingComp as { id: string }).id;
-  } else {
-    const { data: created, error: createError } = await supabase
-      .from("cup_competitions")
-      .insert({
+  const { error: platformInsertError } = await supabase
+    .from("platform_cup_weekends")
+    .insert(
+      weekends.map((w) => ({
         season_id: season.id,
-        competition_key: "dream_league_cup",
-        name: "Dream League Cup",
-        status: "draft",
-      })
-      .select("id")
-      .single();
-    if (createError) {
-      return {
-        ok: false,
-        error: `Could not create cup competition: ${createError.message}`,
-      };
-    }
-    competitionId = (created as { id: string }).id;
-  }
-
-  // Replace weekends (commissioner calendar).
-  await supabase.from("cup_weekends").delete().eq("competition_id", competitionId);
-  const { error: weekendInsertError } = await supabase.from("cup_weekends").insert(
-    weekends.map((w) => ({
-      competition_id: competitionId,
-      label: w.label || `Cup Weekend ${w.sort_order + 1}`,
-      starts_on: w.starts_on,
-      ends_on: w.ends_on,
-      sort_order: w.sort_order,
-    })),
-  );
-  if (weekendInsertError) {
+        label: w.label || `Cup Weekend ${w.sort_order + 1}`,
+        starts_on: w.starts_on,
+        ends_on: w.ends_on,
+        sort_order: w.sort_order,
+      })),
+    );
+  if (platformInsertError) {
     return {
       ok: false,
-      error: `Could not save weekends: ${weekendInsertError.message}`,
+      error: `Could not save platform weekends: ${platformInsertError.message}`,
     };
   }
 
-  // Auto-generate draw from franchises if none exists yet.
-  return ensureCupDrawForCompetition(supabase, season.id, competitionId);
+  const competitionId = await ensureCompetition(supabase, season.id);
+  if (typeof competitionId !== "string") return competitionId;
+
+  const sync = await syncCompetitionWeekendsFromPlatform(
+    supabase,
+    season.id,
+    competitionId,
+  );
+  if (!sync.ok) return sync;
+
+  const result = await ensureCupDrawForCompetition(
+    supabase,
+    season.id,
+    competitionId,
+  );
+
+  revalidatePath("/platform-administration");
+  revalidatePath("/cup-centre");
+  return result;
 }
 
 /**
- * Ensure a draw exists for the active competition (entrants = season teams).
- * Called after weekends are saved; safe no-op when ties already exist.
+ * Ensure a draw exists for the active competition using platform weekends.
+ * Safe no-op when ties already exist.
  */
 export async function ensureCupDrawAction(): Promise<CupDrawActionResult> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Supabase is not configured." };
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return {
-      ok: false,
-      error: "Sign in as a commissioner to persist the automatic cup draw.",
-    };
-  }
+  const auth = await requireRole(
+    supabase,
+    ["platform_admin", "commissioner"],
+    "Sign in as platform admin (or commissioner) to persist the automatic cup draw.",
+  );
+  if (!auth.ok) return auth;
 
   const { data: seasonRaw, error: seasonError } = await supabase
     .from("seasons")
@@ -144,29 +158,123 @@ export async function ensureCupDrawAction(): Promise<CupDrawActionResult> {
   if (!seasonRaw) return { ok: false, error: "No active season found." };
   const seasonId = (seasonRaw as { id: string }).id;
 
-  const { data: comp, error: compError } = await supabase
+  const { data: platformWeekends, error: platformError } = await supabase
+    .from("platform_cup_weekends")
+    .select("id")
+    .eq("season_id", seasonId)
+    .limit(1);
+  if (platformError) return { ok: false, error: platformError.message };
+  if ((platformWeekends ?? []).length === 0) {
+    return {
+      ok: false,
+      error:
+        "Cup weekends are not configured yet. Platform Administration sets the global cup calendar.",
+    };
+  }
+
+  const competitionId = await ensureCompetition(supabase, seasonId);
+  if (typeof competitionId !== "string") return competitionId;
+
+  const sync = await syncCompetitionWeekendsFromPlatform(
+    supabase,
+    seasonId,
+    competitionId,
+  );
+  if (!sync.ok) return sync;
+
+  return ensureCupDrawForCompetition(supabase, seasonId, competitionId);
+}
+
+async function ensureCompetition(
+  supabase: SupabaseServer,
+  seasonId: string,
+): Promise<string | CupDrawActionResult> {
+  const { data: existingComp, error: compReadError } = await supabase
     .from("cup_competitions")
     .select("id")
     .eq("season_id", seasonId)
     .eq("competition_key", "dream_league_cup")
     .maybeSingle();
-  if (compError) return { ok: false, error: compError.message };
-  if (!comp) {
+  if (compReadError) return { ok: false, error: compReadError.message };
+
+  if (existingComp) {
+    return (existingComp as { id: string }).id;
+  }
+
+  const { data: created, error: createError } = await supabase
+    .from("cup_competitions")
+    .insert({
+      season_id: seasonId,
+      competition_key: "dream_league_cup",
+      name: "Dream League Cup",
+      status: "draft",
+    })
+    .select("id")
+    .single();
+  if (createError) {
     return {
       ok: false,
-      error: "Save cup weekends first — the competition is created with the calendar.",
+      error: `Could not create cup competition: ${createError.message}`,
+    };
+  }
+  return (created as { id: string }).id;
+}
+
+/** Copy platform calendar onto the season competition (source of truth stays platform). */
+async function syncCompetitionWeekendsFromPlatform(
+  supabase: SupabaseServer,
+  seasonId: string,
+  competitionId: string,
+): Promise<CupDrawActionResult | { ok: true }> {
+  const { data: existingTies, error: tiesCheckError } = await supabase
+    .from("cup_ties")
+    .select("id")
+    .eq("competition_id", competitionId)
+    .limit(1);
+  if (tiesCheckError) return { ok: false, error: tiesCheckError.message };
+
+  // Do not rewrite competition weekends after a draw exists — ties reference weekend ids.
+  if ((existingTies ?? []).length > 0) {
+    return { ok: true };
+  }
+
+  const { data: platformRaw, error: platformError } = await supabase
+    .from("platform_cup_weekends")
+    .select("label, starts_on, ends_on, sort_order")
+    .eq("season_id", seasonId)
+    .order("sort_order");
+  if (platformError) return { ok: false, error: platformError.message };
+
+  const platform = (platformRaw ?? []) as CupWeekendInputRow[];
+  if (platform.length === 0) {
+    return {
+      ok: false,
+      error: "Platform cup weekends are empty for the active season.",
     };
   }
 
-  return ensureCupDrawForCompetition(
-    supabase,
-    seasonId,
-    (comp as { id: string }).id,
+  await supabase.from("cup_weekends").delete().eq("competition_id", competitionId);
+  const { error: weekendInsertError } = await supabase.from("cup_weekends").insert(
+    platform.map((w) => ({
+      competition_id: competitionId,
+      label: w.label || `Cup Weekend ${w.sort_order + 1}`,
+      starts_on: w.starts_on,
+      ends_on: w.ends_on,
+      sort_order: w.sort_order,
+    })),
   );
+  if (weekendInsertError) {
+    return {
+      ok: false,
+      error: `Could not sync competition weekends: ${weekendInsertError.message}`,
+    };
+  }
+
+  return { ok: true };
 }
 
 async function ensureCupDrawForCompetition(
-  supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>,
+  supabase: SupabaseServer,
   seasonId: string,
   competitionId: string,
 ): Promise<CupDrawActionResult> {
@@ -178,11 +286,12 @@ async function ensureCupDrawForCompetition(
   if (tiesCheckError) return { ok: false, error: tiesCheckError.message };
   if ((existingTies ?? []).length > 0) {
     revalidatePath("/cup-centre");
+    revalidatePath("/platform-administration");
     return {
       ok: true,
       tie_count: 0,
       bye_count: 0,
-      warnings: ["Draw already exists — weekends updated only."],
+      warnings: ["Draw already exists — platform weekends updated only."],
     };
   }
 
@@ -219,11 +328,11 @@ async function ensureCupDrawForCompetition(
   if (weekends.length === 0) {
     return {
       ok: false,
-      error: "Configure cup weekends before the draw can run automatically.",
+      error:
+        "Platform cup weekends must be configured before the draw can run automatically.",
     };
   }
   if (weekends.length < weekendsNeeded) {
-    // Extend calendar with placeholder weekends after the last configured one.
     const last = weekends[weekends.length - 1]!;
     const toInsert = [];
     for (let i = weekends.length; i < weekendsNeeded; i++) {
@@ -351,7 +460,7 @@ async function ensureCupDrawForCompetition(
     .eq("id", competitionId);
 
   revalidatePath("/cup-centre");
-  revalidatePath("/commissioner-console");
+  revalidatePath("/platform-administration");
 
   return {
     ok: true,

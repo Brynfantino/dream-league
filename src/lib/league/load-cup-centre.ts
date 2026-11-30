@@ -265,6 +265,31 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
   let note: string | null = null;
   let competition_id: string | null = competition?.id ?? null;
 
+  // Platform calendar is the source of truth for Cup Centre display.
+  const { data: platformWeekendsRaw, error: platformWeekendsError } =
+    await supabase
+      .from("platform_cup_weekends")
+      .select("id, label, starts_on, ends_on, sort_order")
+      .eq("season_id", season.id)
+      .order("sort_order");
+  if (platformWeekendsError) {
+    return { status: "error", message: platformWeekendsError.message };
+  }
+  const platformWeekends = (platformWeekendsRaw ?? []) as Pick<
+    CupWeekend,
+    "id" | "label" | "starts_on" | "ends_on" | "sort_order"
+  >[];
+  for (const w of platformWeekends) {
+    setupWeekends.push({
+      id: w.id,
+      label: w.label,
+      starts_on: w.starts_on,
+      ends_on: w.ends_on,
+      sort_order: w.sort_order,
+      date_label: formatCupDateRange(w.starts_on, w.ends_on) ?? w.label,
+    });
+  }
+
   if (competition) {
     competition_name = competition.name;
     competition_status = competition.status;
@@ -301,26 +326,20 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
         starts_on: w.starts_on,
         ends_on: w.ends_on,
       });
-      setupWeekends.push({
-        id: w.id,
-        label: w.label,
-        starts_on: w.starts_on,
-        ends_on: w.ends_on,
-        sort_order: w.sort_order,
-        date_label: formatCupDateRange(w.starts_on, w.ends_on) ?? w.label,
-      });
     }
     stored_entrant_count = (entrantsRes.data ?? []).length;
     entrant_count = stored_entrant_count || null;
 
-    if (tiesRaw.length === 0 && weekends.length > 0) {
+    if (tiesRaw.length === 0 && platformWeekends.length > 0) {
       note =
-        "Cup weekends are set. The draw generates automatically from active franchises once saved — or use Preview competition to review the bracket.";
+        "Platform cup weekends are set. The draw generates automatically from active franchises — or use Preview competition to review the bracket.";
     }
   } else {
     competition_status = "not_started";
     note =
-      "Set cup weekend dates to start the competition. The bracket generates automatically from active franchises.";
+      platformWeekends.length > 0
+        ? "Platform cup weekends are ready. The bracket generates automatically from active franchises."
+        : "Waiting for Platform Administration to configure cup weekends. The bracket will use those dates automatically.";
     entrant_count = teams.length || null;
   }
 
@@ -360,10 +379,10 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
   let setupHint: string | null = null;
   if (needs_weekends) {
     setupHint =
-      "Commissioner sets cup weekend dates. Once saved, the draw places active franchises into the bracket automatically.";
+      "Platform Administration configures cup weekends. Cup Centre uses those dates automatically; the draw places active franchises into the bracket.";
   } else if (auto_draw_pending) {
     setupHint =
-      "Weekends ready — draw will generate automatically from active franchises (requires commissioner session to persist). Preview competition works now.";
+      "Platform weekends ready — draw will generate automatically from active franchises (platform admin or commissioner can persist). Preview competition works now.";
   } else if (franchiseCount < 2 && !hasPrimaryFixtures) {
     setupHint = "Need at least 2 active franchises before the cup can start.";
   }

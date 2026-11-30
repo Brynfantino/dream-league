@@ -155,7 +155,7 @@ function weekendIndexFor(
 
 /**
  * Build ordered primary rounds from entrant count down to the Final.
- * Weekend indices map onto commissioner-configured cup weekends in order.
+ * Weekend indices map onto platform-configured cup weekends in order.
  */
 export function planRounds(entrantCount: number): CupRoundPlan[] {
   const first = planFirstRound(entrantCount);

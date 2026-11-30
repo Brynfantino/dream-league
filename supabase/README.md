@@ -13,7 +13,7 @@ URL: `https://ghzcdwxoukxngnstanxv.supabase.co`
 | Concept | Table(s) |
 | --- | --- |
 | Seasons | `seasons` |
-| Profiles / roles | `profiles` (`visitor` \| `manager` \| `commissioner`) |
+| Profiles / roles | `profiles` (`visitor` \| `manager` \| `commissioner` \| `platform_admin`) |
 | Teams | `teams` (no single `manager_id`) |
 | Managers | `team_managers` (multi-manager; one login per person) |
 | Outfield players | `players` with position `DEF` \| `MID` \| `FWD` |
@@ -53,6 +53,16 @@ update public.profiles
 set role = 'commissioner'
 where id = (
   select id from auth.users where email = 'commissioner@example.com'
+);
+```
+
+Promote a platform administrator (owns cup weekends / competition structure):
+
+```sql
+update public.profiles
+set role = 'platform_admin'
+where id = (
+  select id from auth.users where email = 'platform@example.com'
 );
 ```
 

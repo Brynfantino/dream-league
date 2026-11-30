@@ -1,4 +1,19 @@
-export type UserRole = "visitor" | "manager" | "commissioner";
+export type UserRole =
+  | "visitor"
+  | "manager"
+  | "commissioner"
+  | "platform_admin";
+
+/** Platform Administration cup weekend calendar (per season). */
+export type PlatformCupWeekend = {
+  id: string;
+  season_id: string;
+  label: string;
+  starts_on: string;
+  ends_on: string;
+  sort_order: number;
+  created_at: string;
+};
 
 /** Outfield positions only (PRD §3). Goalkeepers are clubs. */
 export type PlayerPosition = "DEF" | "MID" | "FWD";

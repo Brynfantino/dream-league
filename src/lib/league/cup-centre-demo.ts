@@ -3,7 +3,7 @@
  *
  * Runs the real generateDraw engine, then simulates weekend scores so you can
  * review bracket layout, winner progression, and nested replay behaviour
- * without commissioner authentication or Supabase writes.
+ * without platform admin authentication or Supabase writes.
  */
 
 import { assembleCupCentreViews } from "@/lib/league/cup-centre-bracket";
@@ -356,7 +356,7 @@ export function buildCupCentreEmptyShell(
     byes: [],
     ties_by_id: {},
     note:
-      "No live draw yet. Set cup weekends (commissioner) — the bracket generates automatically from active franchises. Preview competition reviews the UX now.",
+      "No live draw yet. Platform Administration sets cup weekends — Cup Centre uses them automatically. Preview competition reviews the UX now.",
     setup: {
       competition_id: null,
       entrant_count: DEMO_TEAM_NAMES.length,
@@ -364,7 +364,7 @@ export function buildCupCentreEmptyShell(
       auto_draw_pending: false,
       needs_weekends: true,
       hint:
-        "Commissioner configures cup weekend dates. The draw is automatic from active franchises once weekends are saved.",
+        "Platform Administration configures cup weekends. The draw is automatic from active franchises once weekends are saved.",
     },
   };
 }

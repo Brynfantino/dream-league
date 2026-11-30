@@ -81,16 +81,17 @@ export type CupCentreWeekend = {
 };
 
 /**
- * Cup setup for the living competition — commissioner configures weekends;
- * the draw generates automatically from active franchises.
+ * Cup setup for the living competition — weekends come from Platform
+ * Administration; the draw generates automatically from active franchises.
  */
 export type CupCentreSetup = {
   competition_id: string | null;
   entrant_count: number;
+  /** Platform (global) cup weekends for the active season — read-only here. */
   weekends: CupCentreWeekend[];
   /** True when weekends are set, franchises exist, but no draw yet. */
   auto_draw_pending: boolean;
-  /** True when commissioner still needs to set cup weekends. */
+  /** True when platform cup weekends are not configured yet. */
   needs_weekends: boolean;
   hint: string | null;
 };

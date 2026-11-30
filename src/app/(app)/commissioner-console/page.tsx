@@ -8,8 +8,9 @@ export default function CommissionerConsolePage() {
           Commissioner Console
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Competition management hub (PRD §13). Cup Administration sets weekend
-          dates — the draw generates automatically from active franchises.
+          League operations hub (PRD §13). Cup competition structure — including
+          weekend dates — is owned by Platform Administration. Commissioners
+          participate within that structure.
         </p>
       </header>
 
@@ -24,20 +25,24 @@ export default function CommissionerConsolePage() {
           Goalkeeper Updates — stub
         </li>
         <li className="rounded-sm border border-pitch-400 bg-white/80 px-4 py-4">
-          <p className="font-medium text-pitch-950">Cup Administration</p>
+          <p className="font-medium text-pitch-950">Cup Centre</p>
           <p className="mt-1 text-pitch-700">
-            On Cup Centre, configure the{" "}
-            <strong className="font-medium">cup calendar</strong> (weekend
-            dates). Once saved, the system places active franchises into the
-            bracket automatically. Use{" "}
-            <strong className="font-medium">Preview competition</strong> to
-            review the living bracket without auth.
+            View the living bracket and platform cup weekends. Calendar dates
+            are set under{" "}
+            <Link
+              href="/platform-administration"
+              className="font-medium text-pitch-950 underline underline-offset-2 hover:text-pitch-800"
+            >
+              Platform Administration
+            </Link>
+            . Use Preview competition on Cup Centre to review the bracket
+            without auth.
           </p>
           <Link
             href="/cup-centre"
             className="mt-3 inline-block rounded-sm border border-pitch-800 bg-pitch-900 px-3 py-1.5 text-[#f3e2c0] hover:bg-pitch-800"
           >
-            Open Cup Centre → Cup calendar
+            Open Cup Centre
           </Link>
         </li>
         <li className="rounded-sm border border-pitch-300 bg-pitch-50/60 px-4 py-3">

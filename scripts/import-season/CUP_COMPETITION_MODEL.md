@@ -7,33 +7,42 @@ Reusable engine for **Cup Centre** (active season) and **Cup History**
 
 | Surface | Scope |
 |---------|--------|
-| **Cup Centre** | Active season — living bracket; commissioner sets weekend dates |
+| **Cup Centre** | Active season — living bracket; consumes platform cup weekends |
 | **Cup History** | Past seasons — holders, archived brackets, GF–GA scorelines |
 | **Trophy Room** | Current + previous cup holders |
+| **Platform Administration** | Global cup weekend calendar (competition structure) |
 
 Historical spreadsheet scores are **goals scored–conceded (X–X)**. Persist as
 `home_gf` / `home_ga` (and away_*); weekend net (`home_score`) remains GF−GA.
 Replays nest on the primary tie — never as separate bracket rounds.
 
-## Commissioner flow
+## Ownership
 
-1. Configure ordered **cup weekends** (`starts_on` / `ends_on`) on Cup Centre.
-2. On save, the system **automatically** generates the draw from active
-   franchises (2–16) — no separate Generate Draw action.
-3. Primary rounds map onto the configured weekends.
+The **platform** controls competition structure. Commissioners participate
+within it — they do **not** configure cup weekends.
+
+## Platform flow
+
+1. Platform Administration configures ordered **cup weekends**
+   (`platform_cup_weekends` for the active season).
+2. On save, weekends sync onto the season competition and the system
+   **automatically** generates the draw from active franchises (2–16).
+3. Cup Centre displays the platform calendar read-only and the living bracket.
+4. Primary rounds map onto the configured weekends.
 
 Bye recipients skip the opening round into a **random** next-round seat. Their
 opponent may be another bye or a qualifier winner.
 
 No per-tie manual pairing is required for a standard Dream League Cup draw.
 
-UI: **Cup Centre → Cup calendar** and **Commissioner Console → Cup Administration**.
+UI: **Platform Administration → Cup weekends** and **Cup Centre** (read-only
+calendar + bracket).
 
 ### Preview competition (pre-auth)
 
 Cup Centre → **Preview competition** runs `generateDraw` plus simulated scores
 in the browser. Nothing is persisted. Use this to review the living bracket
-before commissioner auth is available.
+before platform admin auth is available.
 
 ## Rules (PRD §11 + extension)
 
@@ -60,11 +69,13 @@ Reasons are stored on `cup_ties.advancement_reason` for UI + history.
 
 ## Schema
 
+- `platform_cup_weekends` — platform calendar per season (source of truth)
 - `cup_competitions` — per season competition (`dream_league_cup` / `bfl_challenge`)
-- `cup_weekends` — commissioner calendar
+- `cup_weekends` — competition copy synced from platform for draw/history
 - `cup_entrants` — 2–16 teams (or external BFL names)
 - Extended `cup_ties` — `competition_id`, `weekend_id`, round keys/order/slot,
   status, replay/feed links, GF/GA, `winner_side`, `advancement_reason`
+- Role: `platform_admin` (plus `is_platform_admin()`)
 
 Legacy archive rows (flat `competition` + `round_name` + net scores) remain valid.
 

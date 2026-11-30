@@ -1,5 +1,5 @@
 /**
- * Shared cup competition types for Cup Centre, Cup History, and commissioner draw.
+ * Shared cup competition types for Cup Centre, Cup History, and platform draw.
  * Rules: Dream-League_PRD §11 + automatic random draw after a level replay.
  */
 
