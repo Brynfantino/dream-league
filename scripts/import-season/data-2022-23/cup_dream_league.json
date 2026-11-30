@@ -15,7 +15,11 @@
       "home_score": 3,
       "away_score": 3,
       "played_on": null,
-      "source_row": 4
+      "source_row": 4,
+      "home_gf": 4,
+      "home_ga": 1,
+      "away_gf": 3,
+      "away_ga": 0
     },
     {
       "competition": "dream_league_cup",
@@ -28,7 +32,11 @@
       "home_score": 0,
       "away_score": 0,
       "played_on": null,
-      "source_row": 5
+      "source_row": 5,
+      "home_gf": 0,
+      "home_ga": 0,
+      "away_gf": 1,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -41,7 +49,11 @@
       "home_score": 1,
       "away_score": 5,
       "played_on": null,
-      "source_row": 6
+      "source_row": 6,
+      "home_gf": 1,
+      "home_ga": 0,
+      "away_gf": 6,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -54,7 +66,11 @@
       "home_score": 1,
       "away_score": 0,
       "played_on": null,
-      "source_row": 7
+      "source_row": 7,
+      "home_gf": 1,
+      "home_ga": 0,
+      "away_gf": 1,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -67,7 +83,11 @@
       "home_score": -1,
       "away_score": 1,
       "played_on": null,
-      "source_row": 8
+      "source_row": 8,
+      "home_gf": 1,
+      "home_ga": 2,
+      "away_gf": 1,
+      "away_ga": 0
     },
     {
       "competition": "dream_league_cup",
@@ -80,7 +100,11 @@
       "home_score": 0,
       "away_score": 0,
       "played_on": null,
-      "source_row": 11
+      "source_row": 11,
+      "home_gf": 0,
+      "home_ga": 0,
+      "away_gf": 1,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -93,7 +117,11 @@
       "home_score": 4,
       "away_score": 2,
       "played_on": null,
-      "source_row": 12
+      "source_row": 12,
+      "home_gf": 5,
+      "home_ga": 1,
+      "away_gf": 4,
+      "away_ga": 2
     },
     {
       "competition": "dream_league_cup",
@@ -106,7 +134,11 @@
       "home_score": 2,
       "away_score": 2,
       "played_on": null,
-      "source_row": 13
+      "source_row": 13,
+      "home_gf": 2,
+      "home_ga": 0,
+      "away_gf": 2,
+      "away_ga": 0
     },
     {
       "competition": "dream_league_cup",
@@ -119,7 +151,11 @@
       "home_score": 1,
       "away_score": 6,
       "played_on": null,
-      "source_row": 14
+      "source_row": 14,
+      "home_gf": 3,
+      "home_ga": 2,
+      "away_gf": 6,
+      "away_ga": 0
     },
     {
       "competition": "dream_league_cup",
@@ -132,7 +168,11 @@
       "home_score": 1,
       "away_score": 7,
       "played_on": null,
-      "source_row": 17
+      "source_row": 17,
+      "home_gf": 3,
+      "home_ga": 2,
+      "away_gf": 8,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -145,7 +185,11 @@
       "home_score": 1,
       "away_score": 2,
       "played_on": null,
-      "source_row": 21
+      "source_row": 21,
+      "home_gf": 2,
+      "home_ga": 1,
+      "away_gf": 5,
+      "away_ga": 3
     },
     {
       "competition": "dream_league_cup",
@@ -158,7 +202,11 @@
       "home_score": 0,
       "away_score": 2,
       "played_on": null,
-      "source_row": 22
+      "source_row": 22,
+      "home_gf": 4,
+      "home_ga": 4,
+      "away_gf": 3,
+      "away_ga": 1
     },
     {
       "competition": "dream_league_cup",
@@ -171,9 +219,13 @@
       "home_score": 2,
       "away_score": 3,
       "played_on": null,
-      "source_row": 25
+      "source_row": 25,
+      "home_gf": 4,
+      "home_ga": 2,
+      "away_gf": 3,
+      "away_ga": 0
     }
   ],
   "count": 13,
-  "score_semantics": "home_score/away_score = weekend net points (GF-GA)"
+  "score_semantics": "home_score/away_score = weekend net points (GF\u2212GA); home_gf/home_ga/away_gf/away_ga = Cup tab (GF-GA) from Excel"
 }
