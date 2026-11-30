@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import { deriveStandings } from "@/lib/league/standings";
 import {
   countGoalkeeperConcessions,
@@ -309,7 +310,7 @@ export async function loadTeamPage(
     currentPlayerIds.add(player.id);
     outfield.push({
       player_id: player.id,
-      name: player.name,
+      name: canonicalizePlayerName(player.name),
       club: canonicalizeClubName(player.club),
       position: player.position as PlayerPosition,
       goals: goalsByPlayer.get(player.id) ?? 0,
@@ -379,7 +380,7 @@ export async function loadTeamPage(
   for (const { player, stints } of historyStintsByPlayer.values()) {
     historyOutfield.push({
       player_id: player.id,
-      name: player.name,
+      name: canonicalizePlayerName(player.name),
       club: canonicalizeClubName(player.club),
       position: player.position as PlayerPosition,
       goals: countOutfieldGoalsInStints(

@@ -116,8 +116,8 @@
       "position": "DEF"
     },
     {
-      "key": "KI JANA HOEVER::STOKE",
-      "name": "KI JANA HOEVER",
+      "key": "KI-JANA HOEVER::STOKE",
+      "name": "KI-JANA HOEVER",
       "club": "STOKE",
       "position": "DEF"
     },
@@ -212,8 +212,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEXSANDER ISAK::NEWCASTLE",
-      "name": "ALEXSANDER ISAK",
+      "key": "ALEXANDER ISAK::NEWCASTLE",
+      "name": "ALEXANDER ISAK",
       "club": "NEWCASTLE",
       "position": "FWD"
     },
@@ -254,8 +254,8 @@
       "position": "FWD"
     },
     {
-      "key": "BRANDON THOMAS ASANTE::WEST BROM",
-      "name": "BRANDON THOMAS ASANTE",
+      "key": "BRANDON THOMAS-ASANTE::WEST BROM",
+      "name": "BRANDON THOMAS-ASANTE",
       "club": "WEST BROM",
       "position": "FWD"
     },
@@ -392,8 +392,8 @@
       "position": "FWD"
     },
     {
-      "key": "DOMINIC CALVERT LEWIN::EVERTON",
-      "name": "DOMINIC CALVERT LEWIN",
+      "key": "DOMINIC CALVERT-LEWIN::EVERTON",
+      "name": "DOMINIC CALVERT-LEWIN",
       "club": "EVERTON",
       "position": "FWD"
     },
@@ -506,8 +506,8 @@
       "position": "FWD"
     },
     {
-      "key": "HEUNG MIN SON::TOTTENHAM",
-      "name": "HEUNG MIN SON",
+      "key": "SON HEUNG-MIN::TOTTENHAM",
+      "name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD"
     },
@@ -584,8 +584,8 @@
       "position": "FWD"
     },
     {
-      "key": "JONSON CLARKE HARRIS::PETERBOROUGH",
-      "name": "JONSON CLARKE HARRIS",
+      "key": "JONSON CLARKE-HARRIS::PETERBOROUGH",
+      "name": "JONSON CLARKE-HARRIS",
       "club": "PETERBOROUGH",
       "position": "FWD"
     },
@@ -620,8 +620,8 @@
       "position": "FWD"
     },
     {
-      "key": "KELECHI IHEANCHO::LEICESTER",
-      "name": "KELECHI IHEANCHO",
+      "key": "KELECHI IHEANACHO::LEICESTER",
+      "name": "KELECHI IHEANACHO",
       "club": "LEICESTER",
       "position": "FWD"
     },
@@ -746,14 +746,14 @@
       "position": "FWD"
     },
     {
-      "key": "PIERRE EMERICK AUBAMEYANG::CHELSEA",
-      "name": "PIERRE EMERICK AUBAMEYANG",
+      "key": "PIERRE-EMERICK AUBAMEYANG::CHELSEA",
+      "name": "PIERRE-EMERICK AUBAMEYANG",
       "club": "CHELSEA",
       "position": "FWD"
     },
     {
-      "key": "RAUL JIMINEZ::WOLVERHAMPTON",
-      "name": "RAUL JIMINEZ",
+      "key": "RAUL JIMENEZ::WOLVERHAMPTON",
+      "name": "RAUL JIMENEZ",
       "club": "WOLVERHAMPTON",
       "position": "FWD"
     },
@@ -854,8 +854,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEXIS MACALLISTER::BRIGHTON",
-      "name": "ALEXIS MACALLISTER",
+      "key": "ALEXIS MAC ALLISTER::BRIGHTON",
+      "name": "ALEXIS MAC ALLISTER",
       "club": "BRIGHTON",
       "position": "MID"
     },

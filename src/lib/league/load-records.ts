@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { resolveFranchiseId } from "@/lib/league/franchise-map";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import type {
   RecordEntry,
   RecordHolder,
@@ -226,17 +227,19 @@ export async function loadRecords(): Promise<RecordsResult> {
   const linkForTeamName = (name: string) =>
     linkTeamIdForName(name, activeByFranchise);
 
-  // Representative player id per exact name (prefer one with a club).
+  // Representative player id per canonical name (prefer one with a club).
   const playerIdByName = new Map<string, string>();
   for (const player of players) {
-    const existing = playerIdByName.get(player.name);
+    const name = canonicalizePlayerName(player.name);
+    if (!name) continue;
+    const existing = playerIdByName.get(name);
     if (!existing) {
-      playerIdByName.set(player.name, player.id);
+      playerIdByName.set(name, player.id);
       continue;
     }
     const existingPlayer = playersById.get(existing);
     if (existingPlayer && !existingPlayer.club && player.club) {
-      playerIdByName.set(player.name, player.id);
+      playerIdByName.set(name, player.id);
     }
   }
 
@@ -246,10 +249,8 @@ export async function loadRecords(): Promise<RecordsResult> {
     if (event.event_type !== "outfield_goal" || !event.player_id) continue;
     const player = playersById.get(event.player_id);
     if (!player) continue;
-    careerGoals.set(
-      player.name,
-      (careerGoals.get(player.name) ?? 0) + 1,
-    );
+    const name = canonicalizePlayerName(player.name);
+    careerGoals.set(name, (careerGoals.get(name) ?? 0) + 1);
   }
 
   const careerGoalHolders = unwrapHolders(
@@ -272,10 +273,10 @@ export async function loadRecords(): Promise<RecordsResult> {
   for (const m of memberships) {
     const player = playersById.get(m.player_id);
     if (!player) continue;
-    const set =
-      ownedTeamSeasonsByPlayer.get(player.name) ?? new Set<string>();
+    const name = canonicalizePlayerName(player.name);
+    const set = ownedTeamSeasonsByPlayer.get(name) ?? new Set<string>();
     set.add(`${m.season_id}::${m.team_id}`);
-    ownedTeamSeasonsByPlayer.set(player.name, set);
+    ownedTeamSeasonsByPlayer.set(name, set);
   }
 
   const playerLeagueTitles = new Map<string, number>();
@@ -343,12 +344,13 @@ export async function loadRecords(): Promise<RecordsResult> {
     if (!completedSeasonIds.has(event.season_id)) continue;
     const player = playersById.get(event.player_id);
     if (!player) continue;
-    const key = `${player.name}::${event.season_id}`;
+    const name = canonicalizePlayerName(player.name);
+    const key = `${name}::${event.season_id}`;
     const stintKey = `${event.player_id}::${event.team_id}`;
     const existing = seasonPlayerGoals.get(key);
     if (!existing) {
       seasonPlayerGoals.set(key, {
-        name: player.name,
+        name,
         season_id: event.season_id,
         goals: 1,
         position: player.position,
@@ -496,10 +498,11 @@ export async function loadRecords(): Promise<RecordsResult> {
         `${m.player_id}::${m.team_id}::${m.season_id}`,
       ) ?? 0;
     if (goals <= 0) continue;
+    const name = canonicalizePlayerName(player.name);
     transferCandidates.push({
       kind: "player",
-      name: player.name,
-      player_id: playerIdByName.get(player.name) ?? player.id,
+      name,
+      player_id: playerIdByName.get(name) ?? player.id,
       link_team_id: linkForTeamName(team.name),
       team_name: team.name,
       season_name: season.name,

@@ -361,11 +361,11 @@
       "date_confidence": "unknown"
     },
     {
-      "id": "ROBS ROVERS::DIEGO JOTA::WOLVERHAMPTON::r41",
+      "id": "ROBS ROVERS::DIOGO JOTA::WOLVERHAMPTON::r41",
       "team": "ROBS ROVERS",
       "manager": "ROB PICKETT",
-      "player_key": "DIEGO JOTA::WOLVERHAMPTON",
-      "player_name": "DIEGO JOTA",
+      "player_key": "DIOGO JOTA::WOLVERHAMPTON",
+      "player_name": "DIOGO JOTA",
       "club": "WOLVERHAMPTON",
       "position": "MID",
       "acquired_how": "transfer",
@@ -701,11 +701,11 @@
       "date_confidence": "unknown"
     },
     {
-      "id": "AMALGA SANTOS::HEUNG MIN SON::TOTTENHAM::r74",
+      "id": "AMALGA SANTOS::SON HEUNG-MIN::TOTTENHAM::r74",
       "team": "AMALGA SANTOS",
       "manager": "JOE HARPER",
-      "player_key": "HEUNG MIN SON::TOTTENHAM",
-      "player_name": "HEUNG MIN SON",
+      "player_key": "SON HEUNG-MIN::TOTTENHAM",
+      "player_name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD",
       "acquired_how": "auction",
@@ -922,11 +922,11 @@
       "date_confidence": "unknown"
     },
     {
-      "id": "SHEFSPANYOL::SAID BENRHAMA::BRENTFORD::r97",
+      "id": "SHEFSPANYOL::SAID BENRAHMA::BRENTFORD::r97",
       "team": "SHEFSPANYOL",
       "manager": "SEAN HELSBY",
-      "player_key": "SAID BENRHAMA::BRENTFORD",
-      "player_name": "SAID BENRHAMA",
+      "player_key": "SAID BENRAHMA::BRENTFORD",
+      "player_name": "SAID BENRAHMA",
       "club": "BRENTFORD",
       "position": "MID",
       "acquired_how": "auction",
@@ -1024,11 +1024,11 @@
       "date_confidence": "unknown"
     },
     {
-      "id": "SHEFSPANYOL::ALEXSANDER MITROVIC::FULHAM::r104",
+      "id": "SHEFSPANYOL::ALEKSANDER MITROVIC::FULHAM::r104",
       "team": "SHEFSPANYOL",
       "manager": "SEAN HELSBY",
-      "player_key": "ALEXSANDER MITROVIC::FULHAM",
-      "player_name": "ALEXSANDER MITROVIC",
+      "player_key": "ALEKSANDER MITROVIC::FULHAM",
+      "player_name": "ALEKSANDER MITROVIC",
       "club": "FULHAM",
       "position": "FWD",
       "acquired_how": "auction",

@@ -467,11 +467,11 @@
       "source_row": 47
     },
     {
-      "id": "ROBS ROVERS::ROBERTO FIRMINIO::LIVERPOOL::r48",
+      "id": "ROBS ROVERS::ROBERTO FIRMINO::LIVERPOOL::r48",
       "team": "ROBS ROVERS",
       "manager": "ROB PICKETT",
-      "player_key": "ROBERTO FIRMINIO::LIVERPOOL",
-      "player_name": "ROBERTO FIRMINIO",
+      "player_key": "ROBERTO FIRMINO::LIVERPOOL",
+      "player_name": "ROBERTO FIRMINO",
       "club": "LIVERPOOL",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -595,11 +595,11 @@
       "source_row": 65
     },
     {
-      "id": "ALPEN FLAGE::DIEGO JOTA::LIVERPOOL::r66",
+      "id": "ALPEN FLAGE::DIOGO JOTA::LIVERPOOL::r66",
       "team": "ALPEN FLAGE",
       "manager": "JOE HARPER",
-      "player_key": "DIEGO JOTA::LIVERPOOL",
-      "player_name": "DIEGO JOTA",
+      "player_key": "DIOGO JOTA::LIVERPOOL",
+      "player_name": "DIOGO JOTA",
       "club": "LIVERPOOL",
       "position": "MID",
       "acquired_how": "auction",
@@ -611,11 +611,11 @@
       "source_row": 66
     },
     {
-      "id": "ALPEN FLAGE::RIYADH MAHREZ::MANCHESTER CITY::r67",
+      "id": "ALPEN FLAGE::RIYAD MAHREZ::MANCHESTER CITY::r67",
       "team": "ALPEN FLAGE",
       "manager": "JOE HARPER",
-      "player_key": "RIYADH MAHREZ::MANCHESTER CITY",
-      "player_name": "RIYADH MAHREZ",
+      "player_key": "RIYAD MAHREZ::MANCHESTER CITY",
+      "player_name": "RIYAD MAHREZ",
       "club": "MANCHESTER CITY",
       "position": "MID",
       "acquired_how": "auction",
@@ -739,11 +739,11 @@
       "source_row": 76
     },
     {
-      "id": "ALPEN FLAGE::MAXWELL CORNET::BURNLEY::r77",
+      "id": "ALPEN FLAGE::MAXWEL CORNET::BURNLEY::r77",
       "team": "ALPEN FLAGE",
       "manager": "JOE HARPER",
-      "player_key": "MAXWELL CORNET::BURNLEY",
-      "player_name": "MAXWELL CORNET",
+      "player_key": "MAXWEL CORNET::BURNLEY",
+      "player_name": "MAXWEL CORNET",
       "club": "BURNLEY",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -803,11 +803,11 @@
       "source_row": 90
     },
     {
-      "id": "SHEFSPANYOL::MALIK WILKS::HULL::r92",
+      "id": "SHEFSPANYOL::MALLIK WILKS::HULL::r92",
       "team": "SHEFSPANYOL",
       "manager": "SEAN HELSBY",
-      "player_key": "MALIK WILKS::HULL",
-      "player_name": "MALIK WILKS",
+      "player_key": "MALLIK WILKS::HULL",
+      "player_name": "MALLIK WILKS",
       "club": "HULL",
       "position": "MID",
       "acquired_how": "auction",
@@ -2419,11 +2419,11 @@
       "source_row": 259
     },
     {
-      "id": "HALF-A-HARPER FC::HEUNG MIN-SON::TOTTENHAM::r260",
+      "id": "HALF-A-HARPER FC::SON HEUNG-MIN::TOTTENHAM::r260",
       "team": "HALF-A-HARPER FC",
       "manager": "SAM HARPER",
-      "player_key": "HEUNG MIN-SON::TOTTENHAM",
-      "player_name": "HEUNG MIN-SON",
+      "player_key": "SON HEUNG-MIN::TOTTENHAM",
+      "player_name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD",
       "acquired_how": "auction",

@@ -8,6 +8,7 @@ import {
   type GoalkeeperStintSeed,
   type OutfieldStintSeed,
 } from "@/lib/league/derive-transfers";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import {
   deriveTransferUsage,
   type TransferUsage,
@@ -129,7 +130,7 @@ export async function loadTransferCentre(): Promise<TransferCentreResult> {
     outfieldStints.push({
       team_id: row.team_id,
       player_id: player.id,
-      player_name: player.name,
+      player_name: canonicalizePlayerName(player.name),
       club: player.club,
       position: player.position as PlayerPosition,
       acquired_at: row.acquired_at,

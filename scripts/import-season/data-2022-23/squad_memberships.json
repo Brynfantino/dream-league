@@ -163,11 +163,11 @@
       "source_row": 17
     },
     {
-      "id": "DURHAM DYNAMO::ALEXSANDER ISAK::NEWCASTLE::r18",
+      "id": "DURHAM DYNAMO::ALEXANDER ISAK::NEWCASTLE::r18",
       "team": "DURHAM DYNAMO",
       "manager": "BRYN COOMBE",
-      "player_key": "ALEXSANDER ISAK::NEWCASTLE",
-      "player_name": "ALEXSANDER ISAK",
+      "player_key": "ALEXANDER ISAK::NEWCASTLE",
+      "player_name": "ALEXANDER ISAK",
       "club": "NEWCASTLE",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -355,11 +355,11 @@
       "source_row": 38
     },
     {
-      "id": "ROBS ROVERS::ALEXIS MACALLISTER::BRIGHTON::r39",
+      "id": "ROBS ROVERS::ALEXIS MAC ALLISTER::BRIGHTON::r39",
       "team": "ROBS ROVERS",
       "manager": "ROB PICKETT",
-      "player_key": "ALEXIS MACALLISTER::BRIGHTON",
-      "player_name": "ALEXIS MACALLISTER",
+      "player_key": "ALEXIS MAC ALLISTER::BRIGHTON",
+      "player_name": "ALEXIS MAC ALLISTER",
       "club": "BRIGHTON",
       "position": "MID",
       "acquired_how": "transfer",
@@ -579,11 +579,11 @@
       "source_row": 63
     },
     {
-      "id": "ALPENFLAGE::KI JANA HOEVER::STOKE::r64",
+      "id": "ALPENFLAGE::KI-JANA HOEVER::STOKE::r64",
       "team": "ALPENFLAGE",
       "manager": "JOE HARPER",
-      "player_key": "KI JANA HOEVER::STOKE",
-      "player_name": "KI JANA HOEVER",
+      "player_key": "KI-JANA HOEVER::STOKE",
+      "player_name": "KI-JANA HOEVER",
       "club": "STOKE",
       "position": "DEF",
       "acquired_how": "transfer",
@@ -723,11 +723,11 @@
       "source_row": 72
     },
     {
-      "id": "ALPENFLAGE::BRANDON THOMAS ASANTE::WEST BROM::r73",
+      "id": "ALPENFLAGE::BRANDON THOMAS-ASANTE::WEST BROM::r73",
       "team": "ALPENFLAGE",
       "manager": "JOE HARPER",
-      "player_key": "BRANDON THOMAS ASANTE::WEST BROM",
-      "player_name": "BRANDON THOMAS ASANTE",
+      "player_key": "BRANDON THOMAS-ASANTE::WEST BROM",
+      "player_name": "BRANDON THOMAS-ASANTE",
       "club": "WEST BROM",
       "position": "FWD",
       "acquired_how": "auction",
@@ -1571,11 +1571,11 @@
       "source_row": 156
     },
     {
-      "id": "RASH IN THE ATTIC::PIERRE EMERICK AUBAMEYANG::CHELSEA::r157",
+      "id": "RASH IN THE ATTIC::PIERRE-EMERICK AUBAMEYANG::CHELSEA::r157",
       "team": "RASH IN THE ATTIC",
       "manager": "MARK WHITTLE",
-      "player_key": "PIERRE EMERICK AUBAMEYANG::CHELSEA",
-      "player_name": "PIERRE EMERICK AUBAMEYANG",
+      "player_key": "PIERRE-EMERICK AUBAMEYANG::CHELSEA",
+      "player_name": "PIERRE-EMERICK AUBAMEYANG",
       "club": "CHELSEA",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -1811,11 +1811,11 @@
       "source_row": 182
     },
     {
-      "id": "ERIMUS::KELECHI IHEANCHO::LEICESTER::r183",
+      "id": "ERIMUS::KELECHI IHEANACHO::LEICESTER::r183",
       "team": "ERIMUS",
       "manager": "RICHARD KILPATRICK",
-      "player_key": "KELECHI IHEANCHO::LEICESTER",
-      "player_name": "KELECHI IHEANCHO",
+      "player_key": "KELECHI IHEANACHO::LEICESTER",
+      "player_name": "KELECHI IHEANACHO",
       "club": "LEICESTER",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2451,11 +2451,11 @@
       "source_row": 259
     },
     {
-      "id": "HALF-A-HARPER FC::HEUNG MIN SON::TOTTENHAM::r260",
+      "id": "HALF-A-HARPER FC::SON HEUNG-MIN::TOTTENHAM::r260",
       "team": "HALF-A-HARPER FC",
       "manager": "SAM HARPER",
-      "player_key": "HEUNG MIN SON::TOTTENHAM",
-      "player_name": "HEUNG MIN SON",
+      "player_key": "SON HEUNG-MIN::TOTTENHAM",
+      "player_name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2467,11 +2467,11 @@
       "source_row": 260
     },
     {
-      "id": "HALF-A-HARPER FC::DOMINIC CALVERT LEWIN::EVERTON::r261",
+      "id": "HALF-A-HARPER FC::DOMINIC CALVERT-LEWIN::EVERTON::r261",
       "team": "HALF-A-HARPER FC",
       "manager": "SAM HARPER",
-      "player_key": "DOMINIC CALVERT LEWIN::EVERTON",
-      "player_name": "DOMINIC CALVERT LEWIN",
+      "player_key": "DOMINIC CALVERT-LEWIN::EVERTON",
+      "player_name": "DOMINIC CALVERT-LEWIN",
       "club": "EVERTON",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2547,11 +2547,11 @@
       "source_row": 265
     },
     {
-      "id": "HALF-A-HARPER FC::RAUL JIMINEZ::WOLVERHAMPTON::r266",
+      "id": "HALF-A-HARPER FC::RAUL JIMENEZ::WOLVERHAMPTON::r266",
       "team": "HALF-A-HARPER FC",
       "manager": "SAM HARPER",
-      "player_key": "RAUL JIMINEZ::WOLVERHAMPTON",
-      "player_name": "RAUL JIMINEZ",
+      "player_key": "RAUL JIMENEZ::WOLVERHAMPTON",
+      "player_name": "RAUL JIMENEZ",
       "club": "WOLVERHAMPTON",
       "position": "FWD",
       "acquired_how": "auction",
@@ -3011,11 +3011,11 @@
       "source_row": 314
     },
     {
-      "id": "TIKI TAKA FC::JONSON CLARKE HARRIS::PETERBOROUGH::r315",
+      "id": "TIKI TAKA FC::JONSON CLARKE-HARRIS::PETERBOROUGH::r315",
       "team": "TIKI TAKA FC",
       "manager": "CHRIS MCDERMOTT & ADG",
-      "player_key": "JONSON CLARKE HARRIS::PETERBOROUGH",
-      "player_name": "JONSON CLARKE HARRIS",
+      "player_key": "JONSON CLARKE-HARRIS::PETERBOROUGH",
+      "player_name": "JONSON CLARKE-HARRIS",
       "club": "PETERBOROUGH",
       "position": "FWD",
       "acquired_how": "auction",

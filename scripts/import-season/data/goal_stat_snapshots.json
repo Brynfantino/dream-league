@@ -617,12 +617,12 @@
     {
       "type": "outfield_goals_cumulative",
       "team": "SPORTING HOOF",
-      "player_key": "DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY",
-      "player_name": "DAVIS KEILLOR DUNN",
+      "player_key": "DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY",
+      "player_name": "DAVIS KEILLOR-DUNN",
       "club": "SHEFFIELD WEDNESDAY",
       "value": 5,
       "contributes_to": "GF",
-      "membership_id": "SPORTING HOOF::DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY::r128",
+      "membership_id": "SPORTING HOOF::DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY::r128",
       "period_start": "2026-09-10",
       "period_end": null,
       "note": "Cumulative goals scored while owned; individual match events not available in spreadsheet."
@@ -1072,12 +1072,12 @@
     {
       "type": "outfield_goals_cumulative",
       "team": "WEETABIX 2 LONG FC",
-      "player_key": "ALEKSANDER ISAK::LIVERPOOL",
-      "player_name": "ALEKSANDER ISAK",
+      "player_key": "ALEXANDER ISAK::LIVERPOOL",
+      "player_name": "ALEXANDER ISAK",
       "club": "LIVERPOOL",
       "value": 8,
       "contributes_to": "GF",
-      "membership_id": "WEETABIX 2 LONG FC::ALEKSANDER ISAK::LIVERPOOL::r209",
+      "membership_id": "WEETABIX 2 LONG FC::ALEXANDER ISAK::LIVERPOOL::r209",
       "period_start": null,
       "period_end": null,
       "note": "Cumulative goals scored while owned; individual match events not available in spreadsheet."

@@ -1,0 +1,122 @@
+/**
+ * Canonical player names for identity merge / display.
+ * Spreadsheet imports occasionally introduce spelling typos and
+ * inconsistent hyphenation.
+ *
+ * Only merge spellings of the **same** person.
+ */
+
+const PLAYER_ALIASES: Record<string, string> = {
+  // Davis Keillor-Dunn
+  "DAVIS KEILLOR-DUNN": "DAVIS KEILLOR-DUNN",
+  "DAVIS KELLIOR-DUNN": "DAVIS KEILLOR-DUNN",
+  "DAVIS KEILLOR DUNN": "DAVIS KEILLOR-DUNN",
+
+  // Mohamed Salah
+  "MOHAMED SALAH": "MOHAMED SALAH",
+  "MOHAMMED SALAH": "MOHAMED SALAH",
+
+  // Clear typos / preferred Latin spellings
+  "GABRIEL MAGALHAES": "GABRIEL MAGALHAES",
+  "GABRIEL MAGAELHAES": "GABRIEL MAGALHAES",
+  "KELECHI IHEANACHO": "KELECHI IHEANACHO",
+  "KELECHI IHEANCHO": "KELECHI IHEANACHO",
+  "ROBERTO FIRMINO": "ROBERTO FIRMINO",
+  "ROBERTO FIRMINIO": "ROBERTO FIRMINO",
+  "NICOLAS JACKSON": "NICOLAS JACKSON",
+  "NICHOLAS JACKSON": "NICOLAS JACKSON",
+  "GEORGINIO RUTTER": "GEORGINIO RUTTER",
+  "GEORGINO RUTTER": "GEORGINIO RUTTER",
+  "MAXWEL CORNET": "MAXWEL CORNET",
+  "MAXWELL CORNET": "MAXWEL CORNET",
+  "RIYAD MAHREZ": "RIYAD MAHREZ",
+  "RIYADH MAHREZ": "RIYAD MAHREZ",
+  "ADAM PHILLIPS": "ADAM PHILLIPS",
+  "ADAM PHILIPS": "ADAM PHILLIPS",
+  "YOANE WISSA": "YOANE WISSA",
+  "YOANNE WISSA": "YOANE WISSA",
+  "MALLIK WILKS": "MALLIK WILKS",
+  "MALIK WILKS": "MALLIK WILKS",
+  "KYLE WOOTTON": "KYLE WOOTTON",
+  "KYLE WOOTON": "KYLE WOOTTON",
+  "ALEKSANDER MITROVIC": "ALEKSANDER MITROVIC",
+  "ALEXSANDER MITROVIC": "ALEKSANDER MITROVIC",
+  "ALEXANDER ISAK": "ALEXANDER ISAK",
+  "ALEKSANDER ISAK": "ALEXANDER ISAK",
+  "ALEXSANDER ISAK": "ALEXANDER ISAK",
+  "VIRGIL VAN DIJK": "VIRGIL VAN DIJK",
+  "VIRGIL VAN DJIK": "VIRGIL VAN DIJK",
+  "SAID BENRAHMA": "SAID BENRAHMA",
+  "SAID BENRHAMA": "SAID BENRAHMA",
+  "KIEFFER MOORE": "KIEFFER MOORE",
+  "KEIFFER MOORE": "KIEFFER MOORE",
+  "RAUL JIMENEZ": "RAUL JIMENEZ",
+  "RAUL JIMINEZ": "RAUL JIMENEZ",
+  "BRYAN MBEUMO": "BRYAN MBEUMO",
+  "BRYAN MBUEMO": "BRYAN MBEUMO",
+  "BUKAYO SAKA": "BUKAYO SAKA",
+  "BUKAYA SAKA": "BUKAYO SAKA",
+  "DIOGO JOTA": "DIOGO JOTA",
+  "DIEGO JOTA": "DIOGO JOTA",
+  "DANILO ORSI": "DANILO ORSI",
+  "DANIEL ORSI": "DANILO ORSI",
+  "ALEXIS MAC ALLISTER": "ALEXIS MAC ALLISTER",
+  "ALEXIS MACALLISTER": "ALEXIS MAC ALLISTER",
+  "ALEX MAC ALLISTER": "ALEXIS MAC ALLISTER",
+
+  // Hyphen / space
+  "BRANDON THOMAS-ASANTE": "BRANDON THOMAS-ASANTE",
+  "BRANDON THOMAS ASANTE": "BRANDON THOMAS-ASANTE",
+  "DOMINIC CALVERT-LEWIN": "DOMINIC CALVERT-LEWIN",
+  "DOMINIC CALVERT LEWIN": "DOMINIC CALVERT-LEWIN",
+  "SON HEUNG-MIN": "SON HEUNG-MIN",
+  "HEUNG MIN SON": "SON HEUNG-MIN",
+  "HEUNG MIN-SON": "SON HEUNG-MIN",
+  "HEUNG-MIN SON": "SON HEUNG-MIN",
+  "JEAN-PHILIPPE MATETA": "JEAN-PHILIPPE MATETA",
+  "JEAN PHILIPPE MATETA": "JEAN-PHILIPPE MATETA",
+  "JONSON CLARKE-HARRIS": "JONSON CLARKE-HARRIS",
+  "JONSON CLARKE HARRIS": "JONSON CLARKE-HARRIS",
+  "KIERNAN DEWSBURY-HALL": "KIERNAN DEWSBURY-HALL",
+  "KIERNAN DEWSBURY HALL": "KIERNAN DEWSBURY-HALL",
+  "KI-JANA HOEVER": "KI-JANA HOEVER",
+  "KI JANA HOEVER": "KI-JANA HOEVER",
+  "PIERRE-EMERICK AUBAMEYANG": "PIERRE-EMERICK AUBAMEYANG",
+  "PIERRE EMERICK AUBAMEYANG": "PIERRE-EMERICK AUBAMEYANG",
+  "RICKY-JADE JONES": "RICKY-JADE JONES",
+  "RICKY JADE-JONES": "RICKY-JADE JONES",
+
+  // Nickname / truncated forms
+  "MATT GODDEN": "MATT GODDEN",
+  "MATTY GODDEN": "MATT GODDEN",
+  "ELLIOT LEE": "ELLIOT LEE",
+  "ELLIOTT LEE": "ELLIOT LEE",
+  "ELLIOT NEVITT": "ELLIOT NEVITT",
+  "ELLIOTT NEVITT": "ELLIOT NEVITT",
+  "JOE TAYLOR": "JOE TAYLOR",
+  "JOEY TAYLOR": "JOE TAYLOR",
+};
+
+/** Uppercase + collapse whitespace, then apply alias map. */
+export function canonicalizePlayerName(
+  name: string | null | undefined,
+): string {
+  if (name == null) return "";
+  const key = name.trim().replace(/\s+/g, " ").toUpperCase();
+  if (!key) return "";
+  return PLAYER_ALIASES[key] ?? key;
+}
+
+/**
+ * All known source spellings that map to the same canonical name,
+ * including the canonical form itself. Used for peer-row DB lookups.
+ */
+export function playerNameVariants(canonicalOrRaw: string): string[] {
+  const canonical = canonicalizePlayerName(canonicalOrRaw);
+  if (!canonical) return [];
+  const variants = new Set<string>([canonical]);
+  for (const [alias, target] of Object.entries(PLAYER_ALIASES)) {
+    if (target === canonical) variants.add(alias);
+  }
+  return [...variants];
+}

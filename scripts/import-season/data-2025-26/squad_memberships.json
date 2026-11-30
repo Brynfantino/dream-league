@@ -1330,11 +1330,11 @@
       "source_row": 122
     },
     {
-      "id": "SPORTING HOOF::YOANNE WISSA::NEWCASTLE::r123",
+      "id": "SPORTING HOOF::YOANE WISSA::NEWCASTLE::r123",
       "team": "SPORTING HOOF",
       "manager": "MIKE ASTLEY",
-      "player_key": "YOANNE WISSA::NEWCASTLE",
-      "player_name": "YOANNE WISSA",
+      "player_key": "YOANE WISSA::NEWCASTLE",
+      "player_name": "YOANE WISSA",
       "club": "NEWCASTLE",
       "position": "FWD",
       "acquired_how": "auction",
@@ -1942,11 +1942,11 @@
       "source_row": 177
     },
     {
-      "id": "ERIMUS::ALEKSANDER ISAK::LIVERPOOL::r178",
+      "id": "ERIMUS::ALEXANDER ISAK::LIVERPOOL::r178",
       "team": "ERIMUS",
       "manager": "RICHARD KILPATRICK",
-      "player_key": "ALEKSANDER ISAK::LIVERPOOL",
-      "player_name": "ALEKSANDER ISAK",
+      "player_key": "ALEXANDER ISAK::LIVERPOOL",
+      "player_name": "ALEXANDER ISAK",
       "club": "LIVERPOOL",
       "position": "FWD",
       "acquired_how": "auction",
@@ -2231,11 +2231,11 @@
       "source_row": 207
     },
     {
-      "id": "NUTMEG UTD::MATTY GODDEN::CHARLTON::r208",
+      "id": "NUTMEG UTD::MATT GODDEN::CHARLTON::r208",
       "team": "NUTMEG UTD",
       "manager": "CHRIS DUFFY",
-      "player_key": "MATTY GODDEN::CHARLTON",
-      "player_name": "MATTY GODDEN",
+      "player_key": "MATT GODDEN::CHARLTON",
+      "player_name": "MATT GODDEN",
       "club": "CHARLTON",
       "position": "FWD",
       "acquired_how": "auction",

@@ -2,6 +2,10 @@ import { connection } from "next/server";
 
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
 import {
+  canonicalizePlayerName,
+  playerNameVariants,
+} from "@/lib/league/player-aliases";
+import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
 } from "@/lib/league/team-links";
@@ -75,8 +79,9 @@ export type PlayerPageDetail = {
   club_career: PlayerClubCareerRow[];
   ownership_history: PlayerOwnershipRow[];
   /**
-   * Soft person identity: rows sharing this exact `players.name`.
-   * Club/position changes create multiple UUIDs; profile merges them.
+   * Soft person identity: rows sharing this canonical `players.name`
+   * (including known spelling aliases). Club/position changes create
+   * multiple UUIDs; profile merges them.
    */
   identity_note: string;
 };
@@ -122,7 +127,8 @@ function sortPositions(positions: Iterable<PlayerPosition>): PlayerPosition[] {
 
 /**
  * Load Player Profile for an entry `players.id`.
- * Career merges all `players` rows with the same exact name (club moves).
+ * Career merges all `players` rows with the same canonical name (club moves
+ * and known spelling aliases).
  */
 export async function loadPlayerPage(
   playerId: string | null,
@@ -152,11 +158,13 @@ export async function loadPlayerPage(
   }
 
   const entry = entryRaw as Pick<Player, "id" | "name" | "club" | "position">;
+  const canonicalName = canonicalizePlayerName(entry.name);
+  const nameVariants = playerNameVariants(canonicalName);
 
   const { data: namePeersRaw, error: peersError } = await supabase
     .from("players")
     .select("id, name, club, position")
-    .eq("name", entry.name);
+    .in("name", nameVariants);
 
   if (peersError) {
     return { status: "error", message: peersError.message };
@@ -384,7 +392,7 @@ export async function loadPlayerPage(
     status: "ok",
     detail: {
       entry_player_id: entry.id,
-      name: entry.name,
+      name: canonicalName,
       photo_url: null,
       positions,
       current_club,
@@ -396,7 +404,7 @@ export async function loadPlayerPage(
       club_career,
       ownership_history,
       identity_note:
-        "Career combines every Dream League record sharing this player name. Real-life club moves are separate rows in the club career table. League/Cup titles count seasons where this player was owned by the winning team at any point.",
+        "Career combines every Dream League record sharing this player name (including known spelling aliases). Real-life club moves are separate rows in the club career table. League/Cup titles count seasons where this player was owned by the winning team at any point.",
     },
   };
 }

@@ -5,6 +5,10 @@ import {
   FRANCHISES,
   resolveFranchiseId,
 } from "@/lib/league/franchise-map";
+import {
+  canonicalizePlayerName,
+  playerNameVariants,
+} from "@/lib/league/player-aliases";
 import { playerPageHref } from "@/lib/league/player-links";
 import type { SearchHit, SearchIndex } from "@/lib/league/search-shared";
 import {
@@ -133,7 +137,7 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
 
   const entries: SearchHit[] = [];
 
-  // —— Players (exact name merge; club = current / most recent, like Player Profile) ——
+  // —— Players (canonical name merge; club = current / most recent) ——
   type PlayerIdentity = {
     player: PlayerRow;
     /** Higher = more recent identity for subtitle. */
@@ -146,6 +150,9 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
     const season = seasonsById.get(m.season_id);
     if (!player || !season) continue;
 
+    const name = canonicalizePlayerName(player.name);
+    if (!name) continue;
+
     const isCurrent = Boolean(season.is_active && m.released_at == null);
     // Current ownership wins; else newest season start, then newest acquire.
     const rank = [
@@ -154,32 +161,34 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
       m.acquired_at,
     ].join("|");
 
-    const existing = identityByName.get(player.name);
+    const existing = identityByName.get(name);
     if (!existing || rank > existing.rank) {
-      identityByName.set(player.name, { player, rank });
+      identityByName.set(name, { player, rank });
     }
   }
 
   // Players with no membership history: prefer any peer row that has a club.
   for (const player of playersRes.data ?? []) {
-    const existing = identityByName.get(player.name);
+    const name = canonicalizePlayerName(player.name);
+    if (!name) continue;
+    const existing = identityByName.get(name);
     if (existing) {
       if (
         existing.rank.startsWith("0") &&
         !existing.player.club &&
         player.club
       ) {
-        identityByName.set(player.name, { player, rank: "0|1" });
+        identityByName.set(name, { player, rank: "0|1" });
       }
       continue;
     }
-    identityByName.set(player.name, {
+    identityByName.set(name, {
       player,
       rank: player.club ? "0|1" : "0|0",
     });
   }
 
-  for (const { player } of identityByName.values()) {
+  for (const [name, { player }] of identityByName) {
     const club = player.club ? canonicalizeClubName(player.club) : null;
     const position = player.position
       ? (POSITION_LABEL[player.position] ?? player.position)
@@ -187,11 +196,11 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
     const subtitleParts = [club, position].filter(Boolean);
     entries.push({
       kind: "player",
-      id: `player:${player.name}`,
-      label: player.name,
+      id: `player:${name}`,
+      label: name,
       subtitle: subtitleParts.length > 0 ? subtitleParts.join(" · ") : null,
       href: playerPageHref(player.id),
-      terms: uniqueTerms([player.name]),
+      terms: uniqueTerms(playerNameVariants(name)),
     });
   }
 

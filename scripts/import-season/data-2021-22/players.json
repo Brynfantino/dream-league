@@ -380,8 +380,8 @@
       "position": "FWD"
     },
     {
-      "key": "HEUNG MIN-SON::TOTTENHAM",
-      "name": "HEUNG MIN-SON",
+      "key": "SON HEUNG-MIN::TOTTENHAM",
+      "name": "SON HEUNG-MIN",
       "club": "TOTTENHAM",
       "position": "FWD"
     },
@@ -566,8 +566,8 @@
       "position": "FWD"
     },
     {
-      "key": "MAXWELL CORNET::BURNLEY",
-      "name": "MAXWELL CORNET",
+      "key": "MAXWEL CORNET::BURNLEY",
+      "name": "MAXWEL CORNET",
       "club": "BURNLEY",
       "position": "FWD"
     },
@@ -644,8 +644,8 @@
       "position": "FWD"
     },
     {
-      "key": "ROBERTO FIRMINIO::LIVERPOOL",
-      "name": "ROBERTO FIRMINIO",
+      "key": "ROBERTO FIRMINO::LIVERPOOL",
+      "name": "ROBERTO FIRMINO",
       "club": "LIVERPOOL",
       "position": "FWD"
     },
@@ -794,8 +794,8 @@
       "position": "MID"
     },
     {
-      "key": "DIEGO JOTA::LIVERPOOL",
-      "name": "DIEGO JOTA",
+      "key": "DIOGO JOTA::LIVERPOOL",
+      "name": "DIOGO JOTA",
       "club": "LIVERPOOL",
       "position": "MID"
     },
@@ -884,8 +884,8 @@
       "position": "MID"
     },
     {
-      "key": "MALIK WILKS::HULL",
-      "name": "MALIK WILKS",
+      "key": "MALLIK WILKS::HULL",
+      "name": "MALLIK WILKS",
       "club": "HULL",
       "position": "MID"
     },
@@ -968,8 +968,8 @@
       "position": "MID"
     },
     {
-      "key": "RIYADH MAHREZ::MANCHESTER CITY",
-      "name": "RIYADH MAHREZ",
+      "key": "RIYAD MAHREZ::MANCHESTER CITY",
+      "name": "RIYAD MAHREZ",
       "club": "MANCHESTER CITY",
       "position": "MID"
     },

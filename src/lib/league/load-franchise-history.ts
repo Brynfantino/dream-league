@@ -11,6 +11,7 @@ import {
   FRANCHISES,
   resolveFranchiseId,
 } from "@/lib/league/franchise-map";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import type {
   FranchiseGoalkeeperTransfer,
   FranchiseHistoryOption,
@@ -334,7 +335,7 @@ export async function loadFranchiseHistory(
     if (!player) continue;
     outfield.push({
       player_id: player.id,
-      name: player.name,
+      name: canonicalizePlayerName(player.name),
       club: canonicalizeClubName(player.club),
       position: player.position as PlayerPosition,
       goals: goalsByPlayer.get(player.id) ?? 0,
@@ -398,7 +399,7 @@ export async function loadFranchiseHistory(
     outfieldSeeds.push({
       team_id: team.id,
       player_id: player.id,
-      player_name: player.name,
+      player_name: canonicalizePlayerName(player.name),
       club: canonicalizeClubName(player.club),
       position: player.position,
       acquired_at: row.acquired_at,

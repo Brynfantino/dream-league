@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import type { PlayerDirectoryRow } from "@/lib/league/player-directory";
 import { createClient } from "@/lib/supabase/server";
 import type {
@@ -122,7 +123,7 @@ export async function loadPlayerDirectory(): Promise<PlayerDirectoryResult> {
 
     rows.push({
       player_id: player.id,
-      name: player.name,
+      name: canonicalizePlayerName(player.name),
       position: player.position as PlayerPosition,
       club,
       team_id: team?.id ?? null,
