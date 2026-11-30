@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { CupCentreView } from "@/components/cup/cup-centre-view";
+import { buildCupCentreEmptyShell } from "@/lib/league/cup-centre-demo";
 import { loadCupCentre } from "@/lib/league/load-cup-centre";
 
 export default function CupCentrePage() {
@@ -30,20 +31,26 @@ async function CupCentreContent() {
 
   if (result.status === "unconfigured") {
     return (
-      <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load Cup Centre.
-      </p>
+      <div className="space-y-4">
+        <p className="text-sm text-pitch-700">
+          Supabase is not configured. You can still use{" "}
+          <strong className="font-medium">Preview local draw</strong> to review
+          bracket generation, progression, and replays in the browser.
+        </p>
+        <CupCentreView data={buildCupCentreEmptyShell()} />
+      </div>
     );
   }
 
   if (result.status === "error") {
     return (
-      <p className="text-sm text-pitch-700">
-        Could not load Cup Centre: {result.message}
-      </p>
+      <div className="space-y-4">
+        <p className="text-sm text-pitch-700">
+          Could not load live Cup Centre: {result.message}. Preview local draw
+          still works below.
+        </p>
+        <CupCentreView data={buildCupCentreEmptyShell()} />
+      </div>
     );
   }
 

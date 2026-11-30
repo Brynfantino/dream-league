@@ -3,20 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { generateCupDrawAction } from "@/lib/league/generate-cup-draw";
 import type { CupCentreCommissioner } from "@/lib/league/cup-centre-shared";
+import { generateCupDrawAction } from "@/lib/league/generate-cup-draw";
 
-export function CupGenerateDrawButton({
+export function CupCommissionerPanel({
   commissioner,
+  onLocalPreview,
+  localPreviewActive,
+  onClearLocalPreview,
 }: {
   commissioner: CupCentreCommissioner;
+  onLocalPreview: () => void;
+  localPreviewActive: boolean;
+  onClearLocalPreview: () => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
-
-  if (!commissioner.can_generate_draw) return null;
 
   function onGenerate() {
     setError(null);
@@ -28,6 +32,7 @@ export function CupGenerateDrawButton({
         return;
       }
       setWarnings(result.warnings);
+      onClearLocalPreview();
       router.refresh();
     });
   }
@@ -46,24 +51,47 @@ export function CupGenerateDrawButton({
             Commissioner
           </h2>
           <p className="mt-1 max-w-xl text-sm text-pitch-700">
-            {commissioner.hint ??
-              "Configure cup weekends, then Generate Draw to build the knockout bracket."}
+            {localPreviewActive
+              ? "Showing a local in-browser draw with simulated scores and replays. Nothing is saved."
+              : (commissioner.hint ??
+                "Preview the bracket locally before auth, or persist Generate Draw when signed in as commissioner.")}
           </p>
           <p className="mt-1 text-xs text-pitch-600">
             Entrants: {commissioner.entrant_count}
             {commissioner.weekend_count > 0
               ? ` · Weekends: ${commissioner.weekend_count}`
-              : " · Weekends will be created with the draw"}
+              : ""}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onGenerate}
-          disabled={pending}
-          className="rounded-sm border border-pitch-800 bg-pitch-900 px-4 py-2 text-sm font-medium text-[#f3e2c0] transition hover:bg-pitch-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pending ? "Generating…" : "Generate Draw"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {localPreviewActive ? (
+            <button
+              type="button"
+              onClick={onClearLocalPreview}
+              className="rounded-sm border border-pitch-400 bg-white px-4 py-2 text-sm font-medium text-pitch-900 hover:bg-pitch-100"
+            >
+              Exit local preview
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onLocalPreview}
+              className="rounded-sm border border-pitch-700 bg-pitch-100 px-4 py-2 text-sm font-medium text-pitch-950 hover:bg-pitch-200"
+            >
+              Preview local draw
+            </button>
+          )}
+          {commissioner.can_generate_draw && !localPreviewActive ? (
+            <button
+              type="button"
+              onClick={onGenerate}
+              disabled={pending}
+              className="rounded-sm border border-pitch-800 bg-pitch-900 px-4 py-2 text-sm font-medium text-[#f3e2c0] transition hover:bg-pitch-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {pending ? "Generating…" : "Generate Draw"}
+            </button>
+          ) : null}
+        </div>
       </div>
       {error ? (
         <p className="mt-3 text-sm text-red-800" role="alert">

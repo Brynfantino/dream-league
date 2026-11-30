@@ -3,19 +3,45 @@
 import { useState } from "react";
 
 import { CupBracket } from "@/components/cup/cup-bracket";
-import { CupGenerateDrawButton } from "@/components/cup/cup-generate-draw-button";
+import { CupCommissionerPanel } from "@/components/cup/cup-generate-draw-button";
 import { CupTieDetail } from "@/components/cup/cup-tie-detail";
 import type { CupCentrePageData } from "@/lib/league/cup-centre-shared";
+import { buildLocalCupCentrePreview } from "@/lib/league/cup-centre-demo";
 
 export function CupCentreView({ data }: { data: CupCentrePageData }) {
   const [selectedTieId, setSelectedTieId] = useState<string | null>(null);
+  const [localPreview, setLocalPreview] = useState<CupCentrePageData | null>(
+    null,
+  );
+
+  const view = localPreview ?? data;
 
   const selectedTie = selectedTieId
-    ? (data.ties_by_id[selectedTieId] ?? null)
+    ? (view.ties_by_id[selectedTieId] ?? null)
     : null;
+
+  function startLocalPreview() {
+    setSelectedTieId(null);
+    setLocalPreview(buildLocalCupCentrePreview({ seed: 42 }));
+  }
+
+  function clearLocalPreview() {
+    setSelectedTieId(null);
+    setLocalPreview(null);
+  }
 
   return (
     <div className="space-y-6">
+      {localPreview ? (
+        <p
+          className="rounded-sm border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+          role="status"
+        >
+          Local preview mode — bracket, progression, and replays are simulated
+          in the browser and are not written to the database.
+        </p>
+      ) : null}
+
       {/* Status strip — live competition only */}
       <section
         className="grid grid-cols-1 gap-3 sm:grid-cols-3"
@@ -23,31 +49,34 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
       >
         <StatusTile
           label="Current round"
-          value={data.current_round_name ?? "—"}
+          value={view.current_round_name ?? "—"}
         />
         <StatusTile
           label="Competition status"
-          value={data.competition_status_label}
+          value={view.competition_status_label}
         />
         <StatusTile
           label="Teams remaining"
           value={
-            data.teams_remaining == null ? "—" : String(data.teams_remaining)
+            view.teams_remaining == null ? "—" : String(view.teams_remaining)
           }
         />
       </section>
 
       <p className="text-sm text-pitch-700">
         Active season:{" "}
-        <span className="font-medium text-pitch-900">{data.season.name}</span>
+        <span className="font-medium text-pitch-900">{view.season.name}</span>
         . Past cups and holders live under Dream League History → Cup History.
       </p>
 
-      {data.note ? (
-        <p className="text-sm text-pitch-700">{data.note}</p>
-      ) : null}
+      {view.note ? <p className="text-sm text-pitch-700">{view.note}</p> : null}
 
-      <CupGenerateDrawButton commissioner={data.commissioner} />
+      <CupCommissionerPanel
+        commissioner={data.commissioner}
+        onLocalPreview={startLocalPreview}
+        localPreviewActive={localPreview != null}
+        onClearLocalPreview={clearLocalPreview}
+      />
 
       {/* Bracket — primary feature */}
       <section
@@ -63,9 +92,9 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
               Tournament Bracket
             </h2>
             <p className="text-sm text-pitch-700">
-              {data.competition_name}
-              {data.entrant_count != null
-                ? ` · ${data.entrant_count} entrants`
+              {view.competition_name}
+              {view.entrant_count != null
+                ? ` · ${view.entrant_count} entrants`
                 : ""}
               . Select a tie for match details. Replays stay on the tie — not
               as separate rounds.
@@ -75,8 +104,8 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
 
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-4">
           <CupBracket
-            rounds={data.rounds}
-            byes={data.byes}
+            rounds={view.rounds}
+            byes={view.byes}
             selectedTieId={selectedTieId}
             onSelectTie={setSelectedTieId}
           />

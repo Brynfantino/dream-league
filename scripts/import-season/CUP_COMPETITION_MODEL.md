@@ -29,6 +29,14 @@ No per-tie manual pairing is required for a standard Dream League Cup draw.
 UI entry points: **Cup Centre** (Generate Draw button) and **Commissioner
 Console → Cup Administration**.
 
+### Local preview (pre-auth)
+
+Cup Centre → **Preview local draw** runs `generateDraw` plus simulated weekend
+scores / nested replays entirely in the browser. Nothing is persisted. Use this
+to review bracket layout, progression, and replay behaviour before commissioner
+authentication is wired. Persist Generate Draw still requires a signed-in
+commissioner.
+
 ## Rules (PRD §11 + extension)
 
 Weekend score = **Goals Scored − Goals Conceded**.
