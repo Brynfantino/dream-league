@@ -6,6 +6,13 @@ function formatNet(net: number | null): string {
   return net > 0 ? `+${net}` : `${net}`;
 }
 
+function formatScoreline(side: NonNullable<CupCentreTieView["home"]>): string {
+  if (side.goals_for != null && side.goals_against != null) {
+    return `${side.goals_for}-${side.goals_against}`;
+  }
+  return "—";
+}
+
 function SideBlock({
   label,
   side,
@@ -40,22 +47,49 @@ function SideBlock({
       </p>
       <dl className="mt-2 grid grid-cols-3 gap-2 text-xs text-pitch-800">
         <div>
+          <dt className="text-pitch-600">Scoreline</dt>
+          <dd className="font-mono text-sm">{formatScoreline(side)}</dd>
+        </div>
+        <div>
           <dt className="text-pitch-600">Cup score</dt>
           <dd className="font-mono text-sm">{formatNet(side.net)}</dd>
         </div>
         <div>
-          <dt className="text-pitch-600">Goals scored</dt>
+          <dt className="text-pitch-600">GF / GA</dt>
           <dd className="font-mono text-sm">
-            {side.goals_for == null ? "—" : side.goals_for}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-pitch-600">Conceded</dt>
-          <dd className="font-mono text-sm">
-            {side.goals_against == null ? "—" : side.goals_against}
+            {side.goals_for == null && side.goals_against == null
+              ? "—"
+              : `${side.goals_for ?? "—"} / ${side.goals_against ?? "—"}`}
           </dd>
         </div>
       </dl>
+    </div>
+  );
+}
+
+function ReplayBlock({ replay }: { replay: CupCentreTieView }) {
+  return (
+    <div className="rounded-sm border border-amber-300/80 bg-amber-50/50 px-3 py-2 text-sm">
+      <p className="text-[0.65rem] uppercase tracking-[0.18em] text-amber-900">
+        Replay
+        {replay.weekend_label ? ` · ${replay.weekend_label}` : ""}
+      </p>
+      <p className="mt-1 text-pitch-800">
+        {replay.home?.name ?? "TBA"}{" "}
+        <span className="font-mono text-xs">
+          {replay.home ? formatScoreline(replay.home) : "—"}
+        </span>
+        {" vs "}
+        {replay.away?.name ?? "TBA"}{" "}
+        <span className="font-mono text-xs">
+          {replay.away ? formatScoreline(replay.away) : "—"}
+        </span>
+      </p>
+      <p className="mt-1 text-xs text-pitch-700">
+        Cup score: {formatNet(replay.home?.net ?? null)} /{" "}
+        {formatNet(replay.away?.net ?? null)}
+        {replay.advancement_label ? ` · ${replay.advancement_label}` : ""}
+      </p>
     </div>
   );
 }
@@ -67,15 +101,16 @@ export function CupTieDetail({
   tie: CupCentreTieView;
   onClose: () => void;
 }) {
-  const replayStatus = tie.is_replay
-    ? "Replay fixture"
-    : tie.status === "replay_needed"
-      ? "Replay required"
-      : tie.status === "bye"
-        ? "Bye"
-        : tie.status === "complete"
-          ? "Complete"
-          : "Scheduled";
+  const replayStatus =
+    tie.replays.length > 0
+      ? `Replay played (${tie.replays.length})`
+      : tie.status === "replay_needed"
+        ? "Replay required"
+        : tie.status === "bye"
+          ? "Bye"
+          : tie.status === "complete"
+            ? "Complete"
+            : "Scheduled";
 
   return (
     <aside
@@ -118,6 +153,17 @@ export function CupTieDetail({
           isWinner={tie.winner_side === "away"}
         />
       </div>
+
+      {tie.replays.length > 0 ? (
+        <div className="mt-4 space-y-2">
+          <p className="text-[0.65rem] uppercase tracking-[0.18em] text-pitch-600">
+            Replays
+          </p>
+          {tie.replays.map((r) => (
+            <ReplayBlock key={r.id} replay={r} />
+          ))}
+        </div>
+      ) : null}
 
       <dl className="mt-4 space-y-2 border-t border-pitch-200 pt-3 text-sm text-pitch-800">
         <div className="flex justify-between gap-4">

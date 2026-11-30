@@ -10,6 +10,14 @@ function formatNet(net: number | null): string {
   return net > 0 ? `+${net}` : `${net}`;
 }
 
+function formatScoreline(side: CupCentreTieView["home"]): string {
+  if (!side) return "";
+  if (side.goals_for != null && side.goals_against != null) {
+    return `${side.goals_for}-${side.goals_against}`;
+  }
+  return formatNet(side.net);
+}
+
 function TieCard({
   tie,
   selected,
@@ -21,6 +29,8 @@ function TieCard({
 }) {
   const homeWinner = tie.winner_side === "home";
   const awayWinner = tie.winner_side === "away";
+  const hasReplay =
+    tie.replays.length > 0 || tie.status === "replay_needed";
 
   return (
     <button
@@ -35,15 +45,20 @@ function TieCard({
     >
       <div className="flex items-center justify-between border-b border-pitch-200 px-2 py-1">
         <span className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-600">
-          {tie.is_replay ? "Replay" : `Slot ${tie.bracket_slot + 1}`}
+          Slot {tie.bracket_slot + 1}
         </span>
-        {tie.status === "complete" ? (
-          <span className="text-[0.65rem] text-pitch-700">Done</span>
-        ) : tie.status === "replay_needed" ? (
-          <span className="text-[0.65rem] font-medium text-amber-800">
-            Replay
-          </span>
-        ) : null}
+        <span className="flex items-center gap-1.5">
+          {hasReplay ? (
+            <span className="text-[0.65rem] font-medium text-amber-800">
+              {tie.replays.length > 0
+                ? `Replay ×${tie.replays.length}`
+                : "Replay"}
+            </span>
+          ) : null}
+          {tie.status === "complete" ? (
+            <span className="text-[0.65rem] text-pitch-700">Done</span>
+          ) : null}
+        </span>
       </div>
 
       <div
@@ -59,7 +74,7 @@ function TieCard({
           )}
         </span>
         <span className="font-mono text-xs text-pitch-700">
-          {formatNet(tie.home?.net ?? null)}
+          {formatScoreline(tie.home)}
         </span>
       </div>
 
@@ -76,7 +91,7 @@ function TieCard({
           )}
         </span>
         <span className="font-mono text-xs text-pitch-700">
-          {formatNet(tie.away?.net ?? null)}
+          {formatScoreline(tie.away)}
         </span>
       </div>
     </button>
@@ -102,6 +117,8 @@ export function CupBracket({
     );
   }
 
+  const maxTies = Math.max(...rounds.map((r) => r.ties.length), 1);
+
   return (
     <div className="space-y-3">
       {byes.length > 0 ? (
@@ -116,29 +133,41 @@ export function CupBracket({
 
       <div className="cup-bracket-scroll -mx-1 overflow-x-auto pb-2">
         <div className="flex min-w-min gap-4 px-1 py-2">
-          {rounds.map((round) => (
-            <section
-              key={`${round.round_order}-${round.round_name}`}
-              className="flex w-[13rem] shrink-0 flex-col gap-3"
-              aria-label={round.round_name}
-            >
-              <header className="sticky top-0 z-[1] rounded-sm border border-pitch-300 bg-pitch-900 px-2 py-2 text-center">
-                <h3 className="font-display text-lg tracking-wide text-[#f3e2c0]">
-                  {round.round_name}
-                </h3>
-              </header>
-              <div className="flex flex-1 flex-col justify-around gap-3">
-                {round.ties.map((tie) => (
-                  <TieCard
-                    key={tie.id}
-                    tie={tie}
-                    selected={selectedTieId === tie.id}
-                    onSelect={onSelectTie}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
+          {rounds.map((round) => {
+            // Stretch shorter later rounds so winners sit on the visual path
+            // toward the final (slot alignment without separate replay columns).
+            const stretch =
+              maxTies > 1 && round.ties.length < maxTies
+                ? Math.max(12, (maxTies / Math.max(round.ties.length, 1)) * 4)
+                : 3;
+
+            return (
+              <section
+                key={`${round.round_order}-${round.round_key}`}
+                className="flex w-[13rem] shrink-0 flex-col gap-3"
+                aria-label={round.round_name}
+              >
+                <header className="sticky top-0 z-[1] rounded-sm border border-pitch-300 bg-pitch-900 px-2 py-2 text-center">
+                  <h3 className="font-display text-lg tracking-wide text-[#f3e2c0]">
+                    {round.round_name}
+                  </h3>
+                </header>
+                <div
+                  className="flex flex-1 flex-col justify-around"
+                  style={{ gap: `${stretch * 0.15}rem`, minHeight: `${maxTies * 4.5}rem` }}
+                >
+                  {round.ties.map((tie) => (
+                    <TieCard
+                      key={tie.id}
+                      tie={tie}
+                      selected={selectedTieId === tie.id}
+                      onSelect={onSelectTie}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </div>
     </div>

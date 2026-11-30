@@ -3,11 +3,7 @@ import { Suspense } from "react";
 import { CupCentreView } from "@/components/cup/cup-centre-view";
 import { loadCupCentre } from "@/lib/league/load-cup-centre";
 
-type PageProps = {
-  searchParams: Promise<{ season?: string }>;
-};
-
-export default function CupCentrePage({ searchParams }: PageProps) {
+export default function CupCentrePage() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -15,27 +11,22 @@ export default function CupCentrePage({ searchParams }: PageProps) {
           Cup Centre
         </h1>
         <p className="text-base text-pitch-800">
-          Who remains, who plays whom, and the route to the Final — bracket
-          first. Read-only.
+          Active-season knockout — who remains, who plays whom, and the route to
+          the Final. Bracket first.
         </p>
       </header>
 
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading cup…</p>}
       >
-        <CupCentreContent searchParams={searchParams} />
+        <CupCentreContent />
       </Suspense>
     </div>
   );
 }
 
-async function CupCentreContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ season?: string }>;
-}) {
-  const params = await searchParams;
-  const result = await loadCupCentre(params.season ?? null);
+async function CupCentreContent() {
+  const result = await loadCupCentre();
 
   if (result.status === "unconfigured") {
     return (

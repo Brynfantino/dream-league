@@ -1,6 +1,10 @@
 import { connection } from "next/server";
 
-import type { CupCentrePageData, CupCentreTieView } from "@/lib/league/cup-centre-shared";
+import type {
+  CupCentreCommissioner,
+  CupCentrePageData,
+  CupCentreTieView,
+} from "@/lib/league/cup-centre-shared";
 import { formatAdvancementReason } from "@/lib/league/cup-engine";
 import {
   linkTeamIdForName,
@@ -15,7 +19,6 @@ import type {
   CupTie,
   CupTieStatus,
   CupWeekend,
-  Honour,
   Season,
   Team,
 } from "@/types/database";
@@ -69,45 +72,39 @@ function statusLabel(
     case "complete":
       return "Complete";
     case "legacy":
-      return "Historical";
+      return "Legacy ties";
     case "not_started":
       return "Not started";
   }
 }
 
+/** Primary-round order only — replay round names must not invent extra columns. */
 function inferRoundOrder(roundName: string): number {
-  const n = roundName.toLowerCase();
+  const n = roundName.toLowerCase().replace(/\breplays?\b/g, "").trim();
   if (n.includes("bye")) return -1;
-  if (n.includes("qualif") || n.includes("1st round")) {
-    return n.includes("replay") ? 1 : 0;
-  }
-  if (n.includes("round of 16") || n.includes("r16")) {
-    return n.includes("replay") ? 3 : 2;
-  }
-  if (n.includes("quarter") || n.includes("qtr") || n.includes("qf")) {
-    return n.includes("replay") ? 5 : 4;
-  }
-  if (n.includes("semi")) {
-    return n.includes("replay") ? 7 : 6;
-  }
+  if (n.includes("qualif") || n.includes("1st round")) return 0;
+  if (n.includes("round of 16") || n.includes("r16")) return 2;
+  if (n.includes("quarter") || n.includes("qtr") || n.includes("qf")) return 4;
+  if (n.includes("semi")) return 6;
   if (n.includes("final") && !n.includes("semi") && !n.includes("quarter")) {
-    return n.includes("replay") ? 9 : 8;
+    return 8;
   }
-  if (n.includes("replay")) return 50;
   return 40;
 }
 
 function inferRoundKey(roundName: string): string {
   const n = roundName.toLowerCase();
   if (n.includes("bye")) return "bye";
-  if (n.includes("qualif") || (n.includes("1st round") && !n.includes("replay"))) {
-    return "preliminary";
-  }
+  if (n.includes("qualif") || n.includes("1st round")) return "preliminary";
   if (n.includes("round of 16")) return "round_of_16";
   if (n.includes("quarter") || n.includes("qtr")) return "quarter_final";
   if (n.includes("semi")) return "semi_final";
   if (n.includes("final")) return "final";
   return "preliminary";
+}
+
+function primaryRoundName(roundName: string): string {
+  return roundName.replace(/\s*replays?\s*/gi, " ").replace(/\s+/g, " ").trim();
 }
 
 function sideName(
@@ -127,11 +124,15 @@ function inferWinnerSide(tie: TieRow): CupSide | null {
   if (tie.home_score !== tie.away_score) {
     return tie.home_score > tie.away_score ? "home" : "away";
   }
-  // Level net — cannot infer GF from legacy; leave null unless GF stored
   if (tie.home_gf != null && tie.away_gf != null && tie.home_gf !== tie.away_gf) {
     return tie.home_gf > tie.away_gf ? "home" : "away";
   }
   return null;
+}
+
+function pairKey(home: string | null, away: string | null): string | null {
+  if (!home || !away) return null;
+  return [home.toLowerCase(), away.toLowerCase()].sort().join("::");
 }
 
 function toTieView(
@@ -145,6 +146,7 @@ function toTieView(
   const winner_side = inferWinnerSide(tie);
   const reason = tie.advancement_reason as CupAdvancementReason | null;
   const status = (tie.status ?? "scheduled") as CupTieStatus;
+  const isReplay = Boolean(tie.is_replay) || /replay/i.test(tie.round_name);
 
   const home =
     homeName == null
@@ -173,10 +175,12 @@ function toTieView(
     id: tie.id,
     round_key: tie.round_key ?? inferRoundKey(tie.round_name),
     round_order: tie.round_order ?? inferRoundOrder(tie.round_name),
-    round_name: tie.round_name,
+    round_name: isReplay
+      ? primaryRoundName(tie.round_name) || tie.round_name
+      : tie.round_name,
     bracket_slot: tie.bracket_slot ?? 0,
     status,
-    is_replay: Boolean(tie.is_replay) || /replay/i.test(tie.round_name),
+    is_replay: isReplay,
     replay_of_tie_id: tie.replay_of_tie_id,
     feeds_into_tie_id: tie.feeds_into_tie_id,
     feeds_into_side: tie.feeds_into_side,
@@ -187,32 +191,90 @@ function toTieView(
     advancement_label: formatAdvancementReason(reason),
     played_on: tie.played_on,
     weekend_label: weekendLabel,
+    replays: [],
   };
 }
 
+/**
+ * Nest replay fixtures under their primary tie so the bracket stays a clean
+ * path to the final. Prefer replay_of_tie_id; fall back to matching pair names.
+ */
+function nestReplays(ties: CupCentreTieView[]): CupCentreTieView[] {
+  const byId = new Map(ties.map((t) => [t.id, { ...t, replays: [] as CupCentreTieView[] }]));
+  const primaries = [...byId.values()].filter((t) => !t.is_replay);
+  const replays = [...byId.values()].filter((t) => t.is_replay);
+
+  const primaryByPair = new Map<string, CupCentreTieView>();
+  for (const p of primaries) {
+    const key = pairKey(p.home?.name ?? null, p.away?.name ?? null);
+    if (key) primaryByPair.set(key, p);
+  }
+
+  for (const replay of replays) {
+    let parent =
+      (replay.replay_of_tie_id
+        ? byId.get(replay.replay_of_tie_id)
+        : undefined) ?? null;
+    if (!parent || parent.is_replay) {
+      const key = pairKey(replay.home?.name ?? null, replay.away?.name ?? null);
+      parent = key ? (primaryByPair.get(key) ?? null) : null;
+    }
+    if (parent && !parent.is_replay) {
+      parent.replays.push({ ...replay, replays: [] });
+      // Surface latest advancement / winner on the primary when replay decided it.
+      if (replay.winner_side && (!parent.winner_side || parent.status === "replay_needed")) {
+        parent.winner_side = replay.winner_side;
+        parent.advancement_reason = replay.advancement_reason;
+        parent.advancement_label = replay.advancement_label;
+        if (parent.status === "replay_needed" || parent.status === "played") {
+          parent.status = "complete";
+        }
+      }
+    }
+  }
+
+  return primaries.map((p) => {
+    const withReplays = byId.get(p.id)!;
+    withReplays.replays.sort((a, b) =>
+      (a.played_on ?? "").localeCompare(b.played_on ?? ""),
+    );
+    return withReplays;
+  });
+}
+
+/**
+ * Build bracket columns from primary ties. Prefer feed graph ordering so the
+ * route to the final stays visually aligned when feeds_into_* is present.
+ */
 function buildRounds(ties: CupCentreTieView[]) {
-  const playable = ties.filter((t) => t.status !== "bye");
   const byes = ties.filter((t) => t.status === "bye");
+  const playable = ties.filter((t) => t.status !== "bye");
+
   const groups = new Map<string, CupCentreTieView[]>();
   for (const tie of playable) {
-    const key = `${tie.round_order}::${tie.round_name}`;
+    const key = `${tie.round_order}::${tie.round_key}::${tie.round_name}`;
     const list = groups.get(key) ?? [];
     list.push(tie);
     groups.set(key, list);
   }
+
   const rounds = [...groups.entries()]
-    .map(([key, list]) => {
+    .map(([, list]) => {
       const sample = list[0]!;
+      const sorted = [...list].sort((a, b) => {
+        if (a.bracket_slot !== b.bracket_slot) {
+          return a.bracket_slot - b.bracket_slot;
+        }
+        return a.id.localeCompare(b.id);
+      });
       return {
         round_key: sample.round_key,
         round_order: sample.round_order,
         round_name: sample.round_name,
-        ties: list.sort((a, b) => a.bracket_slot - b.bracket_slot),
-        _key: key,
+        ties: sorted,
       };
     })
-    .sort((a, b) => a.round_order - b.round_order)
-    .map(({ _key: _, ...rest }) => rest);
+    .sort((a, b) => a.round_order - b.round_order);
 
   return { rounds, byes };
 }
@@ -227,8 +289,6 @@ function teamsRemaining(ties: CupCentreTieView[]): number | null {
   );
   if (completeFinal) return 1;
 
-  // Teams still alive = winners of completed ties in latest unfinished round
-  // plus sides in open scheduled ties, excluding eliminated losers.
   const eliminated = new Set<string>();
   const appeared = new Set<string>();
 
@@ -239,8 +299,17 @@ function teamsRemaining(ties: CupCentreTieView[]): number | null {
     }
     if (tie.home) appeared.add(tie.home.name);
     if (tie.away) appeared.add(tie.away.name);
-    if (tie.status === "complete" && tie.winner_side) {
-      const loser = tie.winner_side === "home" ? tie.away : tie.home;
+
+    const decisive =
+      tie.replays.length > 0
+        ? (tie.replays[tie.replays.length - 1] ?? tie)
+        : tie;
+    if (
+      (tie.status === "complete" || decisive.status === "complete") &&
+      (decisive.winner_side || tie.winner_side)
+    ) {
+      const winnerSide = decisive.winner_side ?? tie.winner_side;
+      const loser = winnerSide === "home" ? tie.away : tie.home;
       if (loser) eliminated.add(loser.name);
     }
   }
@@ -261,7 +330,10 @@ function currentRoundName(ties: CupCentreTieView[]): string | null {
     (t) =>
       t.status === "scheduled" ||
       t.status === "in_progress" ||
-      t.status === "replay_needed",
+      t.status === "replay_needed" ||
+      t.replays.some(
+        (r) => r.status === "scheduled" || r.status === "in_progress",
+      ),
   );
   if (open) return open.round_name;
   const last = playable[playable.length - 1];
@@ -269,11 +341,10 @@ function currentRoundName(ties: CupCentreTieView[]): string | null {
 }
 
 /**
- * Load Cup Centre for the active season (or `seasonId` for archive viewing).
+ * Load Cup Centre for the **active season only**.
+ * Historical cups / holders belong under Dream League History → Cup History.
  */
-export async function loadCupCentre(
-  seasonId: string | null = null,
-): Promise<CupCentreResult> {
+export async function loadCupCentre(): Promise<CupCentreResult> {
   await connection();
 
   const supabase = await createClient();
@@ -294,61 +365,21 @@ export async function loadCupCentre(
     return { status: "error", message: "No seasons found." };
   }
 
-  const active = seasons.find((s) => s.is_active) ?? seasons[0]!;
-  const season = seasonId
-    ? (seasons.find((s) => s.id === seasonId) ?? active)
-    : active;
+  const season = seasons.find((s) => s.is_active) ?? seasons[0]!;
 
-  const [{ data: teamsRaw, error: teamsError }, { data: activeTeamsRaw }] =
-    await Promise.all([
-      supabase.from("teams").select("id, name, season_id"),
-      supabase
-        .from("teams")
-        .select("id, name")
-        .eq("season_id", active.id),
-    ]);
+  const { data: teamsRaw, error: teamsError } = await supabase
+    .from("teams")
+    .select("id, name, season_id")
+    .eq("season_id", season.id);
 
   if (teamsError) return { status: "error", message: teamsError.message };
 
   const teams = (teamsRaw ?? []) as Pick<Team, "id" | "name" | "season_id">[];
   const teamsById = new Map(teams.map((t) => [t.id, t.name]));
   const activeByFranchise = mapActiveTeamIdsByFranchise(
-    (activeTeamsRaw ?? []) as { id: string; name: string }[],
+    teams.map((t) => ({ id: t.id, name: t.name })),
   );
 
-  // Current cup holder (most recent Cup Winners honour)
-  const { data: cupHonours, error: honoursError } = await supabase
-    .from("honours")
-    .select("id, title, season_label, season_id, team_id")
-    .eq("title", "Cup Winners");
-
-  if (honoursError) return { status: "error", message: honoursError.message };
-
-  const honourRows = (cupHonours ?? []) as Pick<
-    Honour,
-    "id" | "title" | "season_label" | "season_id" | "team_id"
-  >[];
-
-  let current_holder: CupCentrePageData["current_holder"] = null;
-  if (honourRows.length > 0) {
-    const withSeason = honourRows.map((h) => {
-      const s = seasons.find((x) => x.id === h.season_id);
-      return {
-        h,
-        starts: s?.starts_on ?? "",
-        name: h.team_id ? teamsById.get(h.team_id) ?? "Unknown" : "Unknown",
-      };
-    });
-    withSeason.sort((a, b) => b.starts.localeCompare(a.starts));
-    const top = withSeason[0]!;
-    current_holder = {
-      team_name: top.name,
-      link_team_id: linkTeamIdForName(top.name, activeByFranchise),
-      season_label: top.h.season_label ?? seasons.find((s) => s.id === top.h.season_id)?.name ?? null,
-    };
-  }
-
-  // Prefer structured competition for this season
   const { data: competitionRaw, error: compError } = await supabase
     .from("cup_competitions")
     .select(
@@ -364,10 +395,13 @@ export async function loadCupCentre(
 
   let tiesRaw: TieRow[] = [];
   let weekendsById = new Map<string, string>();
+  let weekend_count = 0;
   let entrant_count: number | null = null;
+  let stored_entrant_count = 0;
   let competition_status: CupCentrePageData["competition_status"] = "not_started";
   let competition_name = "Dream League Cup";
   let note: string | null = null;
+  let competition_id: string | null = competition?.id ?? null;
 
   if (competition) {
     competition_name = competition.name;
@@ -395,62 +429,85 @@ export async function loadCupCentre(
     }
 
     tiesRaw = (tiesRes.data ?? []) as TieRow[];
-    for (const w of (weekendsRes.data ?? []) as Pick<
+    const weekends = (weekendsRes.data ?? []) as Pick<
       CupWeekend,
       "id" | "label"
-    >[]) {
-      weekendsById.set(w.id, w.label);
-    }
-    entrant_count = (entrantsRes.data ?? []).length;
-  } else {
-    // Legacy flat cup_ties for this season (historical archive path)
-    const { data: legacyTies, error: legacyError } = await supabase
-      .from("cup_ties")
-      .select("*")
-      .eq("season_id", season.id)
-      .eq("competition", "dream_league_cup");
-
-    if (legacyError) return { status: "error", message: legacyError.message };
-    tiesRaw = (legacyTies ?? []) as TieRow[];
+    >[];
+    weekend_count = weekends.length;
+    for (const w of weekends) weekendsById.set(w.id, w.label);
+    stored_entrant_count = (entrantsRes.data ?? []).length;
+    entrant_count = stored_entrant_count || null;
 
     if (tiesRaw.length === 0) {
-      competition_status = "not_started";
-      note = season.is_active
-        ? "Cup draw not generated yet. The commissioner configures cup weekends and presses Generate Draw."
-        : "No Dream League Cup fixtures recorded for this season.";
-    } else {
-      competition_status = "legacy";
       note =
-        "Showing archived cup ties. Structured bracket links may be limited for older seasons.";
-      const names = new Set<string>();
-      for (const t of tiesRaw) {
-        const h = sideName(t.home_team_id, t.home_name, teamsById);
-        const a = sideName(t.away_team_id, t.away_name, teamsById);
-        if (h) names.add(h);
-        if (a) names.add(a);
-      }
-      entrant_count = names.size;
+        "Cup weekends and entrants are ready for a draw — use Generate Draw when prepared.";
     }
+  } else {
+    // Active season without a structured competition yet.
+    // Do not pull legacy archive ties into live Cup Centre.
+    competition_status = "not_started";
+    note =
+      "Cup draw not generated yet. Configure cup weekends, then press Generate Draw.";
+    entrant_count = teams.length || null;
   }
 
-  const views = tiesRaw.map((t) =>
-    toTieView(
-      t,
-      teamsById,
-      activeByFranchise,
-      t.weekend_id ? (weekendsById.get(t.weekend_id) ?? null) : null,
+  const views = nestReplays(
+    tiesRaw.map((t) =>
+      toTieView(
+        t,
+        teamsById,
+        activeByFranchise,
+        t.weekend_id ? (weekendsById.get(t.weekend_id) ?? null) : null,
+      ),
     ),
   );
 
   const { rounds, byes } = buildRounds(views);
   const ties_by_id: Record<string, CupCentreTieView> = {};
-  for (const t of views) ties_by_id[t.id] = t;
+  for (const t of views) {
+    ties_by_id[t.id] = t;
+    for (const r of t.replays) ties_by_id[r.id] = r;
+  }
 
-  const seasonOptions = seasons.map((s) => ({
-    id: s.id,
-    name: s.name,
-    is_active: s.is_active,
-  }));
+  if (entrant_count == null && views.length > 0) {
+    const names = new Set<string>();
+    for (const t of views) {
+      if (t.home) names.add(t.home.name);
+      if (t.away) names.add(t.away.name);
+    }
+    entrant_count = names.size;
+  }
+
+  const hasPrimaryFixtures = views.some((t) => t.status !== "bye") || byes.length > 0;
+  const can_generate_draw =
+    !hasPrimaryFixtures &&
+    (competition_status === "not_started" ||
+      competition_status === "draft" ||
+      competition_status === "draw_ready");
+
+  let commissionerHint: string | null = null;
+  if (can_generate_draw) {
+    if (teams.length < 2) {
+      commissionerHint = "Need at least 2 active-season teams before Generate Draw.";
+    } else if (teams.length > 16) {
+      commissionerHint =
+        "Active season has more than 16 teams — trim entrants before Generate Draw.";
+    } else if (weekend_count === 0) {
+      commissionerHint =
+        "Generate Draw will create the competition, seed entrants from the active squad list, and add cup weekends for each knockout round.";
+    } else {
+      commissionerHint =
+        "Press Generate Draw to shuffle entrants into the knockout bracket.";
+    }
+  }
+
+  const commissioner: CupCentreCommissioner = {
+    can_generate_draw: can_generate_draw && teams.length >= 2 && teams.length <= 16,
+    competition_id,
+    weekend_count,
+    entrant_count: stored_entrant_count || teams.length,
+    hint: commissionerHint,
+  };
 
   return {
     status: "ok",
@@ -458,20 +515,19 @@ export async function loadCupCentre(
       season: {
         id: season.id,
         name: season.name,
-        is_active: season.is_active,
+        is_active: Boolean(season.is_active),
       },
-      seasons: seasonOptions,
       competition_name,
       competition_status,
       competition_status_label: statusLabel(competition_status),
       current_round_name: currentRoundName(views),
       teams_remaining: teamsRemaining(views),
       entrant_count,
-      current_holder,
       rounds,
       byes,
       ties_by_id,
       note,
+      commissioner,
     },
   };
 }

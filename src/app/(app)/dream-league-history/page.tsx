@@ -5,6 +5,8 @@ import { historyNav } from "@/config/navigation";
 const HISTORY_BLURBS: Record<string, string> = {
   "Trophy Room":
     "League and Cup cabinet — current holders and previous winners.",
+  "Cup History":
+    "Archived Dream League Cup brackets, holders, and weekend scorelines (GF–GA).",
   "All-Time Table":
     "Career Goals For, Goals Against, and League Points by franchise.",
   "Season Archive":

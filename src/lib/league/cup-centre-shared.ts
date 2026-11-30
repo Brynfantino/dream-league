@@ -1,6 +1,9 @@
 /**
- * Cup Centre view model — shared by loader and client bracket UI.
- * Shape is stable for live scoring and historical archive reuse.
+ * Cup Centre view model — active-season live competition.
+ *
+ * Bracket / tie shapes are intentionally reusable by a future Cup History
+ * archive page under Dream League History (holders, GF–GA scorelines, aligned
+ * progression) without redesigning the bracket structure.
  */
 
 import type {
@@ -10,24 +13,22 @@ import type {
   CupTieStatus,
 } from "@/types/database";
 
-export type CupCentreSeasonOption = {
+export type CupCentreSeason = {
   id: string;
   name: string;
   is_active: boolean;
-};
-
-export type CupCentreHolder = {
-  team_name: string;
-  link_team_id: string | null;
-  season_label: string | null;
 };
 
 export type CupCentreSide = {
   team_id: string | null;
   name: string;
   link_team_id: string | null;
-  /** Net points (GF−GA) when known. */
+  /** Weekend net points (GF−GA) when known. */
   net: number | null;
+  /**
+   * Goals scored / conceded for the weekend (spreadsheet X–X).
+   * Prefer these over net when present — especially for Cup History.
+   */
   goals_for: number | null;
   goals_against: number | null;
 };
@@ -50,30 +51,42 @@ export type CupCentreTieView = {
   advancement_label: string | null;
   played_on: string | null;
   weekend_label: string | null;
+  /**
+   * Replay fixtures nested under the primary tie — never separate bracket rounds.
+   */
+  replays: CupCentreTieView[];
 };
 
 export type CupCentreRoundColumn = {
   round_key: string;
   round_order: number;
   round_name: string;
-  /** Primary fixtures (excludes bye rows; byes appear as badges on slots). */
+  /** Primary fixtures only (replays live on each tie; byes listed separately). */
   ties: CupCentreTieView[];
 };
 
+export type CupCentreCommissioner = {
+  can_generate_draw: boolean;
+  competition_id: string | null;
+  weekend_count: number;
+  entrant_count: number;
+  /** Guidance when Generate Draw is blocked or needs setup. */
+  hint: string | null;
+};
+
 export type CupCentrePageData = {
-  season: CupCentreSeasonOption;
-  seasons: CupCentreSeasonOption[];
+  season: CupCentreSeason;
   competition_name: string;
   competition_status: CupCompetitionStatus | "legacy" | "not_started";
   competition_status_label: string;
   current_round_name: string | null;
   teams_remaining: number | null;
   entrant_count: number | null;
-  current_holder: CupCentreHolder | null;
-  /** Knockout columns left → right (qualifier … final). */
+  /** Knockout columns left → right (qualifier … final). Replays excluded. */
   rounds: CupCentreRoundColumn[];
-  /** Bye rows (for legend / detail). */
+  /** Bye rows (legend / detail). */
   byes: CupCentreTieView[];
   ties_by_id: Record<string, CupCentreTieView>;
   note: string | null;
+  commissioner: CupCentreCommissioner;
 };
