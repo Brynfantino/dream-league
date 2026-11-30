@@ -10,6 +10,10 @@ const PLAYER_ALIASES: Record<string, string> = {
   "DAVIS KEILLOR-DUNN": "DAVIS KEILLOR-DUNN",
   "DAVIS KELLIOR-DUNN": "DAVIS KEILLOR-DUNN",
   "DAVIS KEILLOR DUNN": "DAVIS KEILLOR-DUNN",
+
+  // Mohamed Salah — one "m" in Mohamed (not Mohammed)
+  "MOHAMED SALAH": "MOHAMED SALAH",
+  "MOHAMMED SALAH": "MOHAMED SALAH",
 };
 
 /** Uppercase + collapse whitespace, then apply alias map. */

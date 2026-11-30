@@ -9,6 +9,7 @@ Spreadsheet imports occasionally introduce spelling typos. App identity merge
 | Variants in source | Canonical |
 |--------------------|-----------|
 | `DAVIS KELLIOR-DUNN`, `DAVIS KEILLOR DUNN`, `DAVIS KEILLOR-DUNN` | **DAVIS KEILLOR-DUNN** |
+| `MOHAMMED SALAH`, `MOHAMED SALAH` | **MOHAMED SALAH** |
 
 Historical seed SQL/JSON and a Supabase data migration also rewrite these
 variants to the canonical spelling so re-imports and live DB rows stay aligned.
