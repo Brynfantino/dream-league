@@ -92,6 +92,45 @@ body {
   animation: cup-bracket-in 0.55s ease-out both;
 }
 
+/* Elbow connectors between round columns — two ties merge into one path. */
+.cup-bracket-connectors {
+  min-height: 100%;
+}
+
+.cup-bracket-elbow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cup-bracket-elbow-line {
+  display: block;
+  width: 1.15rem;
+  height: 52%;
+  max-height: 6.5rem;
+  border-right: 2px solid var(--pitch-600);
+  border-top: 2px solid var(--pitch-600);
+  border-bottom: 2px solid var(--pitch-600);
+  border-radius: 0 5px 5px 0;
+  opacity: 0.55;
+}
+
+/* Single path into the Final — a straight advance line. */
+.cup-bracket-elbow:only-child .cup-bracket-elbow-line {
+  height: 0;
+  width: 1.15rem;
+  max-height: none;
+  border: none;
+  border-top: 2px solid var(--pitch-600);
+  border-radius: 0;
+  opacity: 0.55;
+}
+
+.cup-tie-card:focus-visible {
+  outline: 2px solid var(--pitch-700);
+  outline-offset: 2px;
+}
+
 .cabinet-shelf {
   box-shadow:
     inset 0 1px 0 rgba(255, 220, 160, 0.12),
@@ -100,7 +139,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .trophy-shine,
-  .cabinet-panel {
+  .cabinet-panel,
+  .cup-bracket-scroll {
     animation: none;
   }
 }

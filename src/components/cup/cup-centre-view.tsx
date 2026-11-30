@@ -96,8 +96,8 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
               {view.entrant_count != null
                 ? ` · ${view.entrant_count} entrants`
                 : ""}
-              . Select a tie for match details. Replays stay on the tie — not
-              as separate rounds.
+              . Follow the path left to right — winners stay highlighted, byes
+              auto-advance, empty slots name who still has to win through.
             </p>
           </div>
         </div>
