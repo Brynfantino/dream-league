@@ -8,6 +8,7 @@ import type {
   InsightSubject,
   InsightsPageData,
 } from "@/lib/league/insights-shared";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import { deriveStandings } from "@/lib/league/standings";
 import {
   linkTeamIdForName,
@@ -335,14 +336,16 @@ export async function loadInsights(): Promise<InsightsResult> {
 
   const playerIdByName = new Map<string, string>();
   for (const player of players) {
-    const existing = playerIdByName.get(player.name);
+    const name = canonicalizePlayerName(player.name);
+    if (!name) continue;
+    const existing = playerIdByName.get(name);
     if (!existing) {
-      playerIdByName.set(player.name, player.id);
+      playerIdByName.set(name, player.id);
       continue;
     }
     const prev = playersById.get(existing);
     if (prev && !prev.club && player.club) {
-      playerIdByName.set(player.name, player.id);
+      playerIdByName.set(name, player.id);
     }
   }
 
@@ -369,9 +372,10 @@ export async function loadInsights(): Promise<InsightsResult> {
     const player = playersById.get(m.player_id);
     const team = teamsById.get(m.team_id);
     if (!player || !team) continue;
-    const set = franchisesByPlayer.get(player.name) ?? new Set<string>();
+    const name = canonicalizePlayerName(player.name);
+    const set = franchisesByPlayer.get(name) ?? new Set<string>();
     set.add(resolveFranchiseId(team.name));
-    franchisesByPlayer.set(player.name, set);
+    franchisesByPlayer.set(name, set);
   }
   push(
     cardFromRanked({
@@ -398,10 +402,8 @@ export async function loadInsights(): Promise<InsightsResult> {
     const player = playersById.get(m.player_id);
     if (!season || !player) continue;
     if (!isTransferIn(m.acquired_at, season.starts_on)) continue;
-    transferInsByPlayer.set(
-      player.name,
-      (transferInsByPlayer.get(player.name) ?? 0) + 1,
-    );
+    const name = canonicalizePlayerName(player.name);
+    transferInsByPlayer.set(name, (transferInsByPlayer.get(name) ?? 0) + 1);
   }
   push(
     cardFromRanked({
@@ -427,9 +429,10 @@ export async function loadInsights(): Promise<InsightsResult> {
   for (const m of memberships) {
     const player = playersById.get(m.player_id);
     if (!player) continue;
-    const set = ownedTeamSeasons.get(player.name) ?? new Set<string>();
+    const name = canonicalizePlayerName(player.name);
+    const set = ownedTeamSeasons.get(name) ?? new Set<string>();
     set.add(`${m.season_id}::${m.team_id}`);
-    ownedTeamSeasons.set(player.name, set);
+    ownedTeamSeasons.set(name, set);
   }
   const decorations = new Map<string, number>();
   for (const honour of honours) {
@@ -469,12 +472,13 @@ export async function loadInsights(): Promise<InsightsResult> {
     const team = teamsById.get(event.team_id);
     if (!player || !team) continue;
     const franchiseId = resolveFranchiseId(team.name);
-    const key = `${player.name}::${franchiseId}`;
+    const name = canonicalizePlayerName(player.name);
+    const key = `${name}::${franchiseId}`;
     const existing = goalsByCombo.get(key);
     if (!existing) {
       goalsByCombo.set(key, {
         combo: {
-          player: player.name,
+          player: name,
           franchise_id: franchiseId,
           team_name: displayByFranchise.get(franchiseId) ?? team.name,
         },
@@ -536,10 +540,11 @@ export async function loadInsights(): Promise<InsightsResult> {
     if (end < start) continue;
 
     const franchiseId = resolveFranchiseId(team.name);
-    const key = `${player.name}::${franchiseId}`;
+    const name = canonicalizePlayerName(player.name);
+    const key = `${name}::${franchiseId}`;
     if (!keyMeta.has(key)) {
       keyMeta.set(key, {
-        player: player.name,
+        player: name,
         franchise_id: franchiseId,
         team_name: displayByFranchise.get(franchiseId) ?? team.name,
       });
@@ -586,7 +591,7 @@ export async function loadInsights(): Promise<InsightsResult> {
     const club = canonicalizeClubName(player.club);
     if (!club) continue;
     const set = playersByClub.get(club) ?? new Set<string>();
-    set.add(player.name);
+    set.add(canonicalizePlayerName(player.name));
     playersByClub.set(club, set);
   }
   push(

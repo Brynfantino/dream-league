@@ -522,8 +522,8 @@
     },
     {
       "team": "SPORTING HOOF",
-      "player_key": "DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY",
-      "player_name": "DAVIS KEILLOR DUNN",
+      "player_key": "DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY",
+      "player_name": "DAVIS KEILLOR-DUNN",
       "club": "SHEFFIELD WEDNESDAY",
       "position": "Forward",
       "event": "transfer_in",

@@ -2477,11 +2477,11 @@
         "source_row": 126
       },
       {
-        "id": "SPORTING HOOF::DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY::r128",
+        "id": "SPORTING HOOF::DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY::r128",
         "team": "SPORTING HOOF",
         "manager": "MIKE ASTLEY",
-        "player_key": "DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY",
-        "player_name": "DAVIS KEILLOR DUNN",
+        "player_key": "DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY",
+        "player_name": "DAVIS KEILLOR-DUNN",
         "club": "SHEFFIELD WEDNESDAY",
         "position": "Forward",
         "is_goalkeeper": false,
