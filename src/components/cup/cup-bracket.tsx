@@ -8,7 +8,8 @@ import type {
 const COL_WIDTH = 13.5; // rem
 const CONNECTOR_W = 1.35; // rem
 const HEADER_H = 3.6; // rem
-const SLOT_H = 5.5; // rem — fixed unit so connectors stay symmetrical
+/** Tall enough that opening-round cards (incl. byes) stay visually distinct. */
+const SLOT_H = 7.25; // rem — fixed unit so connectors stay symmetrical
 
 function formatNet(net: number | null): string {
   if (net == null) return "";
@@ -84,6 +85,11 @@ function SideRow({
   );
 }
 
+function openingLabel(tie: CupCentreTieView): string {
+  if (tie.bracket_label) return tie.bracket_label;
+  return `${shortRoundLabel(tie.round_name || "1st Round")}${tie.bracket_slot + 1}`;
+}
+
 function ByeFixtureCard({
   bye,
   selected,
@@ -109,10 +115,7 @@ function ByeFixtureCard({
     >
       <div className="flex items-center justify-between gap-2 border-b border-pitch-200/80 bg-pitch-50/60 px-2.5 py-1">
         <span className="text-[0.65rem] uppercase tracking-[0.16em] text-pitch-600">
-          {shortRoundLabel(bye.round_name || "1st Round")}
-          {bye.bracket_slot >= 1000
-            ? `B${bye.bracket_slot - 999}`
-            : bye.bracket_slot + 1}
+          {openingLabel(bye)}
         </span>
         <span className="rounded-[2px] bg-pitch-800 px-1 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wide text-[#f3e2c0]">
           Bye
@@ -123,7 +126,9 @@ function ByeFixtureCard({
           <span className="min-w-0 truncate">{name}</span>
         </div>
         <div className="flex items-center justify-between gap-2 bg-pitch-50/80 px-2.5 py-1.5 text-sm text-pitch-500">
-          <span className="min-w-0 truncate italic">BYE → {nextRound}</span>
+          <span className="min-w-0 truncate italic">
+            Auto-advance → {nextRound}
+          </span>
         </div>
       </div>
     </button>
@@ -170,7 +175,7 @@ function TieCard({
         <span className="text-[0.65rem] uppercase tracking-[0.16em] text-pitch-600">
           {isFinal
             ? "Final"
-            : `${shortRoundLabel(tie.round_name)}${tie.bracket_slot + 1}`}
+            : openingLabel(tie)}
         </span>
         <span className="flex items-center gap-1.5">
           {hasReplay ? (
@@ -363,10 +368,12 @@ export function CupBracket({
                     </header>
 
                     <div style={{ height: `${bodyH}rem` }}>
-                      {round.ties.map((tie, ti) => (
+                      {round.ties.map((tie) => (
                         <div
                           key={tie.id}
-                          className="flex items-center px-0.5"
+                          className={`flex items-center px-0.5 ${
+                            roundIndex === 0 ? "py-2" : "py-1"
+                          }`}
                           style={{ height: `${span * SLOT_H}rem` }}
                         >
                           {tie.status === "bye" ? (

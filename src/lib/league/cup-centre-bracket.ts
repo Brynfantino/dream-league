@@ -31,7 +31,24 @@ export function winnerPlaceholder(source: CupCentreTieView): string {
   if (source.status === "bye") {
     return source.home?.name ? `${source.home.name}` : "Bye";
   }
-  return `Winner ${shortRoundLabel(source.round_name)}${source.bracket_slot + 1}`;
+  const label =
+    source.bracket_label ||
+    `${shortRoundLabel(source.round_name)}${source.bracket_slot + 1}`;
+  return `Winner ${label}`;
+}
+
+/** Sequential labels after column order is final (Q1–Q8 includes byes). */
+function assignBracketLabels(rounds: CupCentreRoundColumn[]): void {
+  for (const round of rounds) {
+    const prefix = shortRoundLabel(round.round_name);
+    round.ties.forEach((tie, index) => {
+      if (round.round_key === "final") {
+        tie.bracket_label = "Final";
+      } else {
+        tie.bracket_label = `${prefix}${index + 1}`;
+      }
+    });
+  }
 }
 
 /**
@@ -179,6 +196,7 @@ export function buildRounds(ties: CupCentreTieView[]): {
     ];
   }
 
+  assignBracketLabels(rounds);
   return { rounds, byes };
 }
 

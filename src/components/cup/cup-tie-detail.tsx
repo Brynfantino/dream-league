@@ -197,7 +197,7 @@ export function CupTieDetail({
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[0.65rem] uppercase tracking-[0.2em] text-pitch-600">
-              Bye
+              {tie.bracket_label ? `${tie.bracket_label} · Bye` : "Bye"}
             </p>
             <h3
               id="cup-tie-detail-heading"

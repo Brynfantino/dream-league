@@ -115,7 +115,19 @@ test("generateDraw 14 teams: weekends only, byes + feeds", () => {
     assert(side, "bye has side");
     const placed = side === "home" ? dest!.home : dest!.away;
     assert(placed?.id === bye.home?.id, "bye team pre-placed in QF");
+    assert(
+      bye.round_name === "1st Round Qualifier",
+      "bye uses first-round name",
+    );
   }
+  const opening = draw.ties
+    .filter((t) => t.round_key === "preliminary")
+    .sort((a, b) => a.bracket_slot - b.bracket_slot);
+  assert(opening.length === 8, "8 first-round paths (6 ties + 2 byes)");
+  assert(
+    opening.every((t, i) => t.bracket_slot === i),
+    "opening paths numbered sequentially including byes",
+  );
 });
 
 test("bye next-round seats are random across seeds", () => {

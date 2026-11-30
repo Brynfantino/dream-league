@@ -41,6 +41,11 @@ export type CupCentreTieView = {
   round_order: number;
   round_name: string;
   bracket_slot: number;
+  /**
+   * Display label in bracket order (e.g. Q1–Q8, QF1). Byes share the same
+   * sequential Q numbering as playable qualifier slots.
+   */
+  bracket_label: string;
   status: CupTieStatus;
   is_replay: boolean;
   replay_of_tie_id: string | null;

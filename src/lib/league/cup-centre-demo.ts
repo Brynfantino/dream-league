@@ -229,6 +229,7 @@ function engineToView(
       ? tie.round_name.replace(/\s*Replay\s*/gi, " ").trim() || tie.round_name
       : tie.round_name,
     bracket_slot: tie.bracket_slot,
+    bracket_label: "",
     status: tie.status,
     is_replay: tie.is_replay,
     replay_of_tie_id: tie.replay_of_tie_id,

@@ -30,8 +30,10 @@ within it — they do **not** configure cup weekends.
 3. Cup Centre displays the platform calendar read-only and the living bracket.
 4. Primary rounds map onto the configured weekends.
 
-Bye recipients skip the opening round into a **random** next-round seat. Their
-opponent may be another bye or a qualifier winner.
+Bye recipients skip the opening weekend into a **random** next-round seat. Their
+opponent may be another bye or a qualifier winner. On the bracket, byes share
+the same sequential first-round numbering as playable ties (Q1–Qn), marked as
+auto-advancements — not a separate RB/B series.
 
 No per-tie manual pairing is required for a standard Dream League Cup draw.
 

@@ -177,6 +177,7 @@ function toTieView(
       ? primaryRoundName(tie.round_name) || tie.round_name
       : tie.round_name,
     bracket_slot: tie.bracket_slot ?? 0,
+    bracket_label: "",
     status,
     is_replay: isReplay,
     replay_of_tie_id: tie.replay_of_tie_id,
