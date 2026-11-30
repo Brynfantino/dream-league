@@ -322,6 +322,8 @@ export function buildLocalCupCentrePreview(
     setup: {
       competition_id: null,
       entrant_count: names.length,
+      planned_rounds: [],
+      planned_bye_count: 0,
       weekends: draw.weekends.map((w, i) => ({
         id: w.id ?? `demo-weekend-${i}`,
         label: w.label,
@@ -330,8 +332,10 @@ export function buildLocalCupCentrePreview(
         sort_order: w.sort_order,
         date_label: formatCupDateRange(w.starts_on, w.ends_on) ?? w.label,
       })),
-      auto_draw_pending: false,
+      awaiting_official_draw: false,
       needs_weekends: false,
+      draw_conducted_at: null,
+      draw_conducted_by_label: null,
       hint: null,
     },
   };
@@ -357,15 +361,19 @@ export function buildCupCentreEmptyShell(
     byes: [],
     ties_by_id: {},
     note:
-      "No live draw yet. Platform Administration sets cup weekends — Cup Centre uses them automatically. Preview competition reviews the UX now.",
+      "No live draw yet. Awaiting Official Draw from Platform Administration. Preview competition reviews the UX now.",
     setup: {
       competition_id: null,
       entrant_count: DEMO_TEAM_NAMES.length,
+      planned_rounds: [],
+      planned_bye_count: 0,
       weekends: [],
-      auto_draw_pending: false,
+      awaiting_official_draw: true,
       needs_weekends: true,
+      draw_conducted_at: null,
+      draw_conducted_by_label: null,
       hint:
-        "Platform Administration configures cup weekends. The draw is automatic from active franchises once weekends are saved.",
+        "Platform Administration configures cup weekends and conducts the official draw as a deliberate event.",
     },
   };
 }

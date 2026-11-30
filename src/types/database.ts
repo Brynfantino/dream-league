@@ -128,6 +128,7 @@ export type CupCompetition = "dream_league_cup" | "bfl_challenge";
 
 export type CupCompetitionStatus =
   | "draft"
+  | "awaiting_draw"
   | "draw_ready"
   | "in_progress"
   | "complete";
@@ -157,6 +158,9 @@ export type CupCompetitionRow = {
   status: CupCompetitionStatus;
   winner_team_id: string | null;
   winner_external_name: string | null;
+  /** Set when Platform Admin conducts the official draw. */
+  draw_conducted_at: string | null;
+  draw_conducted_by: string | null;
   created_at: string;
 };
 

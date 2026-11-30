@@ -82,9 +82,7 @@ export function PlatformCupWeekendsPanel({
       }
       setWarnings(result.warnings);
       setSavedNote(
-        result.tie_count > 0
-          ? `Saved. Automatic draw created (${result.tie_count} ties, ${result.bye_count} byes).`
-          : "Saved platform cup weekends for the active season.",
+        "Saved platform cup weekends. Conduct the official cup draw separately when ready.",
       );
       router.refresh();
     });
@@ -105,8 +103,8 @@ export function PlatformCupWeekendsPanel({
         <p className="mt-1 max-w-2xl text-sm text-pitch-700">
           Global calendar for{" "}
           <span className="font-medium text-pitch-900">{seasonName}</span>.
-          Cup Centre consumes these dates; the draw generates automatically from
-          active franchises when you save.
+          Cup Centre uses these dates. Saving the calendar does not generate a
+          bracket — conduct the official cup draw as a separate action.
         </p>
       </div>
 

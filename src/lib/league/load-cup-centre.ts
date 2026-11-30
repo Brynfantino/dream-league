@@ -8,7 +8,11 @@ import type {
   CupCentreWeekend,
 } from "@/lib/league/cup-centre-shared";
 import { formatCupDateRange } from "@/lib/league/cup-date-format";
-import { formatAdvancementReason } from "@/lib/league/cup-engine";
+import {
+  formatAdvancementReason,
+  planFirstRound,
+  planRounds,
+} from "@/lib/league/cup-engine";
 import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
@@ -68,6 +72,8 @@ function statusLabel(
   switch (status) {
     case "draft":
       return "Draft";
+    case "awaiting_draw":
+      return "Awaiting Official Draw";
     case "draw_ready":
       return "Draw ready";
     case "in_progress":
@@ -243,7 +249,7 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
   const { data: competitionRaw, error: compError } = await supabase
     .from("cup_competitions")
     .select(
-      "id, season_id, competition_key, name, status, winner_team_id, winner_external_name",
+      "id, season_id, competition_key, name, status, winner_team_id, winner_external_name, draw_conducted_at, draw_conducted_by, created_at",
     )
     .eq("season_id", season.id)
     .eq("competition_key", "dream_league_cup")
@@ -265,6 +271,21 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
   let competition_name = "Dream League Cup";
   let note: string | null = null;
   let competition_id: string | null = competition?.id ?? null;
+  let draw_conducted_at: string | null = competition?.draw_conducted_at ?? null;
+  let draw_conducted_by_label: string | null = null;
+
+  if (competition?.draw_conducted_by) {
+    const { data: conductor } = await supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("id", competition.draw_conducted_by)
+      .maybeSingle();
+    const name = (conductor as { display_name: string | null } | null)
+      ?.display_name;
+    draw_conducted_by_label = name?.trim() || "Platform Administrator";
+  } else if (draw_conducted_at) {
+    draw_conducted_by_label = "Platform Administrator";
+  }
 
   // Platform calendar is the source of truth for Cup Centre display.
   const { data: platformWeekendsRaw, error: platformWeekendsError } =
@@ -331,16 +352,18 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
     stored_entrant_count = (entrantsRes.data ?? []).length;
     entrant_count = stored_entrant_count || null;
 
-    if (tiesRaw.length === 0 && platformWeekends.length > 0) {
+    if (tiesRaw.length === 0) {
+      competition_status =
+        competition.status === "awaiting_draw" || competition.status === "draft"
+          ? "awaiting_draw"
+          : competition.status;
       note =
-        "Platform cup weekends are set. The draw generates automatically from active franchises — or use Preview competition to review the bracket.";
+        "Awaiting Official Draw — Platform Administration conducts the draw as a deliberate event. Preview competition reviews the UX only.";
     }
   } else {
-    competition_status = "not_started";
+    competition_status = "awaiting_draw";
     note =
-      platformWeekends.length > 0
-        ? "Platform cup weekends are ready. The bracket generates automatically from active franchises."
-        : "Waiting for Platform Administration to configure cup weekends. The bracket will use those dates automatically.";
+      "Cup competition will appear with the season. Platform Administration conducts the official draw when ready.";
     entrant_count = teams.length || null;
   }
 
@@ -371,29 +394,41 @@ export async function loadCupCentre(): Promise<CupCentreResult> {
     assembled.rounds.length > 0 || assembled.byes.length > 0;
   const franchiseCount = teams.length;
   const needs_weekends = setupWeekends.length === 0 && !hasPrimaryFixtures;
-  const auto_draw_pending =
-    !hasPrimaryFixtures &&
-    setupWeekends.length > 0 &&
-    franchiseCount >= 2 &&
-    franchiseCount <= 16;
+  const awaiting_official_draw = !hasPrimaryFixtures && !draw_conducted_at;
+
+  let planned_rounds: string[] = [];
+  let planned_bye_count = 0;
+  if (franchiseCount >= 2 && franchiseCount <= 16) {
+    try {
+      planned_rounds = planRounds(franchiseCount).map((r) => r.round_name);
+      planned_bye_count = planFirstRound(franchiseCount).bye_count;
+    } catch {
+      planned_rounds = [];
+      planned_bye_count = 0;
+    }
+  }
 
   let setupHint: string | null = null;
-  if (needs_weekends) {
+  if (awaiting_official_draw) {
     setupHint =
-      "Platform Administration configures cup weekends. Cup Centre uses those dates automatically; the draw places active franchises into the bracket.";
-  } else if (auto_draw_pending) {
-    setupHint =
-      "Platform weekends ready — draw will generate automatically from active franchises (platform admin or commissioner can persist). Preview competition works now.";
+      "Competition is ready for an official draw. Only Platform Administration can conduct it — that locks the bracket for the season.";
   } else if (franchiseCount < 2 && !hasPrimaryFixtures) {
     setupHint = "Need at least 2 active franchises before the cup can start.";
+  } else if (draw_conducted_at) {
+    setupHint =
+      "Official draw is locked. Results update existing ties — the bracket is never regenerated.";
   }
 
   const setup: CupCentreSetup = {
     competition_id,
     entrant_count: stored_entrant_count || franchiseCount,
+    planned_rounds,
+    planned_bye_count,
     weekends: setupWeekends,
-    auto_draw_pending,
+    awaiting_official_draw,
     needs_weekends,
+    draw_conducted_at,
+    draw_conducted_by_label,
     hint: setupHint,
   };
 

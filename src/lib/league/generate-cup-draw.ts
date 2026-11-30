@@ -7,6 +7,21 @@ import type { CupEntrantRef, CupWeekendInput } from "@/lib/league/cup-shared";
 import { createClient } from "@/lib/supabase/server";
 import type { UserRole } from "@/types/database";
 
+export type PlatformWeekendSaveResult =
+  | { ok: true; warnings: string[] }
+  | { ok: false; error: string };
+
+export type OfficialCupDrawResult =
+  | {
+      ok: true;
+      tie_count: number;
+      bye_count: number;
+      draw_conducted_at: string;
+      warnings: string[];
+    }
+  | { ok: false; error: string };
+
+/** @deprecated Use OfficialCupDrawResult — kept for transitional call sites. */
 export type CupDrawActionResult =
   | {
       ok: true;
@@ -53,12 +68,12 @@ async function requireRole(
 }
 
 /**
- * Platform Administration: save the global cup weekend calendar for the
- * active season, sync onto the season competition, then auto-draw.
+ * Platform Administration: save the global cup weekend calendar only.
+ * Does not generate a bracket — that is Conduct Official Cup Draw.
  */
 export async function savePlatformCupWeekendsAction(
   weekends: CupWeekendInputRow[],
-): Promise<CupDrawActionResult> {
+): Promise<PlatformWeekendSaveResult> {
   if (weekends.length === 0) {
     return { ok: false, error: "Add at least one cup weekend." };
   }
@@ -123,29 +138,28 @@ export async function savePlatformCupWeekendsAction(
   );
   if (!sync.ok) return sync;
 
-  const result = await ensureCupDrawForCompetition(
-    supabase,
-    season.id,
-    competitionId,
-  );
+  await syncEligibleEntrants(supabase, season.id, competitionId);
 
   revalidatePath("/platform-administration");
   revalidatePath("/cup-centre");
-  return result;
+  return {
+    ok: true,
+    warnings: [],
+  };
 }
 
 /**
- * Ensure a draw exists for the active competition using platform weekends.
- * Safe no-op when ties already exist.
+ * Platform Administration only: conduct the official cup draw for the
+ * active season. Persists the bracket permanently with draw metadata.
  */
-export async function ensureCupDrawAction(): Promise<CupDrawActionResult> {
+export async function conductOfficialCupDrawAction(): Promise<OfficialCupDrawResult> {
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: "Supabase is not configured." };
 
   const auth = await requireRole(
     supabase,
-    ["platform_admin", "commissioner"],
-    "Sign in as platform admin (or commissioner) to persist the automatic cup draw.",
+    ["platform_admin"],
+    "Only a Platform Administrator can conduct the official cup draw.",
   );
   if (!auth.ok) return auth;
 
@@ -168,12 +182,43 @@ export async function ensureCupDrawAction(): Promise<CupDrawActionResult> {
     return {
       ok: false,
       error:
-        "Cup weekends are not configured yet. Platform Administration sets the global cup calendar.",
+        "Configure cup weekends before conducting the official draw.",
     };
   }
 
   const competitionId = await ensureCompetition(supabase, seasonId);
   if (typeof competitionId !== "string") return competitionId;
+
+  const { data: competitionRaw, error: compError } = await supabase
+    .from("cup_competitions")
+    .select("id, draw_conducted_at")
+    .eq("id", competitionId)
+    .single();
+  if (compError) return { ok: false, error: compError.message };
+  const competition = competitionRaw as {
+    id: string;
+    draw_conducted_at: string | null;
+  };
+
+  if (competition.draw_conducted_at) {
+    return {
+      ok: false,
+      error: "Official cup draw has already been conducted for this season.",
+    };
+  }
+
+  const { data: existingTies, error: tiesCheckError } = await supabase
+    .from("cup_ties")
+    .select("id")
+    .eq("competition_id", competitionId)
+    .limit(1);
+  if (tiesCheckError) return { ok: false, error: tiesCheckError.message };
+  if ((existingTies ?? []).length > 0) {
+    return {
+      ok: false,
+      error: "A bracket already exists for this competition.",
+    };
+  }
 
   const sync = await syncCompetitionWeekendsFromPlatform(
     supabase,
@@ -182,13 +227,37 @@ export async function ensureCupDrawAction(): Promise<CupDrawActionResult> {
   );
   if (!sync.ok) return sync;
 
-  return ensureCupDrawForCompetition(supabase, seasonId, competitionId);
+  const entrantsSync = await syncEligibleEntrants(
+    supabase,
+    seasonId,
+    competitionId,
+  );
+  if (!entrantsSync.ok) return entrantsSync;
+
+  return persistOfficialDraw(
+    supabase,
+    seasonId,
+    competitionId,
+    auth.userId,
+  );
+}
+
+/** @deprecated Use conductOfficialCupDrawAction (platform admin only). */
+export async function ensureCupDrawAction(): Promise<CupDrawActionResult> {
+  const result = await conductOfficialCupDrawAction();
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    tie_count: result.tie_count,
+    bye_count: result.bye_count,
+    warnings: result.warnings,
+  };
 }
 
 async function ensureCompetition(
   supabase: SupabaseServer,
   seasonId: string,
-): Promise<string | CupDrawActionResult> {
+): Promise<string | { ok: false; error: string }> {
   const { data: existingComp, error: compReadError } = await supabase
     .from("cup_competitions")
     .select("id")
@@ -207,7 +276,7 @@ async function ensureCompetition(
       season_id: seasonId,
       competition_key: "dream_league_cup",
       name: "Dream League Cup",
-      status: "draft",
+      status: "awaiting_draw",
     })
     .select("id")
     .single();
@@ -220,12 +289,64 @@ async function ensureCompetition(
   return (created as { id: string }).id;
 }
 
+async function syncEligibleEntrants(
+  supabase: SupabaseServer,
+  seasonId: string,
+  competitionId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { data: competitionRaw, error: compError } = await supabase
+    .from("cup_competitions")
+    .select("draw_conducted_at")
+    .eq("id", competitionId)
+    .maybeSingle();
+  if (compError) return { ok: false, error: compError.message };
+  if ((competitionRaw as { draw_conducted_at: string | null } | null)
+    ?.draw_conducted_at) {
+    return { ok: true };
+  }
+
+  const { data: existingTies, error: tiesError } = await supabase
+    .from("cup_ties")
+    .select("id")
+    .eq("competition_id", competitionId)
+    .limit(1);
+  if (tiesError) return { ok: false, error: tiesError.message };
+  if ((existingTies ?? []).length > 0) return { ok: true };
+
+  const { data: teamsRaw, error: teamsError } = await supabase
+    .from("teams")
+    .select("id, name")
+    .eq("season_id", seasonId)
+    .order("name");
+  if (teamsError) return { ok: false, error: teamsError.message };
+  const teams = (teamsRaw ?? []) as { id: string; name: string }[];
+
+  await supabase.from("cup_entrants").delete().eq("competition_id", competitionId);
+  if (teams.length === 0) return { ok: true };
+
+  const { error: entrantError } = await supabase.from("cup_entrants").insert(
+    teams.map((t, i) => ({
+      competition_id: competitionId,
+      team_id: t.id,
+      external_name: null as string | null,
+      seed_order: i,
+    })),
+  );
+  if (entrantError) {
+    return {
+      ok: false,
+      error: `Could not sync eligible entrants: ${entrantError.message}`,
+    };
+  }
+  return { ok: true };
+}
+
 /** Copy platform calendar onto the season competition (source of truth stays platform). */
 async function syncCompetitionWeekendsFromPlatform(
   supabase: SupabaseServer,
   seasonId: string,
   competitionId: string,
-): Promise<CupDrawActionResult | { ok: true }> {
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const { data: existingTies, error: tiesCheckError } = await supabase
     .from("cup_ties")
     .select("id")
@@ -273,28 +394,12 @@ async function syncCompetitionWeekendsFromPlatform(
   return { ok: true };
 }
 
-async function ensureCupDrawForCompetition(
+async function persistOfficialDraw(
   supabase: SupabaseServer,
   seasonId: string,
   competitionId: string,
-): Promise<CupDrawActionResult> {
-  const { data: existingTies, error: tiesCheckError } = await supabase
-    .from("cup_ties")
-    .select("id")
-    .eq("competition_id", competitionId)
-    .limit(1);
-  if (tiesCheckError) return { ok: false, error: tiesCheckError.message };
-  if ((existingTies ?? []).length > 0) {
-    revalidatePath("/cup-centre");
-    revalidatePath("/platform-administration");
-    return {
-      ok: true,
-      tie_count: 0,
-      bye_count: 0,
-      warnings: ["Draw already exists — platform weekends updated only."],
-    };
-  }
-
+  conductedBy: string,
+): Promise<OfficialCupDrawResult> {
   const { data: teamsRaw, error: teamsError } = await supabase
     .from("teams")
     .select("id, name")
@@ -305,7 +410,7 @@ async function ensureCupDrawForCompetition(
   if (teams.length < 2 || teams.length > 16) {
     return {
       ok: false,
-      error: `Automatic draw needs 2–16 active franchises (found ${teams.length}).`,
+      error: `Official draw needs 2–16 active franchises (found ${teams.length}).`,
     };
   }
 
@@ -328,8 +433,7 @@ async function ensureCupDrawForCompetition(
   if (weekends.length === 0) {
     return {
       ok: false,
-      error:
-        "Platform cup weekends must be configured before the draw can run automatically.",
+      error: "Configure cup weekends before conducting the official draw.",
     };
   }
   if (weekends.length < weekendsNeeded) {
@@ -364,6 +468,7 @@ async function ensureCupDrawForCompetition(
     ].sort((a, b) => a.sort_order - b.sort_order);
   }
 
+  // Final entrant lock from active franchises at draw time.
   await supabase.from("cup_entrants").delete().eq("competition_id", competitionId);
   const { error: entrantError } = await supabase.from("cup_entrants").insert(
     teams.map((t, i) => ({
@@ -374,7 +479,7 @@ async function ensureCupDrawForCompetition(
     })),
   );
   if (entrantError) {
-    return { ok: false, error: `Could not seed entrants: ${entrantError.message}` };
+    return { ok: false, error: `Could not lock entrants: ${entrantError.message}` };
   }
 
   const weekendInputs: CupWeekendInput[] = weekends.map((w) => ({
@@ -402,7 +507,7 @@ async function ensureCupDrawForCompetition(
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err.message : "Automatic draw failed.",
+      error: err instanceof Error ? err.message : "Official draw failed.",
     };
   }
 
@@ -454,10 +559,21 @@ async function ensureCupDrawForCompetition(
     return { ok: false, error: `Could not save draw ties: ${insertTiesError.message}` };
   }
 
-  await supabase
+  const drawConductedAt = new Date().toISOString();
+  const { error: metaError } = await supabase
     .from("cup_competitions")
-    .update({ status: "draw_ready" })
+    .update({
+      status: "draw_ready",
+      draw_conducted_at: drawConductedAt,
+      draw_conducted_by: conductedBy,
+    })
     .eq("id", competitionId);
+  if (metaError) {
+    return {
+      ok: false,
+      error: `Draw saved but metadata failed: ${metaError.message}`,
+    };
+  }
 
   revalidatePath("/cup-centre");
   revalidatePath("/platform-administration");
@@ -466,6 +582,7 @@ async function ensureCupDrawForCompetition(
     ok: true,
     tie_count: rows.length,
     bye_count: draw.bye_count,
+    draw_conducted_at: drawConductedAt,
     warnings: draw.warnings,
   };
 }

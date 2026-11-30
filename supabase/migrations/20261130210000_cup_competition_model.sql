@@ -20,7 +20,7 @@ create table public.cup_competitions (
 );
 
 comment on table public.cup_competitions is
-  'Season cup/BFL competition. Commissioner configures weekends then Generate Draw.';
+  'Season cup/BFL competition. Created with the season; official draw is a platform admin event.';
 comment on column public.cup_competitions.competition_key is
   'dream_league_cup | bfl_challenge (matches cup_ties.competition)';
 

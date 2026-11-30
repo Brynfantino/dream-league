@@ -1,10 +1,18 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import Link from "next/link";
 
 import type { CupCentreSetup } from "@/lib/league/cup-centre-shared";
-import { ensureCupDrawAction } from "@/lib/league/generate-cup-draw";
+
+function formatDrawDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export function CupSetupPanel({
   setup,
@@ -17,26 +25,6 @@ export function CupSetupPanel({
   localPreviewActive: boolean;
   onClearLocalPreview: () => void;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [warnings, setWarnings] = useState<string[]>([]);
-
-  function onEnsureDraw() {
-    setError(null);
-    setWarnings([]);
-    startTransition(async () => {
-      const result = await ensureCupDrawAction();
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      setWarnings(result.warnings);
-      onClearLocalPreview();
-      router.refresh();
-    });
-  }
-
   return (
     <section
       className="rounded-sm border border-pitch-300 bg-white/70 px-4 py-4"
@@ -48,16 +36,22 @@ export function CupSetupPanel({
             id="cup-setup-heading"
             className="font-display text-2xl tracking-wide text-pitch-950"
           >
-            Cup weekends
+            Competition status
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-pitch-700">
             {localPreviewActive
               ? "Preview mode — living competition simulated in the browser."
               : (setup.hint ??
-                "Cup Centre uses the platform cup weekend calendar. The draw places active franchises into the bracket automatically.")}
+                "Cup Centre shows the official draw once Platform Administration has conducted it.")}
           </p>
           <p className="mt-1 text-xs text-pitch-600">
-            Franchises: {setup.entrant_count}
+            Eligible franchises: {setup.entrant_count}
+            {setup.planned_rounds.length > 0
+              ? ` · ${setup.planned_rounds.join(" → ")}`
+              : ""}
+            {setup.planned_bye_count > 0
+              ? ` · ${setup.planned_bye_count} bye${setup.planned_bye_count === 1 ? "" : "s"} planned`
+              : ""}
             {setup.weekends.length > 0
               ? ` · ${setup.weekends.length} platform weekends`
               : ""}
@@ -81,25 +75,44 @@ export function CupSetupPanel({
               Preview competition
             </button>
           )}
-          {!localPreviewActive && setup.auto_draw_pending ? (
-            <button
-              type="button"
-              onClick={onEnsureDraw}
-              disabled={pending}
-              className="rounded-sm border border-pitch-800 bg-pitch-900 px-3 py-1.5 text-sm font-medium text-[#f3e2c0] hover:bg-pitch-800 disabled:opacity-60"
-            >
-              {pending ? "Drawing…" : "Run automatic draw"}
-            </button>
-          ) : null}
         </div>
       </div>
+
+      {!localPreviewActive && setup.awaiting_official_draw ? (
+        <div className="mt-4 rounded-sm border border-amber-300 bg-amber-50 px-3 py-3 text-sm text-amber-950">
+          <p className="font-medium">Awaiting Official Draw</p>
+          <p className="mt-1">
+            Platform Administrator action required. The bracket will appear here
+            once the official draw is conducted.
+          </p>
+          <Link
+            href="/platform-administration"
+            className="mt-2 inline-block font-medium underline underline-offset-2"
+          >
+            Open Platform Administration
+          </Link>
+        </div>
+      ) : null}
+
+      {!localPreviewActive && setup.draw_conducted_at ? (
+        <div className="mt-4 rounded-sm border border-pitch-200 bg-pitch-50/60 px-3 py-2 text-sm text-pitch-800">
+          <p>
+            <span className="font-medium text-pitch-950">Draw conducted:</span>{" "}
+            {formatDrawDate(setup.draw_conducted_at)}
+          </p>
+          <p className="mt-0.5">
+            <span className="font-medium text-pitch-950">Conducted by:</span>{" "}
+            {setup.draw_conducted_by_label ?? "Platform Administrator"}
+          </p>
+        </div>
+      ) : null}
 
       {!localPreviewActive ? (
         <div className="mt-4">
           {setup.weekends.length === 0 ? (
             <p className="rounded-sm border border-pitch-200 bg-pitch-50/60 px-3 py-2 text-sm text-pitch-700">
               No cup weekends configured yet. Platform Administration sets the
-              global calendar — Cup Centre will use those dates automatically.
+              global calendar.
             </p>
           ) : (
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -117,19 +130,6 @@ export function CupSetupPanel({
             </ul>
           )}
         </div>
-      ) : null}
-
-      {error ? (
-        <p className="mt-3 text-sm text-red-800" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {warnings.length > 0 ? (
-        <ul className="mt-3 list-inside list-disc text-sm text-amber-900">
-          {warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
       ) : null}
     </section>
   );

@@ -27,16 +27,15 @@ export default function CommissionerConsolePage() {
         <li className="rounded-sm border border-pitch-400 bg-white/80 px-4 py-4">
           <p className="font-medium text-pitch-950">Cup Centre</p>
           <p className="mt-1 text-pitch-700">
-            View the living bracket and platform cup weekends. Calendar dates
-            are set under{" "}
+            View the living bracket after the official draw. Cup weekends and
+            Conduct Official Cup Draw live under{" "}
             <Link
               href="/platform-administration"
               className="font-medium text-pitch-950 underline underline-offset-2 hover:text-pitch-800"
             >
               Platform Administration
             </Link>
-            . Use Preview competition on Cup Centre to review the bracket
-            without auth.
+            . Commissioners cannot configure weekends or conduct the draw.
           </p>
           <Link
             href="/cup-centre"
