@@ -1,39 +1,62 @@
-/**
- * Cup History — archive home for past Dream League Cup seasons.
- * Live competition stays on Cup Centre (active season only).
- *
- * When implemented, reuse the Cup Centre bracket / tie-detail shapes and:
- * - Show current + previous cup holders (hero belongs here / Trophy Room)
- * - Surface spreadsheet scorelines as goals scored–conceded (X–X) via
- *   home_gf/home_ga (and away_*), with weekend net as the cup score
- * - Align teams and progression so each franchise’s route to the Final is obvious
- * - Nest replays on the primary tie (never as separate bracket rounds)
- */
+import { Suspense } from "react";
 
-export default function CupHistoryPage() {
+import { CupHistoryView } from "@/components/cup/cup-history-view";
+import { loadCupHistory } from "@/lib/league/load-cup-history";
+
+type PageProps = {
+  searchParams: Promise<{ season?: string }>;
+};
+
+/**
+ * Cup History — archived Dream League Cup brackets for the last seven seasons.
+ * Live competition stays on Cup Centre (active season only).
+ */
+export default function CupHistoryPage({ searchParams }: PageProps) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <header className="space-y-2">
-        <h2 className="font-display text-3xl tracking-wide text-pitch-950">
+        <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
           Cup History
-        </h2>
+        </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Archived Dream League Cup brackets, holders, and weekend scorelines.
-          The live competition stays on Cup Centre.
+          Archived Dream League Cup brackets and holders from the last seven
+          seasons. Same bracket layout as Cup Centre — weekend scores as net
+          points (GF−GA), replays nested on the primary tie.
         </p>
       </header>
 
-      <div className="rounded-sm border border-dashed border-pitch-300 bg-pitch-50/50 px-5 py-8 text-sm text-pitch-700">
-        <p className="font-medium text-pitch-900">Coming next</p>
-        <ul className="mt-3 list-inside list-disc space-y-1">
-          <li>Season picker for completed cups</li>
-          <li>Current holder hero (shared with Trophy Room)</li>
-          <li>
-            Bracket with GF–GA scorelines (spreadsheet X–X), nested replays, and
-            aligned routes to the Final
-          </li>
-        </ul>
-      </div>
+      <Suspense
+        fallback={<p className="text-sm text-pitch-700">Loading cup history…</p>}
+      >
+        <CupHistoryContent searchParams={searchParams} />
+      </Suspense>
     </div>
+  );
+}
+
+async function CupHistoryContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ season?: string }>;
+}) {
+  const params = await searchParams;
+  const result = await loadCupHistory(params.season ?? null);
+
+  if (result.status === "error") {
+    return (
+      <p className="text-sm text-pitch-700">
+        Could not load Cup History: {result.message}
+      </p>
+    );
+  }
+
+  return (
+    <CupHistoryView
+      seasons={result.seasons}
+      selectedId={result.selectedId}
+      winner={result.winner}
+      winnerLinkTeamId={result.winner_link_team_id}
+      data={result.data}
+    />
   );
 }

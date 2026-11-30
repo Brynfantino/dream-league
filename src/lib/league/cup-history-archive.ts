@@ -1,0 +1,233 @@
+/**
+ * Static Dream League Cup archives for Cup History (last seven completed seasons).
+ * Source: scripts/import-season season extracts.
+ */
+
+import cup2019 from "../../../scripts/import-season/data-2019-20/cup_dream_league.json";
+import cup2020 from "../../../scripts/import-season/data-2020-21/cup_dream_league.json";
+import cup2021 from "../../../scripts/import-season/data-2021-22/cup_dream_league.json";
+import cup2022 from "../../../scripts/import-season/data-2022-23/cup_dream_league.json";
+import cup2023 from "../../../scripts/import-season/data-2023-24/cup_dream_league.json";
+import cup2024 from "../../../scripts/import-season/data-2024-25/cup_dream_league.json";
+import cup2025 from "../../../scripts/import-season/data-2025-26/cup_dream_league.json";
+
+import { assembleCupCentreViews } from "@/lib/league/cup-centre-bracket";
+import type {
+  CupCentrePageData,
+  CupCentreSetup,
+  CupCentreTieView,
+} from "@/lib/league/cup-centre-shared";
+import {
+  inferRoundKey,
+  inferRoundOrder,
+  primaryRoundName,
+} from "@/lib/league/cup-round-infer";
+import type { CupSide, CupTieStatus } from "@/types/database";
+
+export type CupHistoryArchiveTie = {
+  competition: string;
+  round_name: string;
+  slot?: string;
+  home_team?: string | null;
+  away_team?: string | null;
+  home_name?: string | null;
+  away_name?: string | null;
+  home_score: number | null;
+  away_score: number | null;
+  played_on?: string | null;
+  source_row?: number;
+};
+
+export type CupHistoryArchiveSeason = {
+  competition: string;
+  season: string;
+  status: string;
+  winner?: string | null;
+  winner_source?: string;
+  ties: CupHistoryArchiveTie[];
+};
+
+/** Newest completed season first — excludes the live 2026/27 Cup Centre season. */
+export const CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
+  cup2025,
+  cup2024,
+  cup2023,
+  cup2022,
+  cup2021,
+  cup2020,
+  cup2019,
+] as CupHistoryArchiveSeason[];
+
+export function cupHistorySeasonSlug(seasonName: string): string {
+  return seasonName.replace(/\//g, "-");
+}
+
+export function findCupHistoryArchive(
+  seasonParam: string | null,
+): CupHistoryArchiveSeason {
+  if (!seasonParam) return CUP_HISTORY_ARCHIVES[0]!;
+  const normalized = seasonParam.replace(/-/g, "/");
+  return (
+    CUP_HISTORY_ARCHIVES.find(
+      (s) =>
+        s.season === seasonParam ||
+        s.season === normalized ||
+        cupHistorySeasonSlug(s.season) === seasonParam,
+    ) ?? CUP_HISTORY_ARCHIVES[0]!
+  );
+}
+
+function inferWinnerSide(
+  homeScore: number | null,
+  awayScore: number | null,
+): CupSide | null {
+  if (homeScore == null || awayScore == null) return null;
+  if (homeScore === awayScore) return null;
+  return homeScore > awayScore ? "home" : "away";
+}
+
+function slotIndex(slot: string | undefined, fallback: number): number {
+  if (!slot) return fallback;
+  const m = /(\d+)/.exec(slot);
+  return m ? Number(m[1]) - 1 : fallback;
+}
+
+function archiveTieToView(
+  tie: CupHistoryArchiveTie,
+  index: number,
+  seasonSlug: string,
+): CupCentreTieView {
+  const isReplay = /replay/i.test(tie.round_name);
+  const homeName = (tie.home_name ?? tie.home_team ?? "").trim() || null;
+  const awayName = (tie.away_name ?? tie.away_team ?? "").trim() || null;
+  const winner_side = inferWinnerSide(tie.home_score, tie.away_score);
+  const hasScores = tie.home_score != null && tie.away_score != null;
+  let status: CupTieStatus = "scheduled";
+  if (hasScores) {
+    status = winner_side ? "complete" : "replay_needed";
+  }
+
+  const home = homeName
+    ? {
+        team_id: null as string | null,
+        name: homeName,
+        link_team_id: null as string | null,
+        net: tie.home_score,
+        goals_for: null as number | null,
+        goals_against: null as number | null,
+      }
+    : null;
+  const away = awayName
+    ? {
+        team_id: null as string | null,
+        name: awayName,
+        link_team_id: null as string | null,
+        net: tie.away_score,
+        goals_for: null as number | null,
+        goals_against: null as number | null,
+      }
+    : null;
+
+  return {
+    id: `${seasonSlug}-tie-${tie.source_row ?? index}`,
+    round_key: inferRoundKey(tie.round_name),
+    round_order: inferRoundOrder(tie.round_name),
+    round_name: isReplay
+      ? primaryRoundName(tie.round_name) || tie.round_name
+      : tie.round_name,
+    bracket_slot: slotIndex(tie.slot, index),
+    bracket_label: "",
+    status,
+    is_replay: isReplay,
+    replay_of_tie_id: null,
+    feeds_into_tie_id: null,
+    feeds_into_side: null,
+    feeds_into_round_name: null,
+    home,
+    away,
+    home_placeholder: null,
+    away_placeholder: null,
+    winner_side,
+    advancement_reason: null,
+    advancement_label: null,
+    played_on: tie.played_on ?? null,
+    weekend_label: null,
+    weekend_starts_on: null,
+    weekend_ends_on: null,
+    replays: [],
+    goalscorers: [],
+  };
+}
+
+const emptySetup = (entrantCount: number): CupCentreSetup => ({
+  competition_id: null,
+  entrant_count: entrantCount,
+  planned_rounds: [],
+  planned_bye_count: 0,
+  weekends: [],
+  awaiting_official_draw: false,
+  needs_weekends: false,
+  draw_conducted_at: null,
+  draw_conducted_by_label: null,
+  hint: null,
+});
+
+export function buildCupHistoryPageData(
+  archive: CupHistoryArchiveSeason,
+  linkTeamIdForName?: (name: string) => string | null,
+): CupCentrePageData {
+  const seasonSlug = cupHistorySeasonSlug(archive.season);
+  const views = archive.ties.map((t, i) =>
+    archiveTieToView(t, i, seasonSlug),
+  );
+
+  if (linkTeamIdForName) {
+    for (const v of views) {
+      if (v.home) {
+        v.home.link_team_id = linkTeamIdForName(v.home.name);
+      }
+      if (v.away) {
+        v.away.link_team_id = linkTeamIdForName(v.away.name);
+      }
+    }
+  }
+
+  const assembled = assembleCupCentreViews(views);
+
+  const names = new Set<string>();
+  for (const t of views) {
+    if (t.home) names.add(t.home.name);
+    if (t.away) names.add(t.away.name);
+  }
+
+  const incomplete = /incomplete|covid/i.test(archive.status);
+  const competition_status = incomplete ? "legacy" : "complete";
+  const competition_status_label = incomplete
+    ? "Incomplete (COVID)"
+    : "Complete";
+
+  let note: string | null = null;
+  if (incomplete) {
+    note =
+      "This cup was disrupted before the Final was played on the sheet. Winner recorded from league record.";
+  }
+
+  return {
+    season: {
+      id: seasonSlug,
+      name: archive.season,
+      is_active: false,
+    },
+    competition_name: archive.competition || "Dream League Cup",
+    competition_status,
+    competition_status_label,
+    current_round_name: assembled.current_round_name,
+    teams_remaining: assembled.teams_remaining,
+    entrant_count: names.size || null,
+    rounds: assembled.rounds,
+    byes: assembled.byes,
+    ties_by_id: assembled.ties_by_id,
+    note,
+    setup: emptySetup(names.size),
+  };
+}
