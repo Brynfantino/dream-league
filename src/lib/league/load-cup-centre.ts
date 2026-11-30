@@ -14,6 +14,11 @@ import {
   planRounds,
 } from "@/lib/league/cup-engine";
 import {
+  inferRoundKey,
+  inferRoundOrder,
+  primaryRoundName,
+} from "@/lib/league/cup-round-infer";
+import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
 } from "@/lib/league/team-links";
@@ -85,35 +90,6 @@ function statusLabel(
     case "not_started":
       return "Not started";
   }
-}
-
-/** Primary-round order only — replay round names must not invent extra columns. */
-function inferRoundOrder(roundName: string): number {
-  const n = roundName.toLowerCase().replace(/\breplays?\b/g, "").trim();
-  if (n.includes("bye")) return -1;
-  if (n.includes("qualif") || n.includes("1st round")) return 0;
-  if (n.includes("round of 16") || n.includes("r16")) return 2;
-  if (n.includes("quarter") || n.includes("qtr") || n.includes("qf")) return 4;
-  if (n.includes("semi")) return 6;
-  if (n.includes("final") && !n.includes("semi") && !n.includes("quarter")) {
-    return 8;
-  }
-  return 40;
-}
-
-function inferRoundKey(roundName: string): string {
-  const n = roundName.toLowerCase();
-  if (n.includes("bye")) return "bye";
-  if (n.includes("qualif") || n.includes("1st round")) return "preliminary";
-  if (n.includes("round of 16")) return "round_of_16";
-  if (n.includes("quarter") || n.includes("qtr")) return "quarter_final";
-  if (n.includes("semi")) return "semi_final";
-  if (n.includes("final")) return "final";
-  return "preliminary";
-}
-
-function primaryRoundName(roundName: string): string {
-  return roundName.replace(/\s*replays?\s*/gi, " ").replace(/\s+/g, " ").trim();
 }
 
 function sideName(

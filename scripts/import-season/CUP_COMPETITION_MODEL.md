@@ -8,7 +8,7 @@ Reusable engine for **Cup Centre** (active season) and **Cup History**
 | Surface | Scope |
 |---------|--------|
 | **Cup Centre** | Active season — living bracket after the official draw |
-| **Cup History** | Past seasons — holders, archived brackets, GF–GA scorelines |
+| **Cup History** | Last seven seasons — season picker, holder, Cup Centre–style bracket |
 | **Trophy Room** | Current + previous cup holders |
 | **Platform Administration** | Cup weekends + **Conduct Official Cup Draw** |
 
