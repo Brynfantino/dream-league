@@ -32,8 +32,14 @@ export type CupHistoryArchiveTie = {
   away_team?: string | null;
   home_name?: string | null;
   away_name?: string | null;
+  /** Weekend net points (GF−GA). */
   home_score: number | null;
   away_score: number | null;
+  /** Cup tab goals scored / conceded when recovered from Excel. */
+  home_gf?: number | null;
+  home_ga?: number | null;
+  away_gf?: number | null;
+  away_ga?: number | null;
   played_on?: string | null;
   source_row?: number;
 };
@@ -77,13 +83,20 @@ export function findCupHistoryArchive(
   );
 }
 
-function inferWinnerSide(
-  homeScore: number | null,
-  awayScore: number | null,
-): CupSide | null {
+function inferWinnerSide(tie: CupHistoryArchiveTie): CupSide | null {
+  const homeScore = tie.home_score;
+  const awayScore = tie.away_score;
   if (homeScore == null || awayScore == null) return null;
-  if (homeScore === awayScore) return null;
-  return homeScore > awayScore ? "home" : "away";
+  if (homeScore !== awayScore) {
+    return homeScore > awayScore ? "home" : "away";
+  }
+  // PRD: level on net → higher GF advances (e.g. 2024/25 Final 1–1 nets, 3–2 vs 1–0).
+  const homeGf = tie.home_gf ?? null;
+  const awayGf = tie.away_gf ?? null;
+  if (homeGf != null && awayGf != null && homeGf !== awayGf) {
+    return homeGf > awayGf ? "home" : "away";
+  }
+  return null;
 }
 
 function slotIndex(slot: string | undefined, fallback: number): number {
@@ -100,7 +113,7 @@ function archiveTieToView(
   const isReplay = /replay/i.test(tie.round_name);
   const homeName = (tie.home_name ?? tie.home_team ?? "").trim() || null;
   const awayName = (tie.away_name ?? tie.away_team ?? "").trim() || null;
-  const winner_side = inferWinnerSide(tie.home_score, tie.away_score);
+  const winner_side = inferWinnerSide(tie);
   const hasScores = tie.home_score != null && tie.away_score != null;
   let status: CupTieStatus = "scheduled";
   if (hasScores) {
@@ -113,8 +126,8 @@ function archiveTieToView(
         name: homeName,
         link_team_id: null as string | null,
         net: tie.home_score,
-        goals_for: null as number | null,
-        goals_against: null as number | null,
+        goals_for: tie.home_gf ?? null,
+        goals_against: tie.home_ga ?? null,
       }
     : null;
   const away = awayName
@@ -123,8 +136,8 @@ function archiveTieToView(
         name: awayName,
         link_team_id: null as string | null,
         net: tie.away_score,
-        goals_for: null as number | null,
-        goals_against: null as number | null,
+        goals_for: tie.away_gf ?? null,
+        goals_against: tie.away_ga ?? null,
       }
     : null;
 

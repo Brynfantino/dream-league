@@ -21,7 +21,8 @@ All Stats↔Table reconciles are **exact**. I ROBOT / ROBOTICS ANONYMOUS skipped
 
 - Teams, managers, players/GK clubs, ownership memberships
 - `goal_events` expanded from FOR/AGAINST
-- Dream League Cup ties + scores (weekend net points)
+- Dream League Cup ties + scores (weekend net points = GF−GA)
+- Cup tab `(GF-GA)` scorelines on archives when recovered (`home_gf` / `home_ga` / away_*) — see `enrich_cup_gf_ga.py`
 - Honours: League Champions + Cup Winners  
 - No BFL / side bets (not in these workbooks, or out of scope)
 

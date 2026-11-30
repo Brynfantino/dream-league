@@ -2709,30 +2709,32 @@ join (values
 join public.goalkeeper_clubs g on g.name = v.club_name;
 
 insert into public.cup_ties (
-  season_id, competition, round_name, home_team_id, away_team_id, home_name, away_name, home_score, away_score, played_on
+  season_id, competition, round_name, home_team_id, away_team_id, home_name, away_name, home_score, away_score, home_gf, home_ga, away_gf, away_ga, played_on
 )
 select s.id, v.competition, v.round_name,
   ht.id, at.id, v.home_name, v.away_name,
-  v.home_score, v.away_score, v.played_on::date
+  v.home_score, v.away_score,
+  v.home_gf, v.home_ga, v.away_gf, v.away_ga,
+  v.played_on::date
 from public.seasons s
 join (values
-  ('dream_league_cup', '1st Round Qualifier', 'LE HARPRE', 'ATLETICO DEC', 'LE HARPRE', 'ATLETICO DEC', 2, -2, '2026-01-31'),
-  ('dream_league_cup', '1st Round Qualifier', 'SHEFSPANYOL', 'WENGER BOYS', 'SHEFSPANYOL', 'WENGER BOYS', 3, 3, '2026-01-31'),
-  ('dream_league_cup', '1st Round Qualifier', 'NUTMEG UTD', 'NEWELL''S OLD TIKI TAKA', 'NUTMEG UTD', 'NEWELL''S OLD TIKI TAKA', 2, 3, '2026-01-31'),
-  ('dream_league_cup', '1st Round Qualifier', 'CF CALA ALCAUFAR', 'MIDDLESBROTHERS', 'CF CALA ALCAUFAR', 'MIDDLESBROTHERS', 0, -1, '2026-01-31'),
-  ('dream_league_cup', '1st Round Qualifier', 'SPORTING HOOF', 'NATHS ROVERS', 'SPORTING HOOF', 'NATHS ROVERS', 1, 4, '2026-01-31'),
-  ('dream_league_cup', '1st Round Qualifier', 'DURHAM DYNAMO', 'ERIMUS', 'DURHAM DYNAMO', 'ERIMUS', 1, -2, '2026-01-31'),
-  ('dream_league_cup', '1st Round Replays', 'WENGER BOYS', 'SHEFSPANYOL', 'WENGER BOYS', 'SHEFSPANYOL', 0, 2, '2026-01-31'),
-  ('dream_league_cup', 'Quarter Finals', 'NEWELL''S OLD TIKI TAKA', 'LE HARPRE', 'NEWELL''S OLD TIKI TAKA', 'LE HARPRE', 1, 1, '2026-02-21'),
-  ('dream_league_cup', 'Quarter Finals', 'SHEFSPANYOL', 'NATHS ROVERS', 'SHEFSPANYOL', 'NATHS ROVERS', 2, 1, '2026-02-21'),
-  ('dream_league_cup', 'Quarter Finals', 'DREAMERS DREGS', 'RASH IN THE ATTIC', 'DREAMERS DREGS', 'RASH IN THE ATTIC', 2, 3, '2026-02-21'),
-  ('dream_league_cup', 'Quarter Finals', 'DURHAM DYNAMO', 'CF CALA ALCAUFAR', 'DURHAM DYNAMO', 'CF CALA ALCAUFAR', 0, -1, '2026-02-21'),
-  ('dream_league_cup', 'Qtr Final Replays', 'LE HARPRE', 'NEWELL''S OLD TIKI TAKA', 'LE HARPRE', 'NEWELL''S OLD TIKI TAKA', 0, -1, '2026-02-21'),
-  ('dream_league_cup', 'Semi-Finals', 'LE HARPRE', 'RASH IN THE ATTIC', 'LE HARPRE', 'RASH IN THE ATTIC', 2, 0, '2026-03-14'),
-  ('dream_league_cup', 'Semi-Finals', 'SHEFSPANYOL', 'DURHAM DYNAMO', 'SHEFSPANYOL', 'DURHAM DYNAMO', 0, 0, '2026-03-14'),
-  ('dream_league_cup', 'Semi Final Replay', 'DURHAM DYNAMO', 'SHEFSPANYOL', 'DURHAM DYNAMO', 'SHEFSPANYOL', 1, 0, '2026-03-14'),
-  ('dream_league_cup', 'Final', 'LE HARPRE', 'DURHAM DYNAMO', 'LE HARPRE', 'DURHAM DYNAMO', 3, 1, '2026-04-11')
-) as v(competition, round_name, home_team, away_team, home_name, away_name, home_score, away_score, played_on)
+  ('dream_league_cup', '1st Round Qualifier', 'LE HARPRE', 'ATLETICO DEC', 'LE HARPRE', 'ATLETICO DEC', 2, -2, 2, 0, 0, 2, '2026-01-31'),
+  ('dream_league_cup', '1st Round Qualifier', 'SHEFSPANYOL', 'WENGER BOYS', 'SHEFSPANYOL', 'WENGER BOYS', 3, 3, 5, 2, 5, 2, '2026-01-31'),
+  ('dream_league_cup', '1st Round Qualifier', 'NUTMEG UTD', 'NEWELL''S OLD TIKI TAKA', 'NUTMEG UTD', 'NEWELL''S OLD TIKI TAKA', 2, 3, 2, 0, 3, 0, '2026-01-31'),
+  ('dream_league_cup', '1st Round Qualifier', 'CF CALA ALCAUFAR', 'MIDDLESBROTHERS', 'CF CALA ALCAUFAR', 'MIDDLESBROTHERS', 0, -1, 1, 1, 2, 3, '2026-01-31'),
+  ('dream_league_cup', '1st Round Qualifier', 'SPORTING HOOF', 'NATHS ROVERS', 'SPORTING HOOF', 'NATHS ROVERS', 1, 4, 2, 1, 4, 0, '2026-01-31'),
+  ('dream_league_cup', '1st Round Qualifier', 'DURHAM DYNAMO', 'ERIMUS', 'DURHAM DYNAMO', 'ERIMUS', 1, -2, 1, 0, 0, 2, '2026-01-31'),
+  ('dream_league_cup', '1st Round Replays', 'WENGER BOYS', 'SHEFSPANYOL', 'WENGER BOYS', 'SHEFSPANYOL', 0, 2, 3, 3, 2, 0, '2026-01-31'),
+  ('dream_league_cup', 'Quarter Finals', 'NEWELL''S OLD TIKI TAKA', 'LE HARPRE', 'NEWELL''S OLD TIKI TAKA', 'LE HARPRE', 1, 1, 1, 0, 1, 0, '2026-02-21'),
+  ('dream_league_cup', 'Quarter Finals', 'SHEFSPANYOL', 'NATHS ROVERS', 'SHEFSPANYOL', 'NATHS ROVERS', 2, 1, 2, 0, 3, 2, '2026-02-21'),
+  ('dream_league_cup', 'Quarter Finals', 'DREAMERS DREGS', 'RASH IN THE ATTIC', 'DREAMERS DREGS', 'RASH IN THE ATTIC', 2, 3, 3, 1, 5, 2, '2026-02-21'),
+  ('dream_league_cup', 'Quarter Finals', 'DURHAM DYNAMO', 'CF CALA ALCAUFAR', 'DURHAM DYNAMO', 'CF CALA ALCAUFAR', 0, -1, 1, 1, 0, 1, '2026-02-21'),
+  ('dream_league_cup', 'Qtr Final Replays', 'LE HARPRE', 'NEWELL''S OLD TIKI TAKA', 'LE HARPRE', 'NEWELL''S OLD TIKI TAKA', 0, -1, 1, 1, 0, 1, '2026-02-21'),
+  ('dream_league_cup', 'Semi-Finals', 'LE HARPRE', 'RASH IN THE ATTIC', 'LE HARPRE', 'RASH IN THE ATTIC', 2, 0, 2, 0, 1, 1, '2026-03-14'),
+  ('dream_league_cup', 'Semi-Finals', 'SHEFSPANYOL', 'DURHAM DYNAMO', 'SHEFSPANYOL', 'DURHAM DYNAMO', 0, 0, 1, 1, 1, 1, '2026-03-14'),
+  ('dream_league_cup', 'Semi Final Replay', 'DURHAM DYNAMO', 'SHEFSPANYOL', 'DURHAM DYNAMO', 'SHEFSPANYOL', 1, 0, 1, 0, 2, 2, '2026-03-14'),
+  ('dream_league_cup', 'Final', 'LE HARPRE', 'DURHAM DYNAMO', 'LE HARPRE', 'DURHAM DYNAMO', 3, 1, 3, 0, 2, 1, '2026-04-11')
+) as v(competition, round_name, home_team, away_team, home_name, away_name, home_score, away_score, home_gf, home_ga, away_gf, away_ga, played_on)
   on s.name = '2025/2026'
 left join public.teams ht
   on ht.season_id = s.id and ht.name = v.home_team
@@ -2740,40 +2742,42 @@ left join public.teams at
   on at.season_id = s.id and at.name = v.away_team;
 
 insert into public.cup_ties (
-  season_id, competition, round_name, home_team_id, away_team_id, home_name, away_name, home_score, away_score, played_on
+  season_id, competition, round_name, home_team_id, away_team_id, home_name, away_name, home_score, away_score, home_gf, home_ga, away_gf, away_ga, played_on
 )
 select s.id, v.competition, v.round_name,
   ht.id, at.id, v.home_name, v.away_name,
-  v.home_score, v.away_score, v.played_on::date
+  v.home_score, v.away_score,
+  v.home_gf, v.home_ga, v.away_gf, v.away_ga,
+  v.played_on::date
 from public.seasons s
 join (values
-  ('bfl_challenge', '1st Round Qualifier', 'DREAMERS DREGS', null, 'DREAMERS DREGS', 'WOODEN SPOON ARMY', 4, -1, null),
-  ('bfl_challenge', '1st Round Qualifier', 'ERIMUS', null, 'ERIMUS', 'KINGS XI', 1, 0, null),
-  ('bfl_challenge', '1st Round Qualifier', 'MIDDLESBROTHERS', 'DURHAM DYNAMO', 'MIDDLESBROTHERS', 'DURHAM DYNAMO', 1, 0, null),
-  ('bfl_challenge', '1st Round Qualifier', 'NUTMEG UTD', null, 'NUTMEG UTD', 'MUNTERS UTD', 2, 1, null),
-  ('bfl_challenge', '1st Round Qualifier', 'ATLETICO DEC', null, 'ATLETICO DEC', 'SURREAL MADRID', 0, 2, null),
-  ('bfl_challenge', '1st Round Qualifier', 'SHEFSPANYOL', null, 'SHEFSPANYOL', 'CRÈME D''ADVOCAAT', -2, 1, null),
-  ('bfl_challenge', '1st Round Qualifier', 'WENGER BOYS', null, 'WENGER BOYS', '#holyf**k', 1, 1, null),
-  ('bfl_challenge', '1st Round Qualifier', 'CF CALA ALCAUFAR', null, 'CF CALA ALCAUFAR', 'GLENS', 2, 2, null),
-  ('bfl_challenge', '1st Round Qualifier', 'NATHS ROVERS', null, 'NATHS ROVERS', 'NEWQUAY HORNETS', -2, -1, null),
-  ('bfl_challenge', '1st Round Qualifier', 'RASH IN THE ATTIC', null, 'RASH IN THE ATTIC', 'PHOENIX FLYERS', 2, 1, null),
-  ('bfl_challenge', '1st Round Replay', 'CF CALA ALCAUFAR', null, 'CF CALA ALCAUFAR', 'GLENS', -1, -1, null),
-  ('bfl_challenge', 'Round of 16', 'DREAMERS DREGS', 'LE HARPRE', 'DREAMERS DREGS', 'LE HARPRE', 0, -1, null),
-  ('bfl_challenge', 'Round of 16', 'ERIMUS', null, 'ERIMUS', 'SURREAL MADRID', 0, -2, null),
-  ('bfl_challenge', 'Round of 16', 'MIDDLESBROTHERS', null, 'MIDDLESBROTHERS', '#holyf**k', 2, 0, null),
-  ('bfl_challenge', 'Round of 16', 'NUTMEG UTD', 'CF CALA ALCAUFAR', 'NUTMEG UTD', 'CF CALA ALCAUFAR', -3, -1, null),
-  ('bfl_challenge', 'Round of 16', 'NEWELL''S OLD TIKI TAKA', null, 'NEWELL''S OLD TIKI TAKA', 'CRÈME D''ADVOCAAT', 1, -3, null),
-  ('bfl_challenge', 'Round of 16', null, null, 'NEWQUAY HORNETS', 'WOODHALL SPA WHITES', 3, 2, null),
-  ('bfl_challenge', 'Round of 16', 'SPORTING HOOF', null, 'SPORTING HOOF', 'BETTER TOGETHER', 0, -1, null),
-  ('bfl_challenge', 'Round of 16', 'RASH IN THE ATTIC', null, 'RASH IN THE ATTIC', 'ALTERNATIVE ULSTERMEN', 3, 2, null),
-  ('bfl_challenge', 'Quarter Finals', 'MIDDLESBROTHERS', 'NEWELL''S OLD TIKI TAKA', 'MIDDLESBROTHERS', 'NEWELL''S OLD TIKI TAKA', 1, 1, null),
-  ('bfl_challenge', 'Quarter Finals', 'ERIMUS', 'RASH IN THE ATTIC', 'ERIMUS', 'RASH IN THE ATTIC', -2, 0, null),
-  ('bfl_challenge', 'Quarter Finals', 'DREAMERS DREGS', null, 'DREAMERS DREGS', 'NEWQUAY HORNETS', -2, 1, null),
-  ('bfl_challenge', 'Quarter Finals', 'CF CALA ALCAUFAR', 'SPORTING HOOF', 'CF CALA ALCAUFAR', 'SPORTING HOOF', 0, 0, null),
-  ('bfl_challenge', 'Semi-Finals', null, 'SPORTING HOOF', 'NEWQUAY HORNETS', 'SPORTING HOOF', -1, 0, null),
-  ('bfl_challenge', 'Semi-Finals', 'RASH IN THE ATTIC', 'NEWELL''S OLD TIKI TAKA', 'RASH IN THE ATTIC', 'NEWELL''S OLD TIKI TAKA', 0, 4, null),
-  ('bfl_challenge', 'Final', 'SPORTING HOOF', 'NEWELL''S OLD TIKI TAKA', 'SPORTING HOOF', 'NEWELL''S OLD TIKI TAKA', 5, 2, null)
-) as v(competition, round_name, home_team, away_team, home_name, away_name, home_score, away_score, played_on)
+  ('bfl_challenge', '1st Round Qualifier', 'DREAMERS DREGS', null, 'DREAMERS DREGS', 'WOODEN SPOON ARMY', 4, -1, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'ERIMUS', null, 'ERIMUS', 'KINGS XI', 1, 0, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'MIDDLESBROTHERS', 'DURHAM DYNAMO', 'MIDDLESBROTHERS', 'DURHAM DYNAMO', 1, 0, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'NUTMEG UTD', null, 'NUTMEG UTD', 'MUNTERS UTD', 2, 1, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'ATLETICO DEC', null, 'ATLETICO DEC', 'SURREAL MADRID', 0, 2, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'SHEFSPANYOL', null, 'SHEFSPANYOL', 'CRÈME D''ADVOCAAT', -2, 1, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'WENGER BOYS', null, 'WENGER BOYS', '#holyf**k', 1, 1, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'CF CALA ALCAUFAR', null, 'CF CALA ALCAUFAR', 'GLENS', 2, 2, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'NATHS ROVERS', null, 'NATHS ROVERS', 'NEWQUAY HORNETS', -2, -1, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Qualifier', 'RASH IN THE ATTIC', null, 'RASH IN THE ATTIC', 'PHOENIX FLYERS', 2, 1, null, null, null, null, null),
+  ('bfl_challenge', '1st Round Replay', 'CF CALA ALCAUFAR', null, 'CF CALA ALCAUFAR', 'GLENS', -1, -1, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'DREAMERS DREGS', 'LE HARPRE', 'DREAMERS DREGS', 'LE HARPRE', 0, -1, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'ERIMUS', null, 'ERIMUS', 'SURREAL MADRID', 0, -2, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'MIDDLESBROTHERS', null, 'MIDDLESBROTHERS', '#holyf**k', 2, 0, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'NUTMEG UTD', 'CF CALA ALCAUFAR', 'NUTMEG UTD', 'CF CALA ALCAUFAR', -3, -1, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'NEWELL''S OLD TIKI TAKA', null, 'NEWELL''S OLD TIKI TAKA', 'CRÈME D''ADVOCAAT', 1, -3, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', null, null, 'NEWQUAY HORNETS', 'WOODHALL SPA WHITES', 3, 2, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'SPORTING HOOF', null, 'SPORTING HOOF', 'BETTER TOGETHER', 0, -1, null, null, null, null, null),
+  ('bfl_challenge', 'Round of 16', 'RASH IN THE ATTIC', null, 'RASH IN THE ATTIC', 'ALTERNATIVE ULSTERMEN', 3, 2, null, null, null, null, null),
+  ('bfl_challenge', 'Quarter Finals', 'MIDDLESBROTHERS', 'NEWELL''S OLD TIKI TAKA', 'MIDDLESBROTHERS', 'NEWELL''S OLD TIKI TAKA', 1, 1, null, null, null, null, null),
+  ('bfl_challenge', 'Quarter Finals', 'ERIMUS', 'RASH IN THE ATTIC', 'ERIMUS', 'RASH IN THE ATTIC', -2, 0, null, null, null, null, null),
+  ('bfl_challenge', 'Quarter Finals', 'DREAMERS DREGS', null, 'DREAMERS DREGS', 'NEWQUAY HORNETS', -2, 1, null, null, null, null, null),
+  ('bfl_challenge', 'Quarter Finals', 'CF CALA ALCAUFAR', 'SPORTING HOOF', 'CF CALA ALCAUFAR', 'SPORTING HOOF', 0, 0, null, null, null, null, null),
+  ('bfl_challenge', 'Semi-Finals', null, 'SPORTING HOOF', 'NEWQUAY HORNETS', 'SPORTING HOOF', -1, 0, null, null, null, null, null),
+  ('bfl_challenge', 'Semi-Finals', 'RASH IN THE ATTIC', 'NEWELL''S OLD TIKI TAKA', 'RASH IN THE ATTIC', 'NEWELL''S OLD TIKI TAKA', 0, 4, null, null, null, null, null),
+  ('bfl_challenge', 'Final', 'SPORTING HOOF', 'NEWELL''S OLD TIKI TAKA', 'SPORTING HOOF', 'NEWELL''S OLD TIKI TAKA', 5, 2, null, null, null, null, null)
+) as v(competition, round_name, home_team, away_team, home_name, away_name, home_score, away_score, home_gf, home_ga, away_gf, away_ga, played_on)
   on s.name = '2025/2026'
 left join public.teams ht
   on ht.season_id = s.id and ht.name = v.home_team

@@ -257,12 +257,15 @@ def main() -> None:
     a("insert into public.cup_ties (")
     a(
       "  season_id, competition, round_name, home_team_id, away_team_id, "
-      "home_name, away_name, home_score, away_score, played_on"
+      "home_name, away_name, home_score, away_score, "
+      "home_gf, home_ga, away_gf, away_ga, played_on"
     )
     a(")")
     a("select s.id, v.competition, v.round_name,")
     a("  ht.id, at.id, v.home_name, v.away_name,")
-    a("  v.home_score, v.away_score, v.played_on::date")
+    a("  v.home_score, v.away_score,")
+    a("  v.home_gf, v.home_ga, v.away_gf, v.away_ga,")
+    a("  v.played_on::date")
     a("from public.seasons s")
     a("join (values")
     for i, tie in enumerate(ties):
@@ -271,19 +274,25 @@ def main() -> None:
       away_team = tie.get("away_team")
       home_name = tie.get("home_name") or home_team
       away_name = tie.get("away_name") or away_team
+
+      def n(key: str) -> str:
+        v = tie.get(key)
+        return "null" if v is None else str(int(v))
+
       a(
         "  ("
         f"{sql_str(tie['competition'])}, {sql_str(tie['round_name'])}, "
         f"{sql_str(home_team)}, {sql_str(away_team)}, "
         f"{sql_str(home_name)}, {sql_str(away_name)}, "
-        f"{tie['home_score'] if tie['home_score'] is not None else 'null'}, "
-        f"{tie['away_score'] if tie['away_score'] is not None else 'null'}, "
+        f"{n('home_score')}, {n('away_score')}, "
+        f"{n('home_gf')}, {n('home_ga')}, {n('away_gf')}, {n('away_ga')}, "
         f"{sql_str(tie.get('played_on'))}"
         f"){comma}"
       )
     a(
       ") as v(competition, round_name, home_team, away_team, "
-      "home_name, away_name, home_score, away_score, played_on)"
+      "home_name, away_name, home_score, away_score, "
+      "home_gf, home_ga, away_gf, away_ga, played_on)"
     )
     a(f"  on s.name = {sql_str(SEASON)}")
     a("left join public.teams ht")
