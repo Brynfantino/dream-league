@@ -108,24 +108,94 @@ export type Transfer = {
   reviewed_at: string | null;
 };
 
-/** Cup competition keys stored on cup_ties.competition. */
+/** Cup competition keys stored on cup_ties.competition / cup_competitions. */
 export type CupCompetition = "dream_league_cup" | "bfl_challenge";
+
+export type CupCompetitionStatus =
+  | "draft"
+  | "draw_ready"
+  | "in_progress"
+  | "complete";
+
+export type CupTieStatus =
+  | "scheduled"
+  | "bye"
+  | "in_progress"
+  | "played"
+  | "replay_needed"
+  | "complete";
+
+export type CupSide = "home" | "away";
+
+/** Why a side progressed — display in Cup Centre / history. */
+export type CupAdvancementReason =
+  | "bye"
+  | "weekend_score"
+  | "goals_scored"
+  | "random_draw";
+
+export type CupCompetitionRow = {
+  id: string;
+  season_id: string;
+  competition_key: CupCompetition;
+  name: string;
+  status: CupCompetitionStatus;
+  winner_team_id: string | null;
+  winner_external_name: string | null;
+  created_at: string;
+};
+
+export type CupWeekend = {
+  id: string;
+  competition_id: string;
+  label: string;
+  starts_on: string;
+  ends_on: string;
+  sort_order: number;
+  created_at: string;
+};
+
+export type CupEntrant = {
+  id: string;
+  competition_id: string;
+  team_id: string | null;
+  external_name: string | null;
+  seed_order: number;
+  created_at: string;
+};
 
 export type CupTie = {
   id: string;
   season_id: string;
   /** dream_league_cup | bfl_challenge */
   competition: CupCompetition;
+  competition_id: string | null;
+  weekend_id: string | null;
   round_name: string;
+  round_key: string | null;
+  round_order: number | null;
+  bracket_slot: number | null;
+  status: CupTieStatus;
+  is_replay: boolean;
+  replay_of_tie_id: string | null;
+  feeds_into_tie_id: string | null;
+  feeds_into_side: CupSide | null;
   home_team_id: string | null;
   away_team_id: string | null;
   /** Display label when home_team_id is null (external opponent). */
   home_name: string | null;
   /** Display label when away_team_id is null (external opponent). */
   away_name: string | null;
-  /** Weekend net points (GF−GA) for Dream League cup weekends. */
+  /** Weekend net points (GF−GA). Prefer home_gf/home_ga when present. */
   home_score: number | null;
   away_score: number | null;
+  home_gf: number | null;
+  away_gf: number | null;
+  home_ga: number | null;
+  away_ga: number | null;
+  winner_side: CupSide | null;
+  /** bye | weekend_score | goals_scored | random_draw (after level replay). */
+  advancement_reason: CupAdvancementReason | null;
   played_on: string | null;
   created_at: string;
 };

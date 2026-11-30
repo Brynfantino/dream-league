@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test:cup-engine": "tsx --tsconfig tsconfig.json src/lib/league/cup-engine.test.ts",
     "import:season": "tsx scripts/import-season/import_season.ts",
     "import:season:dry": "tsx scripts/import-season/import_season.ts --dry-run"
   },
