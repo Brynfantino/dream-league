@@ -21,7 +21,6 @@ import type {
   GoalEvent,
   Honour,
   Player,
-  PlayerPosition,
   Season,
   SquadMembership,
   Team,
@@ -47,12 +46,6 @@ type MembershipRow = Pick<
   SquadMembership,
   "season_id" | "team_id" | "player_id" | "acquired_at" | "released_at"
 >;
-
-const POSITION_LABEL: Record<PlayerPosition, string> = {
-  DEF: "Defender",
-  MID: "Midfielder",
-  FWD: "Forward",
-};
 
 /** Inclusive calendar-day count between YYYY-MM-DD bounds (UTC). */
 function daysInclusive(start: string, end: string): number {
@@ -908,39 +901,12 @@ export async function loadInsights(): Promise<InsightsResult> {
     }),
   );
 
-  // —— League: most popular position ——
-  const positionCounts = new Map<PlayerPosition, number>();
-  for (const m of memberships) {
-    const player = playersById.get(m.player_id);
-    if (!player) continue;
-    positionCounts.set(
-      player.position,
-      (positionCounts.get(player.position) ?? 0) + 1,
-    );
-  }
-  push(
-    cardFromRanked({
-      id: "league.popular-position",
-      title: "Most Popular Position",
-      blurb: "Based on outfield ownership stints across all seasons.",
-      ranked: topRanked(
-        [...positionCounts.entries()].map(([position, value]) => ({
-          item: position,
-          value,
-        })),
-        true,
-        { requirePositive: true },
-      ),
-      toSubject: (position) => clubSubject(POSITION_LABEL[position]),
-      formatValue: (v) => (v === 1 ? "1 stint" : `${v} stints`),
-    }),
-  );
-
-  // —— League: highest scoring season / avg goals per team ——
+  // —— League: scoring / conceding season totals ——
   type SeasonScoring = {
     season_id: string;
     name: string;
     total_gf: number;
+    total_ga: number;
     teams: number;
     avg: number;
   };
@@ -954,10 +920,15 @@ export async function loadInsights(): Promise<InsightsResult> {
       seasonEvents,
     );
     const total_gf = standings.reduce((sum, row) => sum + row.goals_for, 0);
+    const total_ga = standings.reduce(
+      (sum, row) => sum + row.goals_against,
+      0,
+    );
     seasonScoring.push({
       season_id: season.id,
       name: season.name,
       total_gf,
+      total_ga,
       teams: seasonTeams.length,
       avg: Math.round((total_gf / seasonTeams.length) * 10) / 10,
     });
@@ -975,6 +946,22 @@ export async function loadInsights(): Promise<InsightsResult> {
       ),
       toSubject: (s) => clubSubject(s.name),
       formatValue: (v) => (v === 1 ? "1 goal" : `${v} goals`),
+    }),
+  );
+
+  push(
+    cardFromRanked({
+      id: "league.highest-conceding-season",
+      title: "Highest Conceding Dream League Season",
+      blurb: "Total goals conceded league-wide in a completed season.",
+      ranked: topRanked(
+        seasonScoring.map((s) => ({ item: s, value: s.total_ga })),
+        true,
+        { requirePositive: true },
+      ),
+      toSubject: (s) => clubSubject(s.name),
+      formatValue: (v) =>
+        v === 1 ? "1 goal conceded" : `${v} goals conceded`,
     }),
   );
 
