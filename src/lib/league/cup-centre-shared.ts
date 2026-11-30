@@ -33,6 +33,18 @@ export type CupCentreSide = {
   goals_against: number | null;
 };
 
+/**
+ * Goal contributors for a tie — filled when live goal_events land.
+ * Detail panel is designed around this shape now (empty = placeholder).
+ */
+export type CupCentreGoalContribution = {
+  player_name: string;
+  player_id: string | null;
+  /** Goals credited in this fixture (aggregate). */
+  goals: number;
+  team_side: CupSide;
+};
+
 export type CupCentreTieView = {
   id: string;
   round_key: string;
@@ -44,8 +56,15 @@ export type CupCentreTieView = {
   replay_of_tie_id: string | null;
   feeds_into_tie_id: string | null;
   feeds_into_side: CupSide | null;
+  /** Display name of the destination round (e.g. Quarter Finals) when known. */
+  feeds_into_round_name: string | null;
   home: CupCentreSide | null;
   away: CupCentreSide | null;
+  /**
+   * When home/away is empty: “Winner QF1” etc. so managers see the feeder path.
+   */
+  home_placeholder: string | null;
+  away_placeholder: string | null;
   winner_side: CupSide | null;
   advancement_reason: CupAdvancementReason | null;
   advancement_label: string | null;
@@ -55,13 +74,18 @@ export type CupCentreTieView = {
    * Replay fixtures nested under the primary tie — never separate bracket rounds.
    */
   replays: CupCentreTieView[];
+  /** How the tie was won — empty until goal_events are wired. */
+  goalscorers: CupCentreGoalContribution[];
 };
 
 export type CupCentreRoundColumn = {
   round_key: string;
   round_order: number;
   round_name: string;
-  /** Primary fixtures only (replays live on each tie; byes listed separately). */
+  /**
+   * Fixtures in this column. Opening column may include bye fixtures mixed
+   * with playable ties so every team’s route is visible left → right.
+   */
   ties: CupCentreTieView[];
 };
 
@@ -82,9 +106,9 @@ export type CupCentrePageData = {
   current_round_name: string | null;
   teams_remaining: number | null;
   entrant_count: number | null;
-  /** Knockout columns left → right (qualifier … final). Replays excluded. */
+  /** Knockout columns left → right (opening may include byes). */
   rounds: CupCentreRoundColumn[];
-  /** Bye rows (legend / detail). */
+  /** Bye fixtures (also merged into the opening round column for the bracket). */
   byes: CupCentreTieView[];
   ties_by_id: Record<string, CupCentreTieView>;
   note: string | null;

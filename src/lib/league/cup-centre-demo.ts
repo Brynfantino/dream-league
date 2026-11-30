@@ -231,14 +231,18 @@ function engineToView(
     replay_of_tie_id: tie.replay_of_tie_id,
     feeds_into_tie_id: tie.feeds_into_tie_id,
     feeds_into_side: tie.feeds_into_side,
+    feeds_into_round_name: null,
     home,
     away,
+    home_placeholder: null,
+    away_placeholder: null,
     winner_side: tie.winner_side,
     advancement_reason: tie.advancement_reason,
     advancement_label: formatAdvancementReason(tie.advancement_reason),
     played_on: null,
     weekend_label: weekendLabel,
     replays: [],
+    goalscorers: [],
   };
 }
 

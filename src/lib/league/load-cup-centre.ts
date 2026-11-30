@@ -180,14 +180,18 @@ function toTieView(
     replay_of_tie_id: tie.replay_of_tie_id,
     feeds_into_tie_id: tie.feeds_into_tie_id,
     feeds_into_side: tie.feeds_into_side,
+    feeds_into_round_name: null,
     home,
     away,
+    home_placeholder: null,
+    away_placeholder: null,
     winner_side,
     advancement_reason: reason,
     advancement_label: formatAdvancementReason(reason),
     played_on: tie.played_on,
     weekend_label: weekendLabel,
     replays: [],
+    goalscorers: [],
   };
 }
 

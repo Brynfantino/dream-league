@@ -96,8 +96,8 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
               {view.entrant_count != null
                 ? ` · ${view.entrant_count} entrants`
                 : ""}
-              . Follow the path left to right — winners stay highlighted, byes
-              auto-advance, empty slots name who still has to win through.
+              . Bracket answers who won the path; open a tie to see how they
+              won.
             </p>
           </div>
         </div>
@@ -105,7 +105,6 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-4">
           <CupBracket
             rounds={view.rounds}
-            byes={view.byes}
             selectedTieId={selectedTieId}
             onSelectTie={setSelectedTieId}
           />
@@ -117,8 +116,8 @@ export function CupCentreView({ data }: { data: CupCentrePageData }) {
               />
             ) : (
               <div className="rounded-sm border border-dashed border-pitch-300 bg-pitch-50/40 px-3 py-6 text-center text-sm text-pitch-700">
-                Select a tie to see teams, cup score, goals, replay status, and
-                how the winner advanced.
+                Select a tie for scoreline, advancement reason, and goalscorers
+                (when linked).
               </div>
             )}
           </div>

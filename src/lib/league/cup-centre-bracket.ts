@@ -14,6 +14,25 @@ function pairKey(home: string | null, away: string | null): string | null {
   return [home.toLowerCase(), away.toLowerCase()].sort().join("::");
 }
 
+function shortRoundLabel(roundName: string): string {
+  const n = roundName.toLowerCase();
+  if (n.includes("qualif") || n.includes("1st")) return "Q";
+  if (n.includes("16")) return "R16";
+  if (n.includes("quarter") || n.includes("qtr")) return "QF";
+  if (n.includes("semi")) return "SF";
+  if (n.includes("final") && !n.includes("semi") && !n.includes("quarter")) {
+    return "F";
+  }
+  return "R";
+}
+
+export function winnerPlaceholder(source: CupCentreTieView): string {
+  if (source.status === "bye") {
+    return source.home?.name ? `${source.home.name}` : "Bye";
+  }
+  return `Winner ${shortRoundLabel(source.round_name)}${source.bracket_slot + 1}`;
+}
+
 /**
  * Nest replay fixtures under their primary tie so the bracket stays a clean
  * path to the final. Prefer replay_of_tie_id; fall back to matching pair names.
@@ -65,6 +84,24 @@ export function nestReplays(ties: CupCentreTieView[]): CupCentreTieView[] {
   });
 }
 
+function feedSortKey(
+  tie: CupCentreTieView,
+  destIndex: Map<string, { order: number; sideRank: number }>,
+): number {
+  if (tie.feeds_into_tie_id) {
+    const dest = destIndex.get(tie.feeds_into_tie_id);
+    if (dest) {
+      const sideRank = tie.feeds_into_side === "away" ? 1 : 0;
+      return dest.order * 10 + sideRank;
+    }
+  }
+  return 10_000 + tie.bracket_slot;
+}
+
+/**
+ * Build round columns. Bye fixtures are merged into the opening column so the
+ * bracket reads as one left→right path (no detached Byes section).
+ */
 export function buildRounds(ties: CupCentreTieView[]): {
   rounds: CupCentreRoundColumn[];
   byes: CupCentreTieView[];
@@ -80,7 +117,7 @@ export function buildRounds(ties: CupCentreTieView[]): {
     groups.set(key, list);
   }
 
-  const rounds = [...groups.entries()]
+  let rounds = [...groups.entries()]
     .map(([, list]) => {
       const sample = list[0]!;
       const sorted = [...list].sort((a, b) => {
@@ -98,7 +135,85 @@ export function buildRounds(ties: CupCentreTieView[]): {
     })
     .sort((a, b) => a.round_order - b.round_order);
 
+  if (rounds.length > 0 && byes.length > 0) {
+    const first = rounds[0]!;
+    const next = rounds[1];
+    const destIndex = new Map<string, { order: number; sideRank: number }>();
+    if (next) {
+      next.ties.forEach((t, i) => {
+        destIndex.set(t.id, { order: i, sideRank: 0 });
+      });
+    }
+
+    const opening = [...byes, ...first.ties].sort((a, b) => {
+      const ak = feedSortKey(a, destIndex);
+      const bk = feedSortKey(b, destIndex);
+      if (ak !== bk) return ak - bk;
+      return a.bracket_slot - b.bracket_slot;
+    });
+
+    // Prefer a name that covers both qualifiers and byes when both exist.
+    const openingName =
+      first.round_key === "preliminary" || /qualif|1st/i.test(first.round_name)
+        ? "1st Round"
+        : first.round_name;
+
+    rounds = [
+      {
+        ...first,
+        round_name: openingName,
+        ties: opening,
+      },
+      ...rounds.slice(1),
+    ];
+  } else if (rounds.length === 0 && byes.length > 0) {
+    rounds = [
+      {
+        round_key: "preliminary",
+        round_order: 0,
+        round_name: "1st Round",
+        ties: [...byes].sort((a, b) => a.bracket_slot - b.bracket_slot),
+      },
+    ];
+  }
+
   return { rounds, byes };
+}
+
+function enrichPlaceholders(
+  rounds: CupCentreRoundColumn[],
+  byes: CupCentreTieView[],
+): void {
+  const all = [...byes, ...rounds.flatMap((r) => r.ties)];
+  // Prefer column identity for labels (includes merged opening ties once).
+  const columnTies = rounds.flatMap((r) => r.ties);
+  const byId = new Map(columnTies.map((t) => [t.id, t]));
+  for (const b of byes) {
+    if (!byId.has(b.id)) byId.set(b.id, b);
+  }
+
+  const feeder = new Map<string, CupCentreTieView>();
+  for (const tie of byId.values()) {
+    if (tie.feeds_into_tie_id && tie.feeds_into_side) {
+      feeder.set(`${tie.feeds_into_tie_id}:${tie.feeds_into_side}`, tie);
+    }
+  }
+
+  for (const tie of byId.values()) {
+    const dest = tie.feeds_into_tie_id
+      ? byId.get(tie.feeds_into_tie_id)
+      : undefined;
+    tie.feeds_into_round_name = dest?.round_name ?? null;
+
+    const homeSrc = feeder.get(`${tie.id}:home`);
+    const awaySrc = feeder.get(`${tie.id}:away`);
+    tie.home_placeholder = homeSrc
+      ? winnerPlaceholder(homeSrc)
+      : "Winner TBC";
+    tie.away_placeholder = awaySrc
+      ? winnerPlaceholder(awaySrc)
+      : "Winner TBC";
+  }
 }
 
 export function teamsRemaining(ties: CupCentreTieView[]): number | null {
@@ -171,11 +286,18 @@ export function assembleCupCentreViews(views: CupCentreTieView[]): {
 } {
   const nested = nestReplays(views);
   const { rounds, byes } = buildRounds(nested);
+  enrichPlaceholders(rounds, byes);
+
   const ties_by_id: Record<string, CupCentreTieView> = {};
   for (const t of nested) {
     ties_by_id[t.id] = t;
     for (const r of t.replays) ties_by_id[r.id] = r;
   }
+  // Prefer enriched copies from round columns (placeholders + feed labels).
+  for (const round of rounds) {
+    for (const t of round.ties) ties_by_id[t.id] = t;
+  }
+
   return {
     rounds,
     byes,
