@@ -7,6 +7,7 @@ import {
   createReplayTie,
   formatAdvancementReason,
   generateDraw,
+  shuffledFeedSlots,
   planFirstRound,
   planRounds,
   resolveTie,
@@ -78,6 +79,13 @@ test("planRounds for 14 teams: qualifier + QF + SF + Final", () => {
   assert(rounds[3]!.round_key === "final", "then Final");
 });
 
+test("shuffledFeedSlots is a permutation of all seats", () => {
+  const slots = shuffledFeedSlots(4, rng(3));
+  assert(slots.length === 8, "8 slots");
+  const keys = new Set(slots.map((s) => `${s.tieIndex}:${s.side}`));
+  assert(keys.size === 8, "unique seats");
+});
+
 test("generateDraw 14 teams: weekends only, byes + feeds", () => {
   const draw = generateDraw({
     competition_key: "dream_league_cup",
@@ -100,7 +108,6 @@ test("generateDraw 14 teams: weekends only, byes + feeds", () => {
   assert(prelim.length === 6, "6 qualifier fixtures");
   const qf = draw.ties.filter((t) => t.round_key === "quarter_final");
   assert(qf.length === 4, "4 QF shells");
-  // Each bye feeds a QF side that is already filled
   for (const bye of byes) {
     const dest = qf.find((t) => t.id === bye.feeds_into_tie_id);
     assert(dest, "bye has dest");
@@ -109,6 +116,30 @@ test("generateDraw 14 teams: weekends only, byes + feeds", () => {
     const placed = side === "home" ? dest!.home : dest!.away;
     assert(placed?.id === bye.home?.id, "bye team pre-placed in QF");
   }
+});
+
+test("bye next-round seats are random across seeds", () => {
+  // Same/different QF pairings should both appear — not forced apart or together.
+  let sameTie = 0;
+  let differentTie = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const draw = generateDraw({
+      competition_key: "dream_league_cup",
+      competition_name: "Cup",
+      season_id: "s",
+      entrants: makeEntrants(14),
+      weekends: weekends(4),
+      random: rng(seed),
+    });
+    const byes = draw.ties.filter((t) => t.status === "bye");
+    if (byes[0]!.feeds_into_tie_id === byes[1]!.feeds_into_tie_id) {
+      sameTie += 1;
+    } else {
+      differentTie += 1;
+    }
+  }
+  assert(sameTie > 0, "sometimes bye vs bye");
+  assert(differentTie > 0, "sometimes bye vs qualifier path");
 });
 
 test("resolveTie: weekend score wins", () => {

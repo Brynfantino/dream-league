@@ -24,6 +24,11 @@ Replays nest on the primary tie — never as separate bracket rounds.
    shuffled into a knockout bracket with byes; primary rounds map onto the
    configured weekends.
 
+Bye recipients skip the opening round and are placed into a **random** seat in
+the next knockout round. Their opponent may be another bye recipient or a
+qualifier winner — both are possible; the draw does not force or forbid
+bye-vs-bye.
+
 No per-tie manual pairing is required for a standard Dream League Cup draw.
 
 UI entry points: **Cup Centre** (Generate Draw button) and **Commissioner

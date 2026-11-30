@@ -79,7 +79,9 @@ function SideRow({
   );
 }
 
-/** Bye as a fixture in the opening column — same width as playable ties. */
+/**
+ * Bye as a normal-sized tie card: recipient (winner row) + BYE / next-round path.
+ */
 function ByeFixtureCard({
   bye,
   selected,
@@ -96,39 +98,32 @@ function ByeFixtureCard({
     <button
       type="button"
       onClick={() => onSelect(bye.id)}
-      className={`cup-tie-card w-full min-w-[12.5rem] overflow-hidden rounded-sm border text-left transition ${
+      className={`cup-tie-card w-full min-w-[12.5rem] overflow-hidden rounded-sm border border-dashed text-left transition ${
         selected
           ? "border-pitch-800 ring-2 ring-pitch-600/35"
-          : "border-pitch-400 border-dashed hover:border-pitch-600"
-      } bg-[linear-gradient(160deg,rgba(243,247,241,0.98),rgba(226,236,221,0.75))]`}
+          : "border-pitch-400 hover:border-pitch-600"
+      } bg-white/90`}
       aria-pressed={selected}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-pitch-200/80 px-2.5 py-1">
+      <div className="flex items-center justify-between gap-2 border-b border-pitch-200/80 bg-pitch-50/60 px-2.5 py-1">
         <span className="text-[0.65rem] uppercase tracking-[0.16em] text-pitch-600">
           {shortRoundLabel(bye.round_name || "1st Round")}
           {bye.bracket_slot >= 1000
             ? `B${bye.bracket_slot - 999}`
             : bye.bracket_slot + 1}
         </span>
-        <span className="rounded-[2px] bg-pitch-800 px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[#f3e2c0]">
+        <span className="rounded-[2px] bg-pitch-800 px-1 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wide text-[#f3e2c0]">
           Bye
         </span>
       </div>
 
-      <div className="bg-pitch-800 px-2.5 py-1.5 text-sm font-semibold tracking-wide text-[#f3e2c0]">
-        <span className="block truncate">{name}</span>
-      </div>
-
-      <div className="border-t border-pitch-200/70 px-2.5 py-1.5 text-center">
-        <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-pitch-700">
-          Bye
-        </p>
-        <p className="mt-0.5 text-pitch-500" aria-hidden>
-          ↓
-        </p>
-        <p className="truncate text-xs font-medium text-pitch-800">
-          {nextRound}
-        </p>
+      <div className="divide-y divide-pitch-100">
+        <div className="flex items-center justify-between gap-2 bg-pitch-800 px-2.5 py-1.5 text-sm font-semibold tracking-wide text-[#f3e2c0]">
+          <span className="min-w-0 truncate">{name}</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 bg-pitch-50/80 px-2.5 py-1.5 text-sm text-pitch-500">
+          <span className="min-w-0 truncate italic">BYE → {nextRound}</span>
+        </div>
       </div>
     </button>
   );

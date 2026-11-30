@@ -391,6 +391,28 @@ function placeEntrant(
   return side === "home" ? { ...shell, home: entrant } : { ...shell, away: entrant };
 }
 
+/** Every home/away seat in the opening knockout round. */
+export function allFeedSlots(shellCount: number): FeedSlot[] {
+  const slots: FeedSlot[] = [];
+  for (let i = 0; i < shellCount; i++) {
+    slots.push({ tieIndex: i, side: "home" });
+    slots.push({ tieIndex: i, side: "away" });
+  }
+  return slots;
+}
+
+/**
+ * Randomise next-round seats before placing byes and qualifier winners.
+ * A bye recipient may draw any other advancing side — another bye or a
+ * qualifier winner — with equal chance from the shuffle.
+ */
+export function shuffledFeedSlots(
+  shellCount: number,
+  random: () => number,
+): FeedSlot[] {
+  return shuffle(allFeedSlots(shellCount), random);
+}
+
 /**
  * Generate a full knockout draw from entrants + ordered cup weekends.
  * Byes auto-complete with advancement_reason = bye and feed the next round.
@@ -472,14 +494,10 @@ export function generateDraw(input: GenerateDrawInput): GenerateDrawResult {
     const byeTeams = shuffled.slice(0, firstPlan.bye_count);
     const playing = shuffled.slice(firstPlan.bye_count);
 
-    // Flat feed slots into the opening knockout round (home/away per tie).
-    const feedSlots: FeedSlot[] = [];
-    for (let i = 0; i < openingShells.length; i++) {
-      feedSlots.push({ tieIndex: i, side: "home" });
-      feedSlots.push({ tieIndex: i, side: "away" });
-    }
+    // Shuffle next-round seats so bye vs bye vs qualifier is random.
+    const feedSlots = shuffledFeedSlots(openingShells.length, random);
 
-    // Byes occupy the first bye_count feed slots.
+    // Byes take the first bye_count shuffled seats; qualifiers take the rest.
     for (let b = 0; b < byeTeams.length; b++) {
       const slot = feedSlots[b]!;
       const dest = openingShells[slot.tieIndex]!;
