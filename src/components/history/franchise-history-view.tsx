@@ -71,7 +71,8 @@ function teamInitials(name: string): string {
   return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
-function formatTransferDate(iso: string): string {
+function formatTransferDate(iso: string | null): string {
+  if (iso == null || iso.trim() === "") return "date unknown";
   const day = iso.slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return iso;
   const [y, m, d] = day.split("-");
@@ -436,7 +437,15 @@ export function FranchiseHistoryView({
           </p>
         </header>
 
-        {snapshot.transfers.dates_uncertain ? (
+        {snapshot.transfers.dates_uncertain && hasTransfers ? (
+          <p className="border border-pitch-300 bg-pitch-50/80 px-4 py-3 text-sm text-pitch-800">
+            Transfer dates are unknown for this season (no Transfers sheet).
+            Moves below are listed from squad ownership changes with the date
+            marked as unknown.
+          </p>
+        ) : null}
+
+        {snapshot.transfers.dates_uncertain && !hasTransfers ? (
           <p className="border border-pitch-300 bg-pitch-50/80 px-4 py-3 text-sm text-pitch-800">
             Transfer dates are incomplete for this season, so mid-season moves
             cannot be listed with confidence.

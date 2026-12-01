@@ -7,6 +7,7 @@ import {
   type GoalkeeperStintSeed,
   type OutfieldStintSeed,
 } from "@/lib/league/derive-transfers";
+import { resolve2019UndatedTransfers } from "@/lib/league/franchise-history-2019-20-transfers";
 import {
   FRANCHISES,
   resolveFranchiseId,
@@ -421,31 +422,62 @@ export async function loadFranchiseHistory(
   }
 
   const teamNameById = new Map([[team.id, team.name]]);
-  const outfieldTransfersRaw = deriveOutfieldTransfers(
+  let outfieldTransfersRaw = deriveOutfieldTransfers(
     outfieldSeeds,
     teamNameById,
     selectedSeason.starts_on,
   );
-  const goalkeeperTransfersRaw = deriveGoalkeeperTransfers(
+  let goalkeeperTransfersRaw = deriveGoalkeeperTransfers(
     gkSeeds,
     teamNameById,
     selectedSeason.starts_on,
   );
 
+  const hasTransferIns =
+    squadStints.some((s) =>
+      isTransferIn(s.acquired_at, selectedSeason.starts_on),
+    ) ||
+    gkStints.some((s) =>
+      isTransferIn(s.acquired_at, selectedSeason.starts_on),
+    );
+  const releasedCount =
+    squadStints.filter((s) => s.released_at).length +
+    gkStints.filter((s) => s.released_at).length;
+  let dates_uncertain = !hasTransferIns && releasedCount > 0;
+
+  // 2019/20: no Transfers sheet — list Stats adjacency pairs with date unknown.
+  if (selectedSeason.name === "2019/2020") {
+    const undated = resolve2019UndatedTransfers({
+      teamId: team.id,
+      teamName: team.name,
+      outfieldSeeds,
+      gkSeeds,
+    });
+    outfieldTransfersRaw = undated.outfield;
+    goalkeeperTransfersRaw = undated.goalkeeper;
+    if (undated.outfield.length > 0 || undated.goalkeeper.length > 0) {
+      dates_uncertain = true;
+    }
+  }
+
   const outfieldTransfers: FranchiseOutfieldTransfer[] =
     outfieldTransfersRaw.map((transfer) => {
-      const date = toDateOnly(transfer.transferred_on);
-      const outSeed = outfieldSeeds.find(
-        (s) =>
-          s.player_id === transfer.player_out_id &&
-          s.released_at != null &&
-          toDateOnly(s.released_at) === date,
-      );
-      const inSeed = outfieldSeeds.find(
-        (s) =>
-          s.player_id === transfer.player_in_id &&
-          toDateOnly(s.acquired_at) === date,
-      );
+      const date =
+        transfer.transferred_on != null
+          ? toDateOnly(transfer.transferred_on)
+          : null;
+      const outSeed = outfieldSeeds.find((s) => {
+        if (s.player_id !== transfer.player_out_id) return false;
+        if (date == null) return s.released_at != null;
+        return (
+          s.released_at != null && toDateOnly(s.released_at) === date
+        );
+      });
+      const inSeed = outfieldSeeds.find((s) => {
+        if (s.player_id !== transfer.player_in_id) return false;
+        if (date == null) return true;
+        return toDateOnly(s.acquired_at) === date;
+      });
       const outStints: OwnershipStint[] = outSeed
         ? [
             {
@@ -483,18 +515,22 @@ export async function loadFranchiseHistory(
 
   const goalkeeperTransfers: FranchiseGoalkeeperTransfer[] =
     goalkeeperTransfersRaw.map((transfer) => {
-      const date = toDateOnly(transfer.transferred_on);
-      const outSeed = gkSeeds.find(
-        (s) =>
-          s.goalkeeper_club_id === transfer.club_out_id &&
-          s.released_at != null &&
-          toDateOnly(s.released_at) === date,
-      );
-      const inSeed = gkSeeds.find(
-        (s) =>
-          s.goalkeeper_club_id === transfer.club_in_id &&
-          toDateOnly(s.acquired_at) === date,
-      );
+      const date =
+        transfer.transferred_on != null
+          ? toDateOnly(transfer.transferred_on)
+          : null;
+      const outSeed = gkSeeds.find((s) => {
+        if (s.goalkeeper_club_id !== transfer.club_out_id) return false;
+        if (date == null) return s.released_at != null;
+        return (
+          s.released_at != null && toDateOnly(s.released_at) === date
+        );
+      });
+      const inSeed = gkSeeds.find((s) => {
+        if (s.goalkeeper_club_id !== transfer.club_in_id) return false;
+        if (date == null) return true;
+        return toDateOnly(s.acquired_at) === date;
+      });
       const outStints: OwnershipStint[] = outSeed
         ? [
             {
@@ -529,18 +565,6 @@ export async function loadFranchiseHistory(
         in_contribution: goalkeeperContribution(inConceded),
       };
     });
-
-  const hasTransferIns =
-    squadStints.some((s) =>
-      isTransferIn(s.acquired_at, selectedSeason.starts_on),
-    ) ||
-    gkStints.some((s) =>
-      isTransferIn(s.acquired_at, selectedSeason.starts_on),
-    );
-  const releasedCount =
-    squadStints.filter((s) => s.released_at).length +
-    gkStints.filter((s) => s.released_at).length;
-  const dates_uncertain = !hasTransferIns && releasedCount > 0;
 
   const honourRows = (honoursRes.data ?? []) as Pick<
     Honour,
