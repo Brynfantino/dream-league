@@ -14,7 +14,8 @@ const POSITION_LABEL: Record<PlayerPosition, string> = {
   FWD: "Forward",
 };
 
-function formatDate(isoDate: string): string {
+function formatDate(isoDate: string | null): string {
+  if (isoDate == null || isoDate.trim() === "") return "date unknown";
   const [y, m, d] = isoDate.split("-").map(Number);
   if (!y || !m || !d) return isoDate;
   return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {

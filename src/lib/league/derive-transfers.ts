@@ -30,7 +30,8 @@ export type DerivedOutfieldTransfer = {
   id: string;
   team_id: string;
   team_name: string;
-  transferred_on: string;
+  /** ISO date, or null when the workbook has no transfer dates (e.g. 2019/20). */
+  transferred_on: string | null;
   position: PlayerPosition;
   player_out_id: string;
   player_out_name: string;
@@ -46,7 +47,8 @@ export type DerivedGoalkeeperTransfer = {
   id: string;
   team_id: string;
   team_name: string;
-  transferred_on: string;
+  /** ISO date, or null when the workbook has no transfer dates (e.g. 2019/20). */
+  transferred_on: string | null;
   club_out_id: string;
   club_out_name: string;
   club_in_id: string;
@@ -1004,7 +1006,7 @@ export function deriveOutfieldTransfers(
   }
 
   return results.sort((a, b) => {
-    const byDate = b.transferred_on.localeCompare(a.transferred_on);
+    const byDate = (b.transferred_on ?? "").localeCompare(a.transferred_on ?? "");
     if (byDate !== 0) return byDate;
     const byTeam = a.team_name.localeCompare(b.team_name);
     if (byTeam !== 0) return byTeam;
@@ -1078,7 +1080,7 @@ export function deriveGoalkeeperTransfers(
   }
 
   return results.sort((a, b) => {
-    const byDate = b.transferred_on.localeCompare(a.transferred_on);
+    const byDate = (b.transferred_on ?? "").localeCompare(a.transferred_on ?? "");
     if (byDate !== 0) return byDate;
     const byTeam = a.team_name.localeCompare(b.team_name);
     if (byTeam !== 0) return byTeam;
