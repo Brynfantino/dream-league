@@ -71,3 +71,51 @@ test("2022/23 QF Dreamville–Erimus maps replay winner despite swapped sides", 
   assert.equal(qf!.winner_side, "home");
   assert.ok(qf!.replays.length >= 1);
 });
+
+test("Cup History shows byes in the opening column like Cup Centre", () => {
+  const page = buildCupHistoryPageData(findCupHistoryArchive("2025/2026"));
+  const opening = page.rounds[0];
+  assert.ok(opening);
+  assert.equal(opening!.round_name, "1st Round");
+  assert.equal(opening!.ties.length, 8);
+  const byes = opening!.ties.filter((t) => t.status === "bye");
+  assert.equal(byes.length, 2);
+  assert.equal(page.setup.planned_bye_count, 2);
+  const names = byes.map((b) => b.home?.name).sort();
+  assert.deepEqual(names, ["DREAMERS DREGS", "RASH IN THE ATTIC"]);
+});
+
+test("Cup History opening paths feed the next round in connector order", () => {
+  for (const season of [
+    "2025/2026",
+    "2024/2025",
+    "2022/2023",
+    "2020/2021",
+  ] as const) {
+    const page = buildCupHistoryPageData(findCupHistoryArchive(season));
+    const [opening, next] = page.rounds;
+    assert.ok(opening && next, season);
+    assert.equal(
+      opening!.ties.length,
+      next!.ties.length * 2,
+      `${season} opening should be 2× next`,
+    );
+    for (let i = 0; i < next!.ties.length; i++) {
+      const dest = next!.ties[i]!;
+      const leftA = opening!.ties[i * 2]!;
+      const leftB = opening!.ties[i * 2 + 1]!;
+      assert.equal(
+        leftA.feeds_into_tie_id,
+        dest.id,
+        `${season} slot ${i} leftA feed`,
+      );
+      assert.equal(
+        leftB.feeds_into_tie_id,
+        dest.id,
+        `${season} slot ${i} leftB feed`,
+      );
+      assert.equal(leftA.feeds_into_side, "home");
+      assert.equal(leftB.feeds_into_side, "away");
+    }
+  }
+});

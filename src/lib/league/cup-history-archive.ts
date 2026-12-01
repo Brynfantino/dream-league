@@ -17,6 +17,7 @@ import type {
   CupCentreSetup,
   CupCentreTieView,
 } from "@/lib/league/cup-centre-shared";
+import { prepareCupHistoryBracket } from "@/lib/league/cup-history-bracket";
 import {
   inferRoundKey,
   inferRoundOrder,
@@ -205,10 +206,12 @@ export function buildCupHistoryPageData(
     }
   }
 
-  const assembled = assembleCupCentreViews(views);
+  // Reconstruct byes + result-based feed order (not a pre-drawn path).
+  const prepared = prepareCupHistoryBracket(views, seasonSlug);
+  const assembled = assembleCupCentreViews(prepared);
 
   const names = new Set<string>();
-  for (const t of views) {
+  for (const t of prepared) {
     if (t.home) names.add(t.home.name);
     if (t.away) names.add(t.away.name);
   }
@@ -224,6 +227,8 @@ export function buildCupHistoryPageData(
     note =
       "This cup was disrupted before the Final was played on the sheet. Winner recorded from league record.";
   }
+
+  const byeCount = prepared.filter((t) => t.status === "bye").length;
 
   return {
     season: {
@@ -241,6 +246,9 @@ export function buildCupHistoryPageData(
     byes: assembled.byes,
     ties_by_id: assembled.ties_by_id,
     note,
-    setup: emptySetup(names.size),
+    setup: {
+      ...emptySetup(names.size),
+      planned_bye_count: byeCount,
+    },
   };
 }
