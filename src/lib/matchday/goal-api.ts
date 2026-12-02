@@ -46,3 +46,75 @@ export function eventMinute(e: GoalApiEventRow): string | null {
   }
   return null;
 }
+
+export function eventScorerName(e: GoalApiEventRow): string {
+  const side = eventSide(e);
+  if (side === "home") return String(e.homeScorer ?? "").trim();
+  if (side === "away") return String(e.awayScorer ?? "").trim();
+  return "";
+}
+
+/**
+ * Stable logical id for a goal moment. Goal API sometimes rewrites the same
+ * goal under a new row id (e.g. assist added) — do not use that mutable id.
+ */
+export function stableGoalMomentId(args: {
+  fixtureId: string;
+  minute: string | null;
+  scorerName: string;
+  side: "home" | "away";
+}): string {
+  const minute = (args.minute ?? "").trim().toLowerCase();
+  const scorer = args.scorerName.trim().toLowerCase().replace(/\s+/g, " ");
+  return [
+    "goal",
+    args.fixtureId.trim(),
+    args.side,
+    minute,
+    scorer,
+  ].join(":");
+}
+
+function scorePair(
+  score: unknown,
+): { home: number; away: number } | null {
+  if (!score || typeof score !== "object") return null;
+  const home = Number((score as { home?: unknown }).home);
+  const away = Number((score as { away?: unknown }).away);
+  if (!Number.isFinite(home) || !Number.isFinite(away)) return null;
+  return { home, away };
+}
+
+/**
+ * Prefer the goal that explains the webhook score change. Falls back to the
+ * latest goal row when previous/current scores are unavailable.
+ */
+export function pickGoalForWebhook(
+  events: GoalApiEventRow[],
+  data: Record<string, unknown>,
+): GoalApiEventRow | null {
+  const goals = events.filter(eventLooksLikeGoal);
+  if (goals.length === 0) return null;
+
+  const previous = scorePair(data.previousScore);
+  const current = scorePair(data.score);
+  if (previous && current) {
+    const homeDelta = current.home - previous.home;
+    const awayDelta = current.away - previous.away;
+    const side: "home" | "away" | null =
+      homeDelta === 1 && awayDelta === 0
+        ? "home"
+        : awayDelta === 1 && homeDelta === 0
+          ? "away"
+          : null;
+
+    if (side) {
+      const onSide = goals.filter((goal) => eventSide(goal) === side);
+      if (onSide.length > 0) {
+        return onSide[onSide.length - 1] ?? null;
+      }
+    }
+  }
+
+  return goals[goals.length - 1] ?? null;
+}
