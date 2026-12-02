@@ -12,7 +12,12 @@ if (url === "" || files.length === 0) {
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
 });
-await client.connect();
+try {
+  await client.connect();
+} catch (error) {
+  console.error("migrate: could not connect; skipping", error);
+  process.exit(0);
+}
 try {
   await client.query("set lock_timeout = '60s'");
   await client.query("select pg_advisory_lock(7272741)");
@@ -39,5 +44,5 @@ try {
     }
   }
 } finally {
-  await client.end();
+  await client.end().catch(() => {});
 }

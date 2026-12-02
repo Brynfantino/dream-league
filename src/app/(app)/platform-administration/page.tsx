@@ -1,9 +1,38 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+
 import { PlatformCupWeekendsPanel } from "@/components/platform/platform-cup-weekends-panel";
 import { PlatformOfficialDrawPanel } from "@/components/platform/platform-official-draw-panel";
 import { planFirstRound, planRounds } from "@/lib/league/cup-engine";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function PlatformAdministrationPage() {
+export default function PlatformAdministrationPage() {
+  return (
+    <div className="space-y-8">
+      <header className="space-y-2">
+        <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
+          Platform Administration
+        </h1>
+        <p className="max-w-2xl text-base text-pitch-800">
+          Competition structure for Dream League. Configure cup weekends and
+          conduct the official cup draw. Commissioners administer their league
+          within this structure.
+        </p>
+      </header>
+
+      <Suspense
+        fallback={
+          <p className="text-sm text-pitch-700">Loading platform controls…</p>
+        }
+      >
+        <PlatformAdministrationContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function PlatformAdministrationContent() {
+  await connection();
   const supabase = await createClient();
 
   let seasonName = "Active season";
@@ -40,15 +69,10 @@ export default async function PlatformAdministrationPage() {
           .select("id, label, starts_on, ends_on, sort_order")
           .eq("season_id", season.id)
           .order("sort_order"),
-        supabase
-          .from("teams")
-          .select("id")
-          .eq("season_id", season.id),
+        supabase.from("teams").select("id").eq("season_id", season.id),
         supabase
           .from("cup_competitions")
-          .select(
-            "id, status, draw_conducted_at, draw_conducted_by",
-          )
+          .select("id, status, draw_conducted_at, draw_conducted_by")
           .eq("season_id", season.id)
           .eq("competition_key", "dream_league_cup")
           .maybeSingle(),
@@ -111,18 +135,7 @@ export default async function PlatformAdministrationPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
-          Platform Administration
-        </h1>
-        <p className="max-w-2xl text-base text-pitch-800">
-          Competition structure for Dream League. Configure cup weekends and
-          conduct the official cup draw. Commissioners administer their league
-          within this structure.
-        </p>
-      </header>
-
+    <>
       {loadNote ? (
         <p className="rounded-sm border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           {loadNote}
@@ -145,6 +158,6 @@ export default async function PlatformAdministrationPage() {
         canConduct={canConduct}
         blockedReason={blockedReason}
       />
-    </div>
+    </>
   );
 }
