@@ -37,10 +37,8 @@ async function MatchdayCentreContent() {
     loadMatchdayBaselineStandings(),
   ]);
 
-  const { liveStandings, enrichedEvents } = buildLiveMatchdayView(
-    baseline.rows,
-    events,
-  );
+  const { liveStandings, enrichedEvents, franchiseDays, topMovers } =
+    buildLiveMatchdayView(baseline.rows, events);
 
   const latestKickoff = events.find((e) => e.event_type === "match_started");
   const live = Boolean(
@@ -66,6 +64,8 @@ async function MatchdayCentreContent() {
         baselineSource: baseline.source,
         events: enrichedEvents,
         standings: liveStandings,
+        franchiseDays,
+        topMovers,
       }}
     />
   );

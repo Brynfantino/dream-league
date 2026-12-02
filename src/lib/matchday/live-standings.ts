@@ -5,6 +5,8 @@ import type { MatchdayLiveEvent } from "./types";
 export type LiveStandingRow = LeagueTableRow & {
   /** Position change vs baseline (positive = climbed). */
   positionDelta: number;
+  /** Net points change vs baseline today (GF − GA deltas). */
+  pointsDelta: number;
   /** Touched by a scoring Matchday event today. */
   touched: boolean;
 };
@@ -23,6 +25,42 @@ export type EventConsequence = {
 export type EnrichedMatchdayEvent = MatchdayLiveEvent & {
   consequence: EventConsequence | null;
 };
+
+export type FranchiseDayScorer = {
+  playerName: string;
+  club: string | null;
+  minute: string | null;
+};
+
+export type FranchiseDayConcession = {
+  goalkeeperClub: string;
+  minute: string | null;
+};
+
+/** Per-franchise game-day rollup for rondels + detail panel. */
+export type FranchiseDaySummary = {
+  teamName: string;
+  initials: string;
+  goalsFor: number;
+  goalsAgainst: number;
+  pointsDelta: number;
+  positionBefore: number | null;
+  positionAfter: number | null;
+  positionDelta: number;
+  scorers: FranchiseDayScorer[];
+  concessions: FranchiseDayConcession[];
+};
+
+export function franchiseInitials(teamName: string): string {
+  const parts = teamName
+    .trim()
+    .split(/[\s']+/)
+    .map((p) => p.replace(/[^A-Za-z0-9]/g, ""))
+    .filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
+}
 
 function teamKey(name: string): string {
   return name.trim().toUpperCase();
@@ -142,9 +180,14 @@ export function buildLiveMatchdayView(
 ): {
   liveStandings: LiveStandingRow[];
   enrichedEvents: EnrichedMatchdayEvent[];
+  franchiseDays: FranchiseDaySummary[];
+  topMovers: FranchiseDaySummary[];
 } {
   const baselineByTeam = new Map(
-    baseline.map((row) => [teamKey(row.team_name), row.position]),
+    baseline.map((row) => [
+      teamKey(row.team_name),
+      { position: row.position, points: row.points },
+    ]),
   );
 
   const scoring = [...events]
@@ -175,11 +218,11 @@ export function buildLiveMatchdayView(
   }
 
   const liveStandings: LiveStandingRow[] = current.map((row) => {
-    const basePos = baselineByTeam.get(teamKey(row.team_name));
+    const base = baselineByTeam.get(teamKey(row.team_name));
     return {
       ...row,
-      positionDelta:
-        basePos === undefined ? 0 : basePos - row.position,
+      positionDelta: base === undefined ? 0 : base.position - row.position,
+      pointsDelta: base === undefined ? 0 : row.points - base.points,
       touched: touched.has(teamKey(row.team_name)),
     };
   });
@@ -190,5 +233,92 @@ export function buildLiveMatchdayView(
     consequence: consequenceById.get(event.id) ?? null,
   }));
 
-  return { liveStandings, enrichedEvents };
+  const franchiseDays = buildFranchiseDaySummaries(
+    liveStandings,
+    enrichedEvents,
+    baselineByTeam,
+  );
+  const topMovers = pickTopMovers(franchiseDays, 3);
+
+  return { liveStandings, enrichedEvents, franchiseDays, topMovers };
+}
+
+function buildFranchiseDaySummaries(
+  liveStandings: LiveStandingRow[],
+  events: EnrichedMatchdayEvent[],
+  baselineByTeam: Map<string, { position: number; points: number }>,
+): FranchiseDaySummary[] {
+  const byTeam = new Map<string, FranchiseDaySummary>();
+
+  for (const row of liveStandings) {
+    if (!row.touched) continue;
+    const key = teamKey(row.team_name);
+    const base = baselineByTeam.get(key);
+    byTeam.set(key, {
+      teamName: row.team_name,
+      initials: franchiseInitials(row.team_name),
+      goalsFor: 0,
+      goalsAgainst: 0,
+      pointsDelta: row.pointsDelta,
+      positionBefore: base?.position ?? null,
+      positionAfter: row.position,
+      positionDelta: row.positionDelta,
+      scorers: [],
+      concessions: [],
+    });
+  }
+
+  // Chronological for summary lists.
+  const chronological = [...events].sort(
+    (a, b) =>
+      new Date(a.occurred_at).getTime() - new Date(b.occurred_at).getTime(),
+  );
+
+  for (const event of chronological) {
+    if (!event.dream_league_team) continue;
+    const key = teamKey(event.dream_league_team);
+    const summary = byTeam.get(key);
+    if (!summary) continue;
+
+    if (event.event_type === "outfield_goal") {
+      summary.goalsFor += 1;
+      summary.scorers.push({
+        playerName: event.player_name ?? "Unknown",
+        club: event.player_club,
+        minute: event.minute,
+      });
+    } else if (event.event_type === "gk_conceded") {
+      summary.goalsAgainst += 1;
+      summary.concessions.push({
+        goalkeeperClub: event.goalkeeper_club ?? "Unknown club",
+        minute: event.minute,
+      });
+    }
+  }
+
+  return [...byTeam.values()].sort((a, b) => {
+    if (b.pointsDelta !== a.pointsDelta) return b.pointsDelta - a.pointsDelta;
+    if (b.positionDelta !== a.positionDelta) {
+      return b.positionDelta - a.positionDelta;
+    }
+    return a.teamName.localeCompare(b.teamName);
+  });
+}
+
+/** Best game-day points movers (net pts), then position climb as tie-break. */
+export function pickTopMovers(
+  franchiseDays: FranchiseDaySummary[],
+  limit = 3,
+): FranchiseDaySummary[] {
+  return [...franchiseDays]
+    .filter((f) => f.goalsFor > 0 || f.goalsAgainst > 0)
+    .sort((a, b) => {
+      if (b.pointsDelta !== a.pointsDelta) return b.pointsDelta - a.pointsDelta;
+      if (b.positionDelta !== a.positionDelta) {
+        return b.positionDelta - a.positionDelta;
+      }
+      if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+      return a.teamName.localeCompare(b.teamName);
+    })
+    .slice(0, limit);
 }

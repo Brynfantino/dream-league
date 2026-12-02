@@ -5,6 +5,7 @@ import { useEffect, useState, useEffectEvent } from "react";
 import type {
   EnrichedMatchdayEvent,
   EventConsequence,
+  FranchiseDaySummary,
   LiveStandingRow,
 } from "@/lib/matchday/live-standings";
 
@@ -17,6 +18,8 @@ type FeedResponse = {
   baselineSource: "official" | "seed_snapshot";
   events: EnrichedMatchdayEvent[];
   standings: LiveStandingRow[];
+  franchiseDays: FranchiseDaySummary[];
+  topMovers: FranchiseDaySummary[];
 };
 
 function eventTone(type: EnrichedMatchdayEvent["event_type"]): string {
@@ -65,6 +68,12 @@ function ordinal(n: number): string {
   }
 }
 
+function pointsDeltaLabel(delta: number): string {
+  if (delta > 0) return `+${delta}`;
+  if (delta < 0) return String(delta);
+  return "0";
+}
+
 export function MatchdayCentreView({
   initial,
   allowSimulate = false,
@@ -75,6 +84,7 @@ export function MatchdayCentreView({
   const [data, setData] = useState(initial);
   const [status, setStatus] = useState<"idle" | "refreshing" | "error">("idle");
   const [simulateBusy, setSimulateBusy] = useState(false);
+  const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
 
   const refresh = useEffectEvent(async () => {
     setStatus("refreshing");
@@ -112,7 +122,14 @@ export function MatchdayCentreView({
 
   const standings = data.standings ?? [];
   const events = data.events ?? [];
-  const movers = standings.filter((row) => row.touched);
+  const franchiseDays = data.franchiseDays ?? [];
+  const topMovers = data.topMovers ?? [];
+  const selected =
+    selectedTeam == null
+      ? null
+      : (franchiseDays.find(
+          (f) => f.teamName.toUpperCase() === selectedTeam.toUpperCase(),
+        ) ?? null);
 
   return (
     <div className="space-y-6">
@@ -125,7 +142,7 @@ export function MatchdayCentreView({
               "radial-gradient(circle at 18% 20%, rgba(243,226,192,0.28), transparent 42%), radial-gradient(circle at 88% 8%, rgba(156,188,143,0.22), transparent 38%)",
           }}
         />
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
             <p className="font-display text-4xl tracking-wide text-[#f3e2c0] sm:text-5xl">
               Dream League
@@ -152,12 +169,27 @@ export function MatchdayCentreView({
               for the franchise, table, and cup.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-4 sm:gap-6">
-            <Stat label="Goals for" value={String(data.counts.goals)} />
-            <Stat label="Conceded" value={String(data.counts.conceded)} />
-            <Stat label="Franchises hit" value={String(movers.length)} />
+
+          <div className="grid w-full max-w-xl grid-cols-2 gap-4 sm:grid-cols-[auto_auto_minmax(0,1fr)] sm:gap-5">
+            <Stat label="Goals scored" value={String(data.counts.goals)} />
+            <Stat label="Goals conceded" value={String(data.counts.conceded)} />
+            <TopMoversStat
+              movers={topMovers}
+              onSelect={(team) => setSelectedTeam(team)}
+            />
           </div>
         </div>
+
+        <FranchiseRondels
+          franchises={franchiseDays}
+          selectedTeam={selectedTeam}
+          onSelect={(team) =>
+            setSelectedTeam((prev) =>
+              prev?.toUpperCase() === team.toUpperCase() ? null : team,
+            )
+          }
+        />
+
         <p className="relative mt-4 text-xs text-pitch-300">
           {data.ownership.outfield} outfield · {data.ownership.goalkeepers} GK
           clubs tracked
@@ -171,6 +203,13 @@ export function MatchdayCentreView({
             : " · provisional on official standings"}
         </p>
       </section>
+
+      {selected ? (
+        <FranchiseDayPanel
+          franchise={selected}
+          onClose={() => setSelectedTeam(null)}
+        />
+      ) : null}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(17rem,0.85fr)] lg:items-start">
         <section className="space-y-4">
@@ -238,7 +277,11 @@ export function MatchdayCentreView({
               official ledger catches up.
             </p>
           </div>
-          <LiveStandingsTable rows={standings} />
+          <LiveStandingsTable
+            rows={standings}
+            selectedTeam={selectedTeam}
+            onSelectTeam={(team) => setSelectedTeam(team)}
+          />
         </aside>
       </div>
     </div>
@@ -253,6 +296,237 @@ function Stat({ label, value }: { label: string; value: string }) {
       </p>
       <p className="font-display text-3xl tracking-wide text-white">{value}</p>
     </div>
+  );
+}
+
+function TopMoversStat({
+  movers,
+  onSelect,
+}: {
+  movers: FranchiseDaySummary[];
+  onSelect: (team: string) => void;
+}) {
+  return (
+    <div className="col-span-2 sm:col-span-1">
+      <p className="text-[0.65rem] uppercase tracking-[0.18em] text-pitch-300">
+        Top movers
+      </p>
+      {movers.length === 0 ? (
+        <p className="mt-1 text-sm text-pitch-200">No points swings yet</p>
+      ) : (
+        <ol className="mt-1 space-y-1">
+          {movers.map((mover, index) => (
+            <li key={mover.teamName}>
+              <button
+                type="button"
+                onClick={() => onSelect(mover.teamName)}
+                className="group flex w-full items-baseline justify-between gap-3 text-left transition hover:text-[#f3e2c0]"
+              >
+                <span className="min-w-0 truncate font-display text-base tracking-wide text-white group-hover:text-[#f3e2c0]">
+                  <span className="mr-1.5 font-mono text-xs text-pitch-300">
+                    {index + 1}.
+                  </span>
+                  {mover.teamName}
+                </span>
+                <span
+                  className={`shrink-0 font-mono text-sm tabular-nums ${
+                    mover.pointsDelta > 0
+                      ? "text-emerald-300"
+                      : mover.pointsDelta < 0
+                        ? "text-red-300"
+                        : "text-pitch-300"
+                  }`}
+                >
+                  {pointsDeltaLabel(mover.pointsDelta)} pts
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function FranchiseRondels({
+  franchises,
+  selectedTeam,
+  onSelect,
+}: {
+  franchises: FranchiseDaySummary[];
+  selectedTeam: string | null;
+  onSelect: (team: string) => void;
+}) {
+  if (franchises.length === 0) return null;
+
+  return (
+    <div className="relative mt-6">
+      <p className="mb-3 text-[0.65rem] uppercase tracking-[0.18em] text-pitch-300">
+        Game day franchises
+      </p>
+      <ul className="flex flex-wrap gap-3">
+        {franchises.map((franchise) => {
+          const active =
+            selectedTeam?.toUpperCase() === franchise.teamName.toUpperCase();
+          const positive = franchise.pointsDelta > 0;
+          const negative = franchise.pointsDelta < 0;
+          return (
+            <li key={franchise.teamName}>
+              <button
+                type="button"
+                onClick={() => onSelect(franchise.teamName)}
+                aria-pressed={active}
+                title={franchise.teamName}
+                className={`group flex w-[4.5rem] flex-col items-center gap-1.5 text-center transition ${
+                  active ? "opacity-100" : "opacity-90 hover:opacity-100"
+                }`}
+              >
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-full border-2 font-display text-sm tracking-wide transition ${
+                    active
+                      ? "border-[#f3e2c0] bg-[#f3e2c0] text-pitch-950"
+                      : positive
+                        ? "border-emerald-400/80 bg-pitch-800 text-emerald-200"
+                        : negative
+                          ? "border-red-400/80 bg-pitch-800 text-red-200"
+                          : "border-pitch-500 bg-pitch-800 text-pitch-100"
+                  }`}
+                >
+                  {franchise.initials}
+                </span>
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    positive
+                      ? "text-emerald-300"
+                      : negative
+                        ? "text-red-300"
+                        : "text-pitch-300"
+                  }`}
+                >
+                  {pointsDeltaLabel(franchise.pointsDelta)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function FranchiseDayPanel({
+  franchise,
+  onClose,
+}: {
+  franchise: FranchiseDaySummary;
+  onClose: () => void;
+}) {
+  return (
+    <section
+      className="matchday-feed-item border-y border-pitch-300 bg-[#f7f4ec] px-5 py-5 sm:px-6"
+      aria-label={`${franchise.teamName} game day summary`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[0.65rem] uppercase tracking-[0.18em] text-pitch-500">
+            Game day summary
+          </p>
+          <h2 className="font-display text-3xl tracking-wide text-pitch-950">
+            {franchise.teamName}
+          </h2>
+          <p className="mt-1 text-sm tabular-nums text-pitch-700">
+            {franchise.positionBefore != null && franchise.positionAfter != null
+              ? `Day ${ordinal(franchise.positionBefore)} → ${ordinal(franchise.positionAfter)}`
+              : "Position n/a"}
+            <span className="mx-1.5 text-pitch-400">·</span>
+            <span
+              className={
+                franchise.pointsDelta > 0
+                  ? "text-pitch-800"
+                  : franchise.pointsDelta < 0
+                    ? "text-red-800"
+                    : "text-pitch-600"
+              }
+            >
+              {pointsDeltaLabel(franchise.pointsDelta)} pts today
+            </span>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="border border-pitch-300 bg-white/70 px-3 py-1.5 text-sm text-pitch-800 transition hover:border-pitch-600"
+        >
+          Close
+        </button>
+      </div>
+
+      <div className="mt-5 grid gap-6 sm:grid-cols-2">
+        <div>
+          <p className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-500">
+            Goals scored · {franchise.goalsFor}
+          </p>
+          {franchise.scorers.length === 0 ? (
+            <p className="mt-2 text-sm text-pitch-600">No scorers yet.</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {franchise.scorers.map((scorer, index) => (
+                <li
+                  key={`${scorer.playerName}-${scorer.minute}-${index}`}
+                  className="text-sm text-pitch-900"
+                >
+                  <span aria-hidden className="mr-1.5">
+                    ⚽
+                  </span>
+                  <span className="font-medium">
+                    {scorer.playerName.toUpperCase()}
+                  </span>
+                  {scorer.club ? (
+                    <span className="text-pitch-600"> · {scorer.club}</span>
+                  ) : null}
+                  {scorer.minute ? (
+                    <span className="font-mono text-xs text-pitch-500">
+                      {" "}
+                      · {scorer.minute}&apos;
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <p className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-500">
+            Goals conceded · {franchise.goalsAgainst}
+          </p>
+          {franchise.concessions.length === 0 ? (
+            <p className="mt-2 text-sm text-pitch-600">No concessions yet.</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {franchise.concessions.map((row, index) => (
+                <li
+                  key={`${row.goalkeeperClub}-${row.minute}-${index}`}
+                  className="text-sm text-pitch-900"
+                >
+                  <span aria-hidden className="mr-1.5">
+                    🧤
+                  </span>
+                  <span className="font-medium">
+                    {row.goalkeeperClub.toUpperCase()}
+                  </span>
+                  {row.minute ? (
+                    <span className="font-mono text-xs text-pitch-500">
+                      {" "}
+                      · {row.minute}&apos;
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -370,7 +644,6 @@ function EventImplication({
   const arrow = climbed ? "↑" : dropped ? "↓" : "→";
   const tone = kind === "gf" ? "text-pitch-700" : "text-red-800";
 
-  // Franchise is already named in the hero (+1 / −1). Only explain movement.
   return (
     <p className={`mt-2 text-sm tabular-nums ${tone}`}>
       <span className="mr-1.5 font-mono" aria-hidden>
@@ -384,7 +657,15 @@ function EventImplication({
   );
 }
 
-function LiveStandingsTable({ rows }: { rows: LiveStandingRow[] }) {
+function LiveStandingsTable({
+  rows,
+  selectedTeam,
+  onSelectTeam,
+}: {
+  rows: LiveStandingRow[];
+  selectedTeam: string | null;
+  onSelectTeam: (team: string) => void;
+}) {
   if (rows.length === 0) {
     return (
       <p className="border-l-4 border-pitch-300 py-3 pl-4 text-sm text-pitch-700">
@@ -425,24 +706,34 @@ function LiveStandingsTable({ rows }: { rows: LiveStandingRow[] }) {
         <tbody>
           {rows.map((row) => {
             const delta = positionDeltaLabel(row.positionDelta);
+            const selected =
+              selectedTeam?.toUpperCase() === row.team_name.toUpperCase();
             return (
               <tr
                 key={row.team_id}
                 className={`border-b border-pitch-200/70 last:border-0 ${
-                  row.touched
-                    ? "matchday-standing-flash border-l-4 border-l-pitch-600 bg-[#dce8d4] text-pitch-950"
-                    : "border-l-4 border-l-transparent text-pitch-950"
+                  selected
+                    ? "border-l-4 border-l-[#b7a16a] bg-[#f3e2c0]/70"
+                    : row.touched
+                      ? "matchday-standing-flash border-l-4 border-l-pitch-600 bg-[#dce8d4] text-pitch-950"
+                      : "border-l-4 border-l-transparent text-pitch-950"
                 }`}
               >
                 <td className="px-2 py-2 tabular-nums text-pitch-800">
                   {row.position}
                 </td>
-                <td
-                  className={`px-2 py-2 font-medium text-pitch-950 ${
-                    row.touched ? "font-semibold" : ""
-                  }`}
-                >
-                  {row.team_name}
+                <td className="px-2 py-2 font-medium text-pitch-950">
+                  {row.touched ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelectTeam(row.team_name)}
+                      className="text-left underline-offset-2 hover:underline"
+                    >
+                      {row.team_name}
+                    </button>
+                  ) : (
+                    row.team_name
+                  )}
                 </td>
                 <td className="px-2 py-2 text-right tabular-nums">
                   {row.goals_for}
