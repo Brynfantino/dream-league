@@ -2,7 +2,7 @@
 create table if not exists matchday_live_events (
   id text primary key,
   provider_event_id text,
-  event_type text not null check (event_type in ('outfield_goal', 'gk_conceded', 'match_started', 'match_finished')),
+  event_type text not null check (event_type in ('outfield_goal', 'gk_conceded', 'match_started', 'match_finished', 'cup_update')),
   occurred_at timestamptz not null default now(),
   occurred_on date not null,
   minute text,

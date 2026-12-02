@@ -1,3 +1,4 @@
+import { emitCupUpdatesForEvent } from "./emit-cup-updates";
 import {
   eventLooksLikeGoal,
   eventMinute,
@@ -188,7 +189,10 @@ export async function ingestGoalApiWebhook(
       sourceFixtureId: fixtureId,
       rawJson: { webhook: payload, goalRow },
     });
-    if (result.inserted) inserted.push(result.event);
+    if (result.inserted) {
+      inserted.push(result.event);
+      inserted.push(...(await emitCupUpdatesForEvent({ trigger: result.event })));
+    }
   }
 
   const conceded = concededBy
@@ -212,7 +216,10 @@ export async function ingestGoalApiWebhook(
       sourceFixtureId: fixtureId,
       rawJson: { webhook: payload, goalRow },
     });
-    if (result.inserted) inserted.push(result.event);
+    if (result.inserted) {
+      inserted.push(result.event);
+      inserted.push(...(await emitCupUpdatesForEvent({ trigger: result.event })));
+    }
   }
 
   if (inserted.length === 0) {

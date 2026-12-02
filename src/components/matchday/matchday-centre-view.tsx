@@ -30,6 +30,8 @@ function eventTone(type: EnrichedMatchdayEvent["event_type"]): string {
       return "border-l-pitch-600";
     case "gk_conceded":
       return "border-l-red-700";
+    case "cup_update":
+      return "border-l-amber-500";
     case "match_started":
       return "border-l-amber-600";
     case "match_finished":
@@ -643,6 +645,40 @@ function FeedItem({
           </p>
         )}
         <EventImplication consequence={event.consequence} kind="ga" />
+      </li>
+    );
+  }
+
+  if (event.event_type === "cup_update") {
+    return (
+      <li
+        className={`matchday-feed-item border-l-4 bg-amber-50/40 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem]">
+            <span aria-hidden className="mr-2 text-[1.25rem] sm:text-[1.4rem]">
+              🏆
+            </span>
+            CUP UPDATE
+          </p>
+          {timeLabel}
+        </div>
+        {event.league_name ? (
+          <p className="mt-1.5 text-sm uppercase tracking-[0.14em] text-amber-900">
+            {event.league_name}
+          </p>
+        ) : null}
+        {event.fixture_label ? (
+          <p className="mt-1 font-display text-lg tracking-wide text-pitch-900">
+            {event.fixture_label}
+          </p>
+        ) : null}
+        {event.detail ? (
+          <p className="mt-1.5 text-sm font-medium text-amber-950">
+            {event.detail}
+          </p>
+        ) : null}
       </li>
     );
   }
