@@ -71,12 +71,6 @@ const { liveStandings, enrichedEvents, franchiseDays, topMovers } =
       headline: "Club concede — BRAVO −1",
       goalkeeper_club: "Some Club",
     }),
-    event({
-      id: "k1",
-      event_type: "match_started",
-      occurred_at: "2026-12-02T11:30:00.000Z",
-      headline: "Kick-off",
-    }),
   ]);
 
 const charlie = liveStandings.find((r) => r.team_name === "CHARLIE");
@@ -94,9 +88,6 @@ const goalEvent = enrichedEvents.find((e) => e.id === "g1");
 assert.ok(goalEvent?.consequence);
 assert.match(goalEvent.consequence.summary, /CHARLIE \+1 GF/);
 assert.equal(goalEvent.consequence.kind, "gf");
-
-const kickoff = enrichedEvents.find((e) => e.id === "k1");
-assert.equal(kickoff?.consequence, null);
 
 assert.equal(franchiseDays.length, 2);
 assert.equal(topMovers[0]?.teamName, "CHARLIE");

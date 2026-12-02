@@ -155,11 +155,26 @@ export async function insertMatchdayEvent(
 export async function listMatchdayEvents(limit = 80): Promise<MatchdayLiveEvent[]> {
   const rows = await sql(
     `select * from matchday_live_events
+     where event_type not in ('match_started', 'match_finished')
      order by occurred_at desc, created_at desc
      limit $1`,
     [limit],
   );
   return rows.map(rowToEvent);
+}
+
+/** LIVE if a Dream League scoring/cup event landed in the last few hours. */
+export function isMatchdayLive(
+  events: MatchdayLiveEvent[],
+  withinMs = 1000 * 60 * 60 * 6,
+): boolean {
+  const latest = events.find((event) =>
+    event.event_type === "outfield_goal" ||
+    event.event_type === "gk_conceded" ||
+    event.event_type === "cup_update",
+  );
+  if (!latest) return false;
+  return Date.now() - new Date(latest.occurred_at).getTime() < withinMs;
 }
 
 export async function matchdayEventCounts(): Promise<{

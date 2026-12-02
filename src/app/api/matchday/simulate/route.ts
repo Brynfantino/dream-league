@@ -49,28 +49,6 @@ export async function POST(request: Request) {
     inserted.push(...(await emitCupUpdatesForEvent({ trigger: event })));
   }
 
-  if (
-    scenario === "kickoff" ||
-    scenario === "sample" ||
-    scenario === "engagement" ||
-    scenario === "reset"
-  ) {
-    inserted.push(
-      (
-        await insertMatchdayEvent({
-          providerEventId: `sim-kickoff-${stamp}`,
-          eventType: "match_started",
-          occurredAt: t(90 * 60),
-          occurredOn,
-          headline: "Kick-off — Cup weekend slate underway",
-          detail: "League fixtures and cup ties live",
-          fixtureLabel: "Premier League / EFL slate",
-          leagueName: "Matchday",
-        })
-      ).event,
-    );
-  }
-
   // Engagement sequence: table movers + cup-relevant franchises.
   const goalBeats: Array<{
     team: string;

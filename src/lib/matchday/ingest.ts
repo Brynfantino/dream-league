@@ -6,7 +6,6 @@ import {
   fetchFixtureEvents,
   pickGoalForWebhook,
   stableGoalMomentId,
-  type GoalApiEventRow,
 } from "./goal-api";
 import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
 import { loadMatchdayOwnership } from "./ownership";
@@ -27,16 +26,6 @@ function teamName(value: unknown): string {
     return String((value as { name?: unknown }).name ?? "");
   }
   return "";
-}
-
-function scoreLabel(data: Record<string, unknown>): string | null {
-  const score = data.score;
-  if (score && typeof score === "object") {
-    const home = (score as { home?: unknown }).home;
-    const away = (score as { away?: unknown }).away;
-    if (home != null && away != null) return `${home}-${away}`;
-  }
-  return null;
 }
 
 export type IngestResult = {
@@ -70,39 +59,16 @@ export async function ingestGoalApiWebhook(
         ? data.league
         : null;
   const occurredOn = new Date().toISOString().slice(0, 10);
-  const providerBase = payload.id ? String(payload.id) : null;
   const inserted: MatchdayLiveEvent[] = [];
 
-  if (eventName === "match.started") {
-    const result = await insertMatchdayEvent({
-      providerEventId: providerBase,
-      eventType: "match_started",
-      occurredOn,
-      headline: `Kick-off — ${fixtureLabel}`,
-      detail: scoreLabel(data),
-      fixtureLabel,
-      leagueName,
-      sourceFixtureId: fixtureId || null,
-      rawJson: payload,
-    });
-    if (result.inserted) inserted.push(result.event);
-    return { handled: eventName, inserted };
-  }
-
-  if (eventName === "match.finished") {
-    const result = await insertMatchdayEvent({
-      providerEventId: providerBase,
-      eventType: "match_finished",
-      occurredOn,
-      headline: `Full time — ${fixtureLabel}${scoreLabel(data) ? ` (${scoreLabel(data)})` : ""}`,
-      detail: scoreLabel(data),
-      fixtureLabel,
-      leagueName,
-      sourceFixtureId: fixtureId || null,
-      rawJson: payload,
-    });
-    if (result.inserted) inserted.push(result.event);
-    return { handled: eventName, inserted };
+  // Kick-off / full-time webhooks are acknowledged but not shown — they add
+  // noise for Dream League managers without changing GF/GA.
+  if (eventName === "match.started" || eventName === "match.finished") {
+    return {
+      handled: eventName,
+      inserted,
+      ignoredReason: "match_boundary_not_shown",
+    };
   }
 
   if (eventName !== "goal.scored") {
