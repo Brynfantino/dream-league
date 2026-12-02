@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState, useEffectEvent } from "react";
 
 import type {
@@ -8,6 +9,7 @@ import type {
   FranchiseDaySummary,
   LiveStandingRow,
 } from "@/lib/matchday/live-standings";
+import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
 
 type FeedResponse = {
   ok: boolean;
@@ -361,49 +363,72 @@ function FranchiseRondels({
 
   return (
     <div className="relative mt-6">
-      <p className="mb-3 text-[0.65rem] uppercase tracking-[0.18em] text-pitch-300">
-        Game day franchises
-      </p>
-      <ul className="flex flex-wrap gap-3">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p className="text-[0.65rem] uppercase tracking-[0.18em] text-pitch-300">
+            Game day pulse
+          </p>
+          <p className="mt-1 text-sm text-pitch-200">
+            Crests gaining and losing points right now.
+          </p>
+        </div>
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-5">
         {franchises.map((franchise) => {
           const active =
             selectedTeam?.toUpperCase() === franchise.teamName.toUpperCase();
           const positive = franchise.pointsDelta > 0;
           const negative = franchise.pointsDelta < 0;
+          const crestUrl = teamBadgeUrlForTeamName(franchise.teamName);
           return (
             <li key={franchise.teamName}>
               <button
                 type="button"
                 onClick={() => onSelect(franchise.teamName)}
                 aria-pressed={active}
+                aria-label={`${franchise.teamName}, ${pointsDeltaLabel(franchise.pointsDelta)} points today`}
                 title={franchise.teamName}
-                className={`group flex w-[4.5rem] flex-col items-center gap-1.5 text-center transition ${
-                  active ? "opacity-100" : "opacity-90 hover:opacity-100"
+                className={`group flex w-[4.75rem] flex-col items-center gap-2 text-center transition ${
+                  active ? "opacity-100" : "opacity-95 hover:opacity-100"
                 }`}
               >
-                <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-full border-2 font-display text-sm tracking-wide transition ${
-                    active
-                      ? "border-[#f3e2c0] bg-[#f3e2c0] text-pitch-950"
-                      : positive
-                        ? "border-emerald-400/80 bg-pitch-800 text-emerald-200"
+                <span className="relative block">
+                  <span
+                    className={`relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-[3px] bg-pitch-100 shadow-[0_8px_18px_rgba(0,0,0,0.28)] transition ${
+                      active
+                        ? "border-[#f3e2c0] ring-2 ring-[#f3e2c0]/40"
+                        : positive
+                          ? "border-emerald-400"
+                          : negative
+                            ? "border-red-400"
+                            : "border-pitch-400"
+                    }`}
+                  >
+                    {crestUrl ? (
+                      <Image
+                        src={crestUrl}
+                        alt=""
+                        fill
+                        className="object-contain p-1.5"
+                        sizes="56px"
+                      />
+                    ) : (
+                      <span className="font-display text-sm tracking-wide text-pitch-800">
+                        {franchise.initials}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold tabular-nums shadow ${
+                      positive
+                        ? "bg-emerald-400 text-pitch-950"
                         : negative
-                          ? "border-red-400/80 bg-pitch-800 text-red-200"
-                          : "border-pitch-500 bg-pitch-800 text-pitch-100"
-                  }`}
-                >
-                  {franchise.initials}
-                </span>
-                <span
-                  className={`font-mono text-xs tabular-nums ${
-                    positive
-                      ? "text-emerald-300"
-                      : negative
-                        ? "text-red-300"
-                        : "text-pitch-300"
-                  }`}
-                >
-                  {pointsDeltaLabel(franchise.pointsDelta)}
+                          ? "bg-red-500 text-white"
+                          : "bg-pitch-500 text-pitch-50"
+                    }`}
+                  >
+                    {pointsDeltaLabel(franchise.pointsDelta)}
+                  </span>
                 </span>
               </button>
             </li>
@@ -421,13 +446,31 @@ function FranchiseDayPanel({
   franchise: FranchiseDaySummary;
   onClose: () => void;
 }) {
+  const crestUrl = teamBadgeUrlForTeamName(franchise.teamName);
+
   return (
     <section
       className="matchday-feed-item border-y border-pitch-300 bg-[#f7f4ec] px-5 py-5 sm:px-6"
       aria-label={`${franchise.teamName} game day summary`}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="flex min-w-0 items-start gap-4">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-pitch-300 bg-pitch-100">
+            {crestUrl ? (
+              <Image
+                src={crestUrl}
+                alt=""
+                fill
+                className="object-contain p-1.5"
+                sizes="64px"
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center font-display text-lg tracking-wide text-pitch-800">
+                {franchise.initials}
+              </span>
+            )}
+          </div>
+          <div className="min-w-0">
           <p className="text-[0.65rem] uppercase tracking-[0.18em] text-pitch-500">
             Game day summary
           </p>
@@ -451,6 +494,7 @@ function FranchiseDayPanel({
               {pointsDeltaLabel(franchise.pointsDelta)} pts today
             </span>
           </p>
+          </div>
         </div>
         <button
           type="button"
