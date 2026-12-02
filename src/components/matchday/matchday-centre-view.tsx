@@ -4,6 +4,7 @@ import { useEffect, useState, useEffectEvent } from "react";
 
 import type {
   EnrichedMatchdayEvent,
+  EventConsequence,
   LiveStandingRow,
 } from "@/lib/matchday/live-standings";
 
@@ -47,6 +48,21 @@ function formatTime(iso: string): string {
 function positionDeltaLabel(delta: number): string | null {
   if (delta === 0) return null;
   return delta > 0 ? `↑${delta}` : `↓${Math.abs(delta)}`;
+}
+
+function ordinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
 }
 
 export function MatchdayCentreView({
@@ -132,8 +148,8 @@ export function MatchdayCentreView({
               <span className="text-sm text-pitch-200">{data.seasonLabel}</span>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-pitch-100">
-              Who scored, who conceded, which franchise benefited — and how the
-              live table moved.
+              The hit of seeing your player score — then instantly what it means
+              for the franchise, table, and cup.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-4 sm:gap-6">
@@ -156,7 +172,7 @@ export function MatchdayCentreView({
         </p>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.9fr)] lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(17rem,0.85fr)] lg:items-start">
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -164,7 +180,7 @@ export function MatchdayCentreView({
                 Live feed
               </h2>
               <p className="mt-1 text-sm text-pitch-700">
-                Every Dream League event shows its table consequence.
+                Events first. Consequences explain them.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -200,8 +216,8 @@ export function MatchdayCentreView({
 
           {events.length === 0 ? (
             <p className="border-l-4 border-pitch-300 py-3 pl-4 text-sm text-pitch-700">
-              No Matchday events yet. When Goal API posts a Dream League–relevant
-              goal, it will land here with the standings impact beside it.
+              Waiting for the next Dream League goal. When one of your players
+              scores, their name lands here first.
             </p>
           ) : (
             <ol className="divide-y divide-pitch-200/80 border-y border-pitch-200/80">
@@ -218,8 +234,8 @@ export function MatchdayCentreView({
               Live standings
             </h2>
             <p className="mt-1 text-sm text-pitch-700">
-              Official baseline plus today’s Matchday goals — not written to the
-              league ledger yet.
+              The table those moments are moving — provisional until the
+              official ledger catches up.
             </p>
           </div>
           <LiveStandingsTable rows={standings} />
@@ -247,91 +263,128 @@ function FeedItem({
   event: EnrichedMatchdayEvent;
   index: number;
 }) {
-  const consequence = event.consequence;
+  const timeLabel = (
+    <time className="shrink-0 font-mono text-xs text-pitch-600">
+      {formatTime(event.occurred_at)}
+      {event.minute ? ` · ${event.minute}'` : ""}
+    </time>
+  );
+
+  if (event.event_type === "outfield_goal") {
+    return (
+      <li
+        className={`matchday-feed-item border-l-4 py-5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-[1.65rem] leading-none tracking-wide text-pitch-950 sm:text-[1.85rem]">
+            <span aria-hidden className="mr-2 text-[1.35rem] sm:text-[1.5rem]">
+              ⚽
+            </span>
+            {(event.player_name ?? "UNKNOWN").toUpperCase()}
+          </p>
+          {timeLabel}
+        </div>
+        {event.player_club ? (
+          <p className="mt-2 text-sm text-pitch-700">{event.player_club}</p>
+        ) : null}
+        {event.dream_league_team ? (
+          <p className="mt-1 font-display text-lg tracking-wide text-pitch-900">
+            {event.dream_league_team}{" "}
+            <span className="text-pitch-700">+1</span>
+          </p>
+        ) : null}
+        <EventImplication consequence={event.consequence} kind="gf" />
+      </li>
+    );
+  }
+
+  if (event.event_type === "gk_conceded") {
+    return (
+      <li
+        className={`matchday-feed-item border-l-4 py-5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-[1.65rem] leading-none tracking-wide text-pitch-950 sm:text-[1.85rem]">
+            <span aria-hidden className="mr-2 text-[1.35rem] sm:text-[1.5rem]">
+              ⚽
+            </span>
+            {(event.goalkeeper_club ?? "UNKNOWN CLUB").toUpperCase()}
+          </p>
+          {timeLabel}
+        </div>
+        <p className="mt-2 text-sm uppercase tracking-[0.14em] text-red-800">
+          Conceded
+        </p>
+        {event.dream_league_team ? (
+          <p className="mt-1 font-display text-lg tracking-wide text-pitch-900">
+            {event.dream_league_team}{" "}
+            <span className="text-red-800">−1</span>
+          </p>
+        ) : null}
+        <EventImplication consequence={event.consequence} kind="ga" />
+      </li>
+    );
+  }
 
   return (
     <li
-      className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+      className={`matchday-feed-item border-l-4 py-4 pl-4 pr-2 ${eventTone(event.event_type)}`}
       style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-base font-medium text-pitch-950">{event.headline}</p>
-        <time className="font-mono text-xs text-pitch-600">
-          {formatTime(event.occurred_at)}
-          {event.minute ? ` · ${event.minute}'` : ""}
-        </time>
+        <p className="font-display text-xl tracking-wide text-pitch-950">
+          {event.headline}
+        </p>
+        {timeLabel}
       </div>
-
-      {event.event_type === "outfield_goal" ||
-      event.event_type === "gk_conceded" ? (
-        <dl className="mt-2 grid gap-1 text-sm text-pitch-800 sm:grid-cols-2">
-          {event.event_type === "outfield_goal" ? (
-            <>
-              <div>
-                <dt className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-500">
-                  Scorer
-                </dt>
-                <dd className="font-medium">
-                  {event.player_name ?? "Unknown"}
-                  {event.player_club ? (
-                    <span className="font-normal text-pitch-600">
-                      {" "}
-                      · {event.player_club}
-                    </span>
-                  ) : null}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-500">
-                  Franchise
-                </dt>
-                <dd className="font-medium">
-                  {event.dream_league_team ?? "—"}
-                </dd>
-              </div>
-            </>
-          ) : (
-            <>
-              <div>
-                <dt className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-500">
-                  Conceded
-                </dt>
-                <dd className="font-medium">
-                  {event.goalkeeper_club ?? "Unknown club"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[0.65rem] uppercase tracking-[0.14em] text-pitch-500">
-                  Franchise
-                </dt>
-                <dd className="font-medium">
-                  {event.dream_league_team ?? "—"}
-                </dd>
-              </div>
-            </>
-          )}
-        </dl>
-      ) : event.detail ? (
+      {event.detail ? (
         <p className="mt-1 text-sm text-pitch-700">{event.detail}</p>
       ) : null}
-
-      {consequence ? (
-        <p
-          className={`mt-2 border-l-2 pl-3 text-sm font-medium ${
-            consequence.kind === "gf"
-              ? "border-pitch-600 text-pitch-800"
-              : "border-red-700 text-red-800"
-          }`}
-        >
-          {consequence.summary}
-        </p>
-      ) : event.event_type === "match_started" ||
-        event.event_type === "match_finished" ? (
-        <p className="mt-2 text-sm text-pitch-600">
-          No table change yet — waiting on Dream League goals.
-        </p>
-      ) : null}
+      <p className="mt-3 text-sm text-pitch-600">
+        No table change yet — waiting on Dream League goals.
+      </p>
     </li>
+  );
+}
+
+function EventImplication({
+  consequence,
+  kind,
+}: {
+  consequence: EventConsequence | null;
+  kind: "gf" | "ga";
+}) {
+  if (!consequence) {
+    return (
+      <p className="mt-4 text-sm text-pitch-600">
+        Standings impact unavailable for this franchise.
+      </p>
+    );
+  }
+
+  const climbed = consequence.positionAfter < consequence.positionBefore;
+  const dropped = consequence.positionAfter > consequence.positionBefore;
+  const arrow = climbed ? "↑" : dropped ? "↓" : "→";
+  const tone = kind === "gf" ? "text-pitch-800" : "text-red-900";
+
+  return (
+    <div className={`mt-4 space-y-0.5 text-sm ${tone}`}>
+      <p className="font-medium">
+        <span className="mr-1.5 font-mono" aria-hidden>
+          {arrow}
+        </span>
+        {consequence.teamName}
+      </p>
+      <p className="pl-5 tabular-nums text-pitch-700">
+        {ordinal(consequence.positionBefore)} →{" "}
+        {ordinal(consequence.positionAfter)}
+      </p>
+      <p className="pl-5 tabular-nums text-pitch-700">
+        {consequence.pointsBefore} → {consequence.pointsAfter} pts
+      </p>
+    </div>
   );
 }
 

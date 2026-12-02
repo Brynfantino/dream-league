@@ -15,7 +15,7 @@ export default function MatchdayCentrePage() {
           Matchday Centre
         </h1>
         <p className="text-base text-pitch-800">
-          Live Dream League goals and the provisional table they move.
+          Your players score first. The franchise, table, and cup follow.
         </p>
       </header>
 
