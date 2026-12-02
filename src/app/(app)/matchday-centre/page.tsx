@@ -41,9 +41,7 @@ async function MatchdayCentreContent() {
         1000 * 60 * 60 * 6,
   );
 
-  const allowSimulate =
-    process.env.MATCHDAY_ALLOW_SIMULATE === "1" ||
-    process.env.NODE_ENV === "development";
+  const allowSimulate = process.env.NODE_ENV === "development";
 
   return (
     <MatchdayCentreView

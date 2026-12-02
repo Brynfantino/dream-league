@@ -2,15 +2,11 @@ import { insertMatchdayEvent } from "@/lib/matchday/store";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
 
 /**
- * Local / preview helper: drop sample Dream League–relevant feed rows
- * without calling Goal API. Disabled unless MATCHDAY_ALLOW_SIMULATE=1
- * or NODE_ENV=development.
+ * Local-only helper: drop sample Dream League–relevant feed rows
+ * without calling Goal API. Hard-disabled outside development.
  */
 export async function POST(request: Request) {
-  const allowed =
-    process.env.MATCHDAY_ALLOW_SIMULATE === "1" ||
-    process.env.NODE_ENV === "development";
-  if (!allowed) {
+  if (process.env.NODE_ENV !== "development") {
     return Response.json({ ok: false, error: "simulate_disabled" }, { status: 403 });
   }
 

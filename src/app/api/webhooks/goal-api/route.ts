@@ -11,33 +11,27 @@ import {
 /**
  * Goal API webhook receiver.
  * Configure dashboard URL to: https://<host>/api/webhooks/goal-api
+ *
+ * Always requires GOAL_WEBHOOK_SECRET and a valid X-Goal-Signature.
  */
 export async function POST(request: Request) {
   const rawBody = await request.text();
   const secret = webhookSecretFromEnv();
-  const skipVerify =
-    process.env.MATCHDAY_SKIP_WEBHOOK_VERIFY === "1" ||
-    process.env.NODE_ENV === "development";
 
-  if (!secret && !skipVerify) {
+  if (!secret) {
     return Response.json(
       { ok: false, error: "webhook_secret_unconfigured" },
       { status: 503 },
     );
   }
 
-  if (secret) {
-    const verified = verifyGoalWebhookSignature({
-      rawBody,
-      signatureHeader: request.headers.get("x-goal-signature"),
-      secret,
-    });
-    if (!verified.ok) {
-      return Response.json(
-        { ok: false, error: verified.reason },
-        { status: 401 },
-      );
-    }
+  const verified = verifyGoalWebhookSignature({
+    rawBody,
+    signatureHeader: request.headers.get("x-goal-signature"),
+    secret,
+  });
+  if (!verified.ok) {
+    return Response.json({ ok: false, error: verified.reason }, { status: 401 });
   }
 
   let payload: GoalApiWebhookPayload;
@@ -47,8 +41,6 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
 
-  // Acknowledge quickly; Goal API times out ~8s and retries on non-2xx.
-  // Processing continues in this invocation after we have the body.
   try {
     const result = await ingestGoalApiWebhook(payload, {
       apiKey: goalApiKeyFromEnv(),
