@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { InsightsView } from "@/components/history/insights-view";
 import { loadInsights } from "@/lib/league/load-insights";
@@ -19,10 +20,7 @@ async function InsightsContent() {
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load insights.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }

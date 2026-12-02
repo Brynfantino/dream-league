@@ -68,6 +68,58 @@ body {
   animation: trophy-gleam 4.5s ease-in-out infinite;
 }
 
+@keyframes matchday-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes matchday-feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-matchday-pulse {
+  animation: matchday-pulse 1.6s ease-in-out infinite;
+}
+
+.matchday-feed-item {
+  animation: matchday-feed-in 0.45s ease-out both;
+}
+
+@keyframes matchday-standing-flash {
+  from {
+    background-color: rgba(156, 188, 143, 0.45);
+  }
+  to {
+    background-color: rgba(156, 188, 143, 0.18);
+  }
+}
+
+.matchday-standing-flash {
+  animation: matchday-standing-flash 1.1s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-matchday-pulse,
+  .matchday-feed-item,
+  .matchday-standing-flash {
+    animation: none;
+  }
+}
+
 .cabinet-panel {
   animation: cabinet-rise 0.7s ease-out both;
 }

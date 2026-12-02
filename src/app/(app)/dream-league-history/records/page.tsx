@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { RecordsView } from "@/components/history/records-view";
 import { loadRecords } from "@/lib/league/load-records";
@@ -26,10 +27,7 @@ async function RecordsContent() {
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load records.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }

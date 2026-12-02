@@ -1,0 +1,28 @@
+{
+  "label": "Demo cup weekend (Matchday Centre UX)",
+  "active": true,
+  "ties": [
+    {
+      "id": "demo-qf1",
+      "roundLabel": "Quarter Final",
+      "slotLabel": "QF1",
+      "homeTeam": "WENGER BOYS",
+      "awayTeam": "SPORTING HOOF"
+    },
+    {
+      "id": "demo-qf2",
+      "roundLabel": "Quarter Final",
+      "slotLabel": "QF2",
+      "homeTeam": "DURHAM DYNAMO",
+      "awayTeam": "LE HARPRE"
+    },
+    {
+      "id": "demo-sf1",
+      "roundLabel": "Semi Final",
+      "slotLabel": "SF1",
+      "homeTeam": "ERIMUS",
+      "awayTeam": "SHEFSPANYOL",
+      "active": false
+    }
+  ]
+}

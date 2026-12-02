@@ -1,6 +1,6 @@
 /**
  * Supabase clients for public reads (and future auth / admin writes).
- * Requires NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY.
+ * Requires SUPABASE_URL + SUPABASE_ANON_KEY (or NEXT_PUBLIC_* locally).
  */
 export { createClient as createBrowserClient } from "./client";
 export { createClient as createServerClient } from "./server";

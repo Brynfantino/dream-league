@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { TransferCentreView } from "@/components/transfer/transfer-centre-view";
 import { loadTransferCentre } from "@/lib/league/load-transfer-centre";
@@ -33,10 +34,7 @@ async function TransferCentreContent() {
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load transfers.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }

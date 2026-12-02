@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { TeamDetailView } from "@/components/team/team-detail-view";
 import { TeamPicker } from "@/components/team/team-picker";
@@ -43,10 +44,7 @@ async function TeamPageContent({
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load teams.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }

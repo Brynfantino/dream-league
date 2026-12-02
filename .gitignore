@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# GOAL API spike dry-run outputs
+/scripts/goal-api-spike/out/
+
 # production
 /build
 

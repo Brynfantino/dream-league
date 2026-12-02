@@ -11,6 +11,7 @@ export type NavItem = {
 export const primaryNav: NavItem[] = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/league-table", label: "League Table" },
+  { href: "/matchday-centre", label: "Matchday Centre" },
   { href: "/team-page", label: "Team Page" },
   { href: "/player-directory", label: "Player Directory" },
   { href: "/transfer-centre", label: "Transfer Centre" },

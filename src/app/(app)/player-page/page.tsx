@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { PlayerProfileView } from "@/components/player/player-profile-view";
 import { loadPlayerPage } from "@/lib/league/load-player-page";
@@ -51,10 +52,7 @@ async function PlayerPageContent({
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load player profiles.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }

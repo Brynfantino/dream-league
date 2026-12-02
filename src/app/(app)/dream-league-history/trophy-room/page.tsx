@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { TrophyRoomView } from "@/components/trophy/trophy-room-view";
 import { loadTrophyRoom } from "@/lib/league/load-trophy-room";
@@ -30,10 +31,7 @@ async function TrophyRoomContent() {
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load the Trophy Room.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }
