@@ -1,7 +1,11 @@
 import { buildLiveMatchdayView } from "@/lib/matchday/live-standings";
 import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
-import { listMatchdayEvents, matchdayEventCounts } from "@/lib/matchday/store";
+import {
+  isMatchdayLive,
+  listMatchdayEvents,
+  matchdayEventCounts,
+} from "@/lib/matchday/store";
 
 export async function GET() {
   const ownership = loadMatchdayOwnership();
@@ -14,12 +18,7 @@ export async function GET() {
   const { liveStandings, enrichedEvents, franchiseDays, topMovers } =
     buildLiveMatchdayView(baseline.rows, events);
 
-  const latestKickoff = events.find((e) => e.event_type === "match_started");
-  const isLiveHint = Boolean(
-    latestKickoff &&
-      Date.now() - new Date(latestKickoff.occurred_at).getTime() <
-        1000 * 60 * 60 * 6,
-  );
+  const isLiveHint = isMatchdayLive(events);
 
   return Response.json({
     ok: true,

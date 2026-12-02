@@ -5,7 +5,11 @@ import { MatchdayCentreView } from "@/components/matchday/matchday-centre-view";
 import { buildLiveMatchdayView } from "@/lib/matchday/live-standings";
 import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
-import { listMatchdayEvents, matchdayEventCounts } from "@/lib/matchday/store";
+import {
+  isMatchdayLive,
+  listMatchdayEvents,
+  matchdayEventCounts,
+} from "@/lib/matchday/store";
 
 export default function MatchdayCentrePage() {
   return (
@@ -40,12 +44,7 @@ async function MatchdayCentreContent() {
   const { liveStandings, enrichedEvents, franchiseDays, topMovers } =
     buildLiveMatchdayView(baseline.rows, events);
 
-  const latestKickoff = events.find((e) => e.event_type === "match_started");
-  const live = Boolean(
-    latestKickoff &&
-      Date.now() - new Date(latestKickoff.occurred_at).getTime() <
-        1000 * 60 * 60 * 6,
-  );
+  const live = isMatchdayLive(events);
 
   const allowSimulate = process.env.NODE_ENV === "development";
 

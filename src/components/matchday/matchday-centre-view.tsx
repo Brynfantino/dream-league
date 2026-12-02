@@ -32,10 +32,6 @@ function eventTone(type: EnrichedMatchdayEvent["event_type"]): string {
       return "border-l-red-700";
     case "cup_update":
       return "border-l-amber-500";
-    case "match_started":
-      return "border-l-amber-600";
-    case "match_finished":
-      return "border-l-pitch-800";
     default:
       return "border-l-pitch-300";
   }
