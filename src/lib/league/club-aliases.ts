@@ -53,6 +53,11 @@ const CLUB_ALIASES: Record<string, string> = {
   OXFORD: "OXFORD",
   "OXFORD UTD": "OXFORD",
 
+  // Cambridge United — short form dominates Dream League seeds
+  CAMBRIDGE: "CAMBRIDGE",
+  "CAMBRIDGE UTD": "CAMBRIDGE",
+  "CAMBRIDGE UNITED": "CAMBRIDGE",
+
   // Queens Park Rangers
   QPR: "QPR",
   "QUEENS PARK RANGERS": "QPR",
