@@ -273,12 +273,12 @@ function FeedItem({
   if (event.event_type === "outfield_goal") {
     return (
       <li
-        className={`matchday-feed-item border-l-4 py-5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
         style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="font-display text-[1.65rem] leading-none tracking-wide text-pitch-950 sm:text-[1.85rem]">
-            <span aria-hidden className="mr-2 text-[1.35rem] sm:text-[1.5rem]">
+          <p className="font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem]">
+            <span aria-hidden className="mr-2 text-[1.25rem] sm:text-[1.4rem]">
               ⚽
             </span>
             {(event.player_name ?? "UNKNOWN").toUpperCase()}
@@ -286,10 +286,10 @@ function FeedItem({
           {timeLabel}
         </div>
         {event.player_club ? (
-          <p className="mt-2 text-sm text-pitch-700">{event.player_club}</p>
+          <p className="mt-1.5 text-sm text-pitch-700">{event.player_club}</p>
         ) : null}
         {event.dream_league_team ? (
-          <p className="mt-1 font-display text-lg tracking-wide text-pitch-900">
+          <p className="mt-0.5 font-display text-lg tracking-wide text-pitch-900">
             {event.dream_league_team}{" "}
             <span className="text-pitch-700">+1</span>
           </p>
@@ -302,27 +302,28 @@ function FeedItem({
   if (event.event_type === "gk_conceded") {
     return (
       <li
-        className={`matchday-feed-item border-l-4 py-5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
         style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="font-display text-[1.65rem] leading-none tracking-wide text-pitch-950 sm:text-[1.85rem]">
-            <span aria-hidden className="mr-2 text-[1.35rem] sm:text-[1.5rem]">
-              ⚽
+          <p className="font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem]">
+            <span aria-hidden className="mr-2 text-[1.25rem] sm:text-[1.4rem]">
+              🧤
             </span>
             {(event.goalkeeper_club ?? "UNKNOWN CLUB").toUpperCase()}
           </p>
           {timeLabel}
         </div>
-        <p className="mt-2 text-sm uppercase tracking-[0.14em] text-red-800">
-          Conceded
-        </p>
         {event.dream_league_team ? (
-          <p className="mt-1 font-display text-lg tracking-wide text-pitch-900">
+          <p className="mt-1.5 font-display text-lg tracking-wide text-pitch-900">
             {event.dream_league_team}{" "}
             <span className="text-red-800">−1</span>
           </p>
-        ) : null}
+        ) : (
+          <p className="mt-1.5 text-sm uppercase tracking-[0.14em] text-red-800">
+            Conceded
+          </p>
+        )}
         <EventImplication consequence={event.consequence} kind="ga" />
       </li>
     );
@@ -330,7 +331,7 @@ function FeedItem({
 
   return (
     <li
-      className={`matchday-feed-item border-l-4 py-4 pl-4 pr-2 ${eventTone(event.event_type)}`}
+      className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
       style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -358,7 +359,7 @@ function EventImplication({
 }) {
   if (!consequence) {
     return (
-      <p className="mt-4 text-sm text-pitch-600">
+      <p className="mt-2 text-sm text-pitch-600">
         Standings impact unavailable for this franchise.
       </p>
     );
@@ -367,24 +368,19 @@ function EventImplication({
   const climbed = consequence.positionAfter < consequence.positionBefore;
   const dropped = consequence.positionAfter > consequence.positionBefore;
   const arrow = climbed ? "↑" : dropped ? "↓" : "→";
-  const tone = kind === "gf" ? "text-pitch-800" : "text-red-900";
+  const tone = kind === "gf" ? "text-pitch-700" : "text-red-800";
 
+  // Franchise is already named in the hero (+1 / −1). Only explain movement.
   return (
-    <div className={`mt-4 space-y-0.5 text-sm ${tone}`}>
-      <p className="font-medium">
-        <span className="mr-1.5 font-mono" aria-hidden>
-          {arrow}
-        </span>
-        {consequence.teamName}
-      </p>
-      <p className="pl-5 tabular-nums text-pitch-700">
-        {ordinal(consequence.positionBefore)} →{" "}
-        {ordinal(consequence.positionAfter)}
-      </p>
-      <p className="pl-5 tabular-nums text-pitch-700">
-        {consequence.pointsBefore} → {consequence.pointsAfter} pts
-      </p>
-    </div>
+    <p className={`mt-2 text-sm tabular-nums ${tone}`}>
+      <span className="mr-1.5 font-mono" aria-hidden>
+        {arrow}
+      </span>
+      {ordinal(consequence.positionBefore)} →{" "}
+      {ordinal(consequence.positionAfter)}
+      <span className="mx-1.5 text-pitch-400">·</span>
+      {consequence.pointsBefore} → {consequence.pointsAfter} pts
+    </p>
   );
 }
 
