@@ -23,7 +23,7 @@ export default async function PlatformAdministrationPage() {
 
   if (!supabase) {
     loadNote =
-      "Supabase is not configured. Platform cup actions will be unavailable until the database is connected.";
+      "Supabase is not connected. Add SUPABASE_URL and SUPABASE_ANON_KEY app secrets, then republish.";
   } else {
     const { data: seasonRaw } = await supabase
       .from("seasons")

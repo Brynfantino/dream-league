@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { AllTimeTable } from "@/components/league/all-time-table";
 import { loadAllTimeTable } from "@/lib/league/load-all-time-table";
@@ -34,10 +35,7 @@ async function AllTimeTableContent() {
   if (result.status === "unconfigured") {
     return (
       <p className="text-sm text-pitch-700">
-        Supabase is not configured. Set{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        to load the all-time table.
+        {SUPABASE_UNCONFIGURED_HINT}
       </p>
     );
   }
