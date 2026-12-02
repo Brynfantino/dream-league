@@ -99,9 +99,23 @@ body {
   animation: matchday-feed-in 0.45s ease-out both;
 }
 
+@keyframes matchday-standing-flash {
+  from {
+    background-color: rgba(156, 188, 143, 0.45);
+  }
+  to {
+    background-color: rgba(156, 188, 143, 0.18);
+  }
+}
+
+.matchday-standing-flash {
+  animation: matchday-standing-flash 1.1s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-matchday-pulse,
-  .matchday-feed-item {
+  .matchday-feed-item,
+  .matchday-standing-flash {
     animation: none;
   }
 }

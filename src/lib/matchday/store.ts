@@ -181,3 +181,12 @@ export async function matchdayEventCounts(): Promise<{
     conceded: Number(row.conceded),
   };
 }
+
+/** Dev/UX helper — wipe the live feed so sample scenarios start clean. */
+export async function clearMatchdayEvents(): Promise<number> {
+  const before = await sql<{ count: string }>(
+    `select count(*)::text as count from matchday_live_events`,
+  );
+  await sql(`delete from matchday_live_events`);
+  return Number(before[0]?.count ?? 0);
+}

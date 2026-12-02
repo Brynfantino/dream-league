@@ -2,19 +2,20 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MatchdayCentreView } from "@/components/matchday/matchday-centre-view";
+import { buildLiveMatchdayView } from "@/lib/matchday/live-standings";
+import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
 import { listMatchdayEvents, matchdayEventCounts } from "@/lib/matchday/store";
 
 export default function MatchdayCentrePage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="space-y-2">
         <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
           Matchday Centre
         </h1>
         <p className="text-base text-pitch-800">
-          Central hub for live Dream League goals scored and conceded on game
-          day.
+          Live Dream League goals and the provisional table they move.
         </p>
       </header>
 
@@ -30,10 +31,17 @@ export default function MatchdayCentrePage() {
 async function MatchdayCentreContent() {
   await connection();
   const ownership = loadMatchdayOwnership();
-  const [events, counts] = await Promise.all([
+  const [events, counts, baseline] = await Promise.all([
     listMatchdayEvents(100),
     matchdayEventCounts(),
+    loadMatchdayBaselineStandings(),
   ]);
+
+  const { liveStandings, enrichedEvents } = buildLiveMatchdayView(
+    baseline.rows,
+    events,
+  );
+
   const latestKickoff = events.find((e) => e.event_type === "match_started");
   const live = Boolean(
     latestKickoff &&
@@ -55,7 +63,9 @@ async function MatchdayCentreContent() {
         },
         counts,
         live,
-        events,
+        baselineSource: baseline.source,
+        events: enrichedEvents,
+        standings: liveStandings,
       }}
     />
   );

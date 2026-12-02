@@ -1,12 +1,20 @@
-import { listMatchdayEvents, matchdayEventCounts } from "@/lib/matchday/store";
+import { buildLiveMatchdayView } from "@/lib/matchday/live-standings";
+import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
+import { listMatchdayEvents, matchdayEventCounts } from "@/lib/matchday/store";
 
 export async function GET() {
   const ownership = loadMatchdayOwnership();
-  const [events, counts] = await Promise.all([
+  const [events, counts, baseline] = await Promise.all([
     listMatchdayEvents(100),
     matchdayEventCounts(),
+    loadMatchdayBaselineStandings(),
   ]);
+
+  const { liveStandings, enrichedEvents } = buildLiveMatchdayView(
+    baseline.rows,
+    events,
+  );
 
   const latestKickoff = events.find((e) => e.event_type === "match_started");
   const isLiveHint = Boolean(
@@ -24,6 +32,8 @@ export async function GET() {
     },
     counts,
     live: isLiveHint,
-    events,
+    baselineSource: baseline.source,
+    events: enrichedEvents,
+    standings: liveStandings,
   });
 }
