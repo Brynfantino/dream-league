@@ -1,10 +1,10 @@
 # GOAL API → Dream League scorer mapping spike
 
-Free plan: **1,000 requests/day**, 1 API key, no card. Paid from **$19/mo** (10k/day + webhooks).
+Free plan: **1,000 requests/day**, 1 API key, **1 webhook endpoint**, follow 25 live matches. Product Matchday Centre lives at `/matchday-centre` with ingest at `POST /api/webhooks/goal-api`.
 
 ## Secret
 
-Add **`GOAL_API_KEY`** as a Cloud Agent environment secret (dashboard key after GitHub signup). Do not paste into chat. The script also accepts injected `Dream_League_Goals` when that is the secret name.
+Add **`GOAL_API_KEY`** as a Cloud Agent environment secret (dashboard key after GitHub signup). Do not paste into chat. The script also accepts injected `Dream_League_Goals` when that is the secret name. For webhooks also set **`GOAL_WEBHOOK_SECRET`** (shown once when the endpoint is created).
 
 ## Run
 

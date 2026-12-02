@@ -20,9 +20,11 @@ const CLUB_ALIASES: Record<string, string> = {
   "SHEFFIELD UTD": "SHEFFIELD UNITED",
   "SHEFFIELD UNITED": "SHEFFIELD UNITED",
 
-  // Nottingham Forest
+  // Nottingham Forest — Goal API often shortens to "Nottingham"
   "NOTTIGNHAM FOREST": "NOTTINGHAM FOREST",
   "NOTTINGHAM FOREST": "NOTTINGHAM FOREST",
+  NOTTINGHAM: "NOTTINGHAM FOREST",
+  "NOTT'M FOREST": "NOTTINGHAM FOREST",
 
   // West Bromwich Albion
   "WEST BROM": "WEST BROMWICH ALBION",
@@ -57,6 +59,10 @@ const CLUB_ALIASES: Record<string, string> = {
   CAMBRIDGE: "CAMBRIDGE",
   "CAMBRIDGE UTD": "CAMBRIDGE",
   "CAMBRIDGE UNITED": "CAMBRIDGE",
+
+  // Sheffield Wednesday
+  "SHEFFIELD WEDNESDAY": "SHEFFIELD WEDNESDAY",
+  "SHEFFIELD WED": "SHEFFIELD WEDNESDAY",
 
   // Queens Park Rangers
   QPR: "QPR",
