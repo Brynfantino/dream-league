@@ -68,8 +68,13 @@ export function loadDemoCupTies(
   }
 }
 
-/** Active cup ties for Matchday implications (demo seed for now). */
+/**
+ * Active cup ties for Matchday implications.
+ * Demo seed is development-only so production live tests stay league-clean
+ * until official cup-weekend wiring is connected.
+ */
 export function loadActiveCupTies(): ActiveCupTie[] {
+  if (process.env.NODE_ENV !== "development") return [];
   return loadDemoCupTies();
 }
 

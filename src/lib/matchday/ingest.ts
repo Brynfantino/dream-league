@@ -1,9 +1,11 @@
 import { emitCupUpdatesForEvent } from "./emit-cup-updates";
 import {
-  eventLooksLikeGoal,
   eventMinute,
+  eventScorerName,
   eventSide,
   fetchFixtureEvents,
+  pickGoalForWebhook,
+  stableGoalMomentId,
   type GoalApiEventRow,
 } from "./goal-api";
 import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
@@ -35,12 +37,6 @@ function scoreLabel(data: Record<string, unknown>): string | null {
     if (home != null && away != null) return `${home}-${away}`;
   }
   return null;
-}
-
-function pickLatestGoal(events: GoalApiEventRow[]): GoalApiEventRow | null {
-  const goals = events.filter(eventLooksLikeGoal);
-  if (goals.length === 0) return null;
-  return goals[goals.length - 1] ?? null;
 }
 
 export type IngestResult = {
@@ -135,7 +131,7 @@ export async function ingestGoalApiWebhook(
   }
 
   const events = await fetchFixtureEvents(fixtureId, apiKey);
-  const goalRow = pickLatestGoal(events);
+  const goalRow = pickGoalForWebhook(events, data);
   if (!goalRow) {
     return {
       handled: eventName,
@@ -153,28 +149,25 @@ export async function ingestGoalApiWebhook(
     };
   }
 
-  const scorerName =
-    side === "home"
-      ? String(goalRow.homeScorer ?? "")
-      : String(goalRow.awayScorer ?? "");
+  const scorerName = eventScorerName(goalRow);
   const scorerTeam = side === "home" ? home : away;
   const concededBy = side === "home" ? away : home;
   const minute = eventMinute(goalRow);
-  const providerEventId =
-    goalRow.id != null
-      ? String(goalRow.id)
-      : providerBase
-        ? `${providerBase}:${minute}:${scorerName}`
-        : null;
+  // Logical moment key — survives Goal API rewriting the same goal under a
+  // new row id (assist added, correction, retry).
+  const momentId = stableGoalMomentId({
+    fixtureId,
+    minute,
+    scorerName,
+    side,
+  });
 
   const outfield = scorerName
     ? matchOutfieldScorer(scorerName, scorerTeam, ownership)
     : null;
   if (outfield) {
     const result = await insertMatchdayEvent({
-      providerEventId: providerEventId
-        ? `${providerEventId}:outfield`
-        : null,
+      providerEventId: `${momentId}:outfield`,
       eventType: "outfield_goal",
       occurredOn,
       minute,
@@ -200,9 +193,7 @@ export async function ingestGoalApiWebhook(
     : null;
   if (conceded) {
     const result = await insertMatchdayEvent({
-      providerEventId: providerEventId
-        ? `${providerEventId}:conceded`
-        : null,
+      providerEventId: `${momentId}:conceded`,
       eventType: "gk_conceded",
       occurredOn,
       minute,
