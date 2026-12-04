@@ -1,8 +1,26 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { LoginForm } from "@/components/auth/login-form";
+import { getSessionUser } from "@/lib/supabase/auth";
+import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const session = await getSessionUser();
+  if (session) {
+    redirect("/account-settings");
+  }
+
+  const params = await searchParams;
+  const initialError =
+    typeof params.error === "string" && params.error.length > 0
+      ? params.error
+      : null;
+
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b border-pitch-700 bg-pitch-900 px-4 py-4 text-pitch-50 sm:px-6">
@@ -19,9 +37,18 @@ export default function LoginPage() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
-        <PlaceholderPage
-          title="Sign in"
-          description="Auth UI will connect to Supabase later. Env placeholders live in .env.example."
+        <div className="mb-8 space-y-2">
+          <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
+            Sign in
+          </h1>
+          <p className="max-w-xl text-base text-pitch-800">
+            Sign in to manage your profile. League tables and Matchday stay
+            public — roles and team linking come in Phase 2.
+          </p>
+        </div>
+        <LoginForm
+          configured={hasPublicSupabaseEnv()}
+          initialError={initialError}
         />
       </main>
     </div>

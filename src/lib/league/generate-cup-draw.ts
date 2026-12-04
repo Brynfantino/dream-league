@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 
 import { generateDraw, planRounds } from "@/lib/league/cup-engine";
 import type { CupEntrantRef, CupWeekendInput } from "@/lib/league/cup-shared";
+import { requireRole } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { UserRole } from "@/types/database";
+
+type SupabaseServer = NonNullable<Awaited<ReturnType<typeof createClient>>>;
 
 export type PlatformWeekendSaveResult =
   | { ok: true; warnings: string[] }
@@ -38,35 +40,6 @@ export type CupWeekendInputRow = {
   sort_order: number;
 };
 
-type SupabaseServer = NonNullable<Awaited<ReturnType<typeof createClient>>>;
-
-async function requireRole(
-  supabase: SupabaseServer,
-  allowed: UserRole[],
-  unauthorizedMessage: string,
-): Promise<{ ok: true; userId: string } | { ok: false; error: string }> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return { ok: false, error: unauthorizedMessage };
-  }
-
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (error) return { ok: false, error: error.message };
-
-  const role = (profile as { role: UserRole } | null)?.role;
-  if (!role || !allowed.includes(role)) {
-    return { ok: false, error: unauthorizedMessage };
-  }
-
-  return { ok: true, userId: user.id };
-}
-
 /**
  * Platform Administration: save the global cup weekend calendar only.
  * Does not generate a bracket — that is Conduct Official Cup Draw.
@@ -86,15 +59,12 @@ export async function savePlatformCupWeekendsAction(
     }
   }
 
-  const supabase = await createClient();
-  if (!supabase) return { ok: false, error: "Supabase is not configured." };
-
   const auth = await requireRole(
-    supabase,
     ["platform_admin"],
     "Sign in as a platform administrator to configure cup weekends.",
   );
   if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const { data: seasonRaw, error: seasonError } = await supabase
     .from("seasons")
@@ -153,15 +123,12 @@ export async function savePlatformCupWeekendsAction(
  * active season. Persists the bracket permanently with draw metadata.
  */
 export async function conductOfficialCupDrawAction(): Promise<OfficialCupDrawResult> {
-  const supabase = await createClient();
-  if (!supabase) return { ok: false, error: "Supabase is not configured." };
-
   const auth = await requireRole(
-    supabase,
     ["platform_admin"],
     "Only a Platform Administrator can conduct the official cup draw.",
   );
   if (!auth.ok) return auth;
+  const { supabase } = auth;
 
   const { data: seasonRaw, error: seasonError } = await supabase
     .from("seasons")
@@ -238,7 +205,7 @@ export async function conductOfficialCupDrawAction(): Promise<OfficialCupDrawRes
     supabase,
     seasonId,
     competitionId,
-    auth.userId,
+    auth.user.id,
   );
 }
 

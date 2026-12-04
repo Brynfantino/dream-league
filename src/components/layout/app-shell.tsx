@@ -4,13 +4,18 @@ import { useState } from "react";
 
 import { SideNav } from "@/components/layout/side-nav";
 import { TopNav } from "@/components/layout/top-nav";
+import type { SessionUser } from "@/lib/supabase/auth";
 
 export function AppShell({
   children,
   search,
+  sessionUser = null,
+  displayName = null,
 }: {
   children: React.ReactNode;
   search?: React.ReactNode;
+  sessionUser?: SessionUser | null;
+  displayName?: string | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -39,7 +44,12 @@ export function AppShell({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopNav onMenuClick={() => setMobileOpen(true)} search={search} />
+        <TopNav
+          onMenuClick={() => setMobileOpen(true)}
+          search={search}
+          sessionUser={sessionUser}
+          displayName={displayName}
+        />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
           {children}
         </main>
