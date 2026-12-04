@@ -1,5 +1,22 @@
 -- Phase 2: commissioner / platform-admin manager linking.
 -- RLS still gates writes; GRANT alone is not enough.
+-- Ensure platform_admin helpers exist even if earlier cup migrations
+-- were not applied to this remote yet.
+
+alter type public.user_role add value if not exists 'platform_admin';
+
+create or replace function public.is_platform_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role::text = 'platform_admin'
+  );
+$$;
 
 grant update on table public.team_managers to authenticated;
 
