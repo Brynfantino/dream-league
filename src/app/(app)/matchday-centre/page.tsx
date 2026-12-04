@@ -2,7 +2,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MatchdayCentreView } from "@/components/matchday/matchday-centre-view";
-import { buildLiveMatchdayView } from "@/lib/matchday/live-standings";
+import {
+  buildLiveMatchdayView,
+  toPublicEnrichedEvents,
+} from "@/lib/matchday/live-standings";
 import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
 import {
@@ -61,7 +64,7 @@ async function MatchdayCentreContent() {
         counts,
         live,
         baselineSource: baseline.source,
-        events: enrichedEvents,
+        events: toPublicEnrichedEvents(enrichedEvents),
         standings: liveStandings,
         franchiseDays,
         topMovers,
