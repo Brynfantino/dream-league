@@ -49,6 +49,7 @@ export async function POST(request: Request) {
       ok: true,
       handled: result.handled,
       inserted: result.inserted.length,
+      removed: result.removed.length,
       ignoredReason: result.ignoredReason ?? null,
     });
   } catch (error) {

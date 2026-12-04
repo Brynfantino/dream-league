@@ -94,4 +94,45 @@ assert.equal(topMovers[0]?.teamName, "CHARLIE");
 assert.equal(topMovers[0]?.pointsDelta, 1);
 assert.equal(topMovers[0]?.scorers[0]?.playerName, "Test Player");
 
+const overturned = buildLiveMatchdayView(baseline, [
+  event({
+    id: "g2",
+    event_type: "outfield_goal",
+    occurred_at: "2026-12-02T13:00:00.000Z",
+    dream_league_team: "CHARLIE",
+    player_name: "Ruled Out",
+    headline: "Ruled Out scores for CHARLIE",
+  }),
+  event({
+    id: "d2",
+    event_type: "goal_disallowed",
+    occurred_at: "2026-12-02T13:01:00.000Z",
+    dream_league_team: "CHARLIE",
+    headline: "GOAL DISALLOWED",
+    raw_json: JSON.stringify({
+      disallowed: {
+        overturnedEventId: "g2",
+        overturnedEventType: "outfield_goal",
+        momentId: "goal:demo:home:13:ruled out",
+      },
+    }),
+  }),
+]);
+
+const charlieAfterVar = overturned.liveStandings.find(
+  (r) => r.team_name === "CHARLIE",
+);
+assert.ok(charlieAfterVar);
+assert.equal(charlieAfterVar.goals_for, 7);
+assert.equal(charlieAfterVar.pointsDelta, 0);
+assert.equal(
+  overturned.enrichedEvents.find((e) => e.id === "g2")?.overturned,
+  true,
+);
+assert.equal(
+  overturned.enrichedEvents.find((e) => e.id === "d2")?.consequence?.kind,
+  "gf_reversed",
+);
+assert.equal(overturned.franchiseDays[0]?.goalsFor ?? 0, 0);
+
 console.log("live-standings.test.ts: ok");

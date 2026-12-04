@@ -168,10 +168,12 @@ export function isMatchdayLive(
   events: MatchdayLiveEvent[],
   withinMs = 1000 * 60 * 60 * 6,
 ): boolean {
-  const latest = events.find((event) =>
-    event.event_type === "outfield_goal" ||
-    event.event_type === "gk_conceded" ||
-    event.event_type === "cup_update",
+  const latest = events.find(
+    (event) =>
+      event.event_type === "outfield_goal" ||
+      event.event_type === "gk_conceded" ||
+      event.event_type === "cup_update" ||
+      event.event_type === "goal_disallowed",
   );
   if (!latest) return false;
   return Date.now() - new Date(latest.occurred_at).getTime() < withinMs;
@@ -204,4 +206,32 @@ export async function clearMatchdayEvents(): Promise<number> {
   );
   await sql(`delete from matchday_live_events`);
   return Number(before[0]?.count ?? 0);
+}
+
+export async function listMatchdayEventsForFixture(
+  fixtureId: string,
+): Promise<MatchdayLiveEvent[]> {
+  const rows = await sql(
+    `select * from matchday_live_events
+     where source_fixture_id = $1
+     order by occurred_at asc, created_at asc`,
+    [fixtureId],
+  );
+  return rows.map(rowToEvent);
+}
+
+/** Delete Matchday rows by id. Returns the deleted events (pre-delete). */
+export async function deleteMatchdayEventsByIds(
+  ids: string[],
+): Promise<MatchdayLiveEvent[]> {
+  if (ids.length === 0) return [];
+  const existing = await sql(
+    `select * from matchday_live_events where id = any($1::text[])`,
+    [ids],
+  );
+  if (existing.length === 0) return [];
+  await sql(`delete from matchday_live_events where id = any($1::text[])`, [
+    ids,
+  ]);
+  return existing.map(rowToEvent);
 }

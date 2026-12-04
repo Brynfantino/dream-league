@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { indexOverturnedScoringIds } from "./disallowed";
 import type { MatchdayLiveEvent } from "./types";
 
 export type ActiveCupTie = {
@@ -92,12 +93,14 @@ function netForTeam(
   teamName: string,
   events: MatchdayLiveEvent[],
 ): { gf: number; ga: number; net: number } {
+  const overturnedIds = indexOverturnedScoringIds(events);
   let gf = 0;
   let ga = 0;
   for (const event of events) {
     if (!event.dream_league_team || !sameTeam(event.dream_league_team, teamName)) {
       continue;
     }
+    if (overturnedIds.has(event.id)) continue;
     if (event.event_type === "outfield_goal") gf += 1;
     if (event.event_type === "gk_conceded") ga += 1;
   }

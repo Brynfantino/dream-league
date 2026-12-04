@@ -9,6 +9,7 @@ import {
 } from "./goal-api";
 import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
 import { loadMatchdayOwnership } from "./ownership";
+import { reconcileFixtureMatchdayEvents } from "./reconcile-fixture";
 import { insertMatchdayEvent } from "./store";
 import type { MatchdayLiveEvent } from "./types";
 
@@ -31,6 +32,7 @@ function teamName(value: unknown): string {
 export type IngestResult = {
   handled: string;
   inserted: MatchdayLiveEvent[];
+  removed: MatchdayLiveEvent[];
   ignoredReason?: string;
 };
 
@@ -57,9 +59,14 @@ export async function ingestGoalApiWebhook(
       ? data.leagueName
       : typeof data.league === "string"
         ? data.league
-        : null;
+        : data.league &&
+            typeof data.league === "object" &&
+            "name" in data.league
+          ? String((data.league as { name?: unknown }).name ?? "") || null
+          : null;
   const occurredOn = new Date().toISOString().slice(0, 10);
   const inserted: MatchdayLiveEvent[] = [];
+  const removed: MatchdayLiveEvent[] = [];
 
   // Kick-off / full-time webhooks are acknowledged but not shown — they add
   // noise for Dream League managers without changing GF/GA.
@@ -67,7 +74,45 @@ export async function ingestGoalApiWebhook(
     return {
       handled: eventName,
       inserted,
+      removed,
       ignoredReason: "match_boundary_not_shown",
+    };
+  }
+
+  // VAR / offside / provider correction — score moved without a new goal.
+  if (eventName === "score.changed") {
+    if (!fixtureId) {
+      return {
+        handled: eventName,
+        inserted,
+        removed,
+        ignoredReason: "missing_fixture_id",
+      };
+    }
+    const apiKey = opts.apiKey;
+    if (!apiKey) {
+      return {
+        handled: eventName,
+        inserted,
+        removed,
+        ignoredReason: "missing_goal_api_key_for_events_lookup",
+      };
+    }
+    const events = await fetchFixtureEvents(fixtureId, apiKey);
+    const reconcile = await reconcileFixtureMatchdayEvents({
+      fixtureId,
+      apiEvents: events,
+    });
+    removed.push(...reconcile.removed);
+    inserted.push(...reconcile.inserted);
+    return {
+      handled: eventName,
+      inserted,
+      removed,
+      ignoredReason:
+        inserted.length === 0 && removed.length === 0
+          ? "no_matchday_rows_to_reverse"
+          : undefined,
     };
   }
 
@@ -75,6 +120,7 @@ export async function ingestGoalApiWebhook(
     return {
       handled: eventName || "unknown",
       inserted,
+      removed,
       ignoredReason: "unhandled_event",
     };
   }
@@ -83,6 +129,7 @@ export async function ingestGoalApiWebhook(
     return {
       handled: eventName,
       inserted,
+      removed,
       ignoredReason: "missing_fixture_id",
     };
   }
@@ -92,16 +139,28 @@ export async function ingestGoalApiWebhook(
     return {
       handled: eventName,
       inserted,
+      removed,
       ignoredReason: "missing_goal_api_key_for_events_lookup",
     };
   }
 
   const events = await fetchFixtureEvents(fixtureId, apiKey);
+
+  // Safety: overturn any earlier Matchday goals for this fixture that Goal API
+  // no longer lists (covers missed score.changed deliveries).
+  const reconcile = await reconcileFixtureMatchdayEvents({
+    fixtureId,
+    apiEvents: events,
+  });
+  removed.push(...reconcile.removed);
+  inserted.push(...reconcile.inserted);
+
   const goalRow = pickGoalForWebhook(events, data);
   if (!goalRow) {
     return {
       handled: eventName,
       inserted,
+      removed,
       ignoredReason: "no_goal_row_on_fixture",
     };
   }
@@ -111,6 +170,7 @@ export async function ingestGoalApiWebhook(
     return {
       handled: eventName,
       inserted,
+      removed,
       ignoredReason: "goal_side_unknown",
     };
   }
@@ -179,13 +239,14 @@ export async function ingestGoalApiWebhook(
     }
   }
 
-  if (inserted.length === 0) {
+  if (inserted.length === 0 && removed.length === 0) {
     return {
       handled: eventName,
       inserted,
+      removed,
       ignoredReason: "not_dream_league_relevant",
     };
   }
 
-  return { handled: eventName, inserted };
+  return { handled: eventName, inserted, removed };
 }
