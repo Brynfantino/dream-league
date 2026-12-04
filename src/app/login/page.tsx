@@ -1,26 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { getSessionUser } from "@/lib/supabase/auth";
 import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
 
-export default async function LoginPage({
+export default function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const session = await getSessionUser();
-  if (session) {
-    redirect("/account-settings");
-  }
-
-  const params = await searchParams;
-  const initialError =
-    typeof params.error === "string" && params.error.length > 0
-      ? params.error
-      : null;
-
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b border-pitch-700 bg-pitch-900 px-4 py-4 text-pitch-50 sm:px-6">
@@ -46,11 +37,40 @@ export default async function LoginPage({
             public — roles and team linking come in Phase 2.
           </p>
         </div>
-        <LoginForm
-          configured={hasPublicSupabaseEnv()}
-          initialError={initialError}
-        />
+        <Suspense
+          fallback={
+            <p className="text-sm text-pitch-700">Loading sign-in…</p>
+          }
+        >
+          <LoginPageContent searchParams={searchParams} />
+        </Suspense>
       </main>
     </div>
+  );
+}
+
+async function LoginPageContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  await connection();
+
+  const session = await getSessionUser();
+  if (session) {
+    redirect("/account-settings");
+  }
+
+  const params = await searchParams;
+  const initialError =
+    typeof params.error === "string" && params.error.length > 0
+      ? params.error
+      : null;
+
+  return (
+    <LoginForm
+      configured={hasPublicSupabaseEnv()}
+      initialError={initialError}
+    />
   );
 }

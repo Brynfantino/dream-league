@@ -1,15 +1,43 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { GlobalSearchFallback } from "@/components/search/global-search";
 import { GlobalSearchLoader } from "@/components/search/global-search-loader";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 
-export default async function AppLayout({
+export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const search = (
+    <Suspense fallback={<GlobalSearchFallback />}>
+      <GlobalSearchLoader />
+    </Suspense>
+  );
+
+  return (
+    <Suspense
+      fallback={
+        <AppShell sessionUser={null} displayName={null} search={search}>
+          {children}
+        </AppShell>
+      }
+    >
+      <AppLayoutWithSession search={search}>{children}</AppLayoutWithSession>
+    </Suspense>
+  );
+}
+
+async function AppLayoutWithSession({
+  children,
+  search,
+}: {
+  children: React.ReactNode;
+  search: React.ReactNode;
+}) {
+  await connection();
   const sessionUser = await getSessionUser();
   const profile = sessionUser ? await getCurrentProfile() : null;
 
@@ -17,11 +45,7 @@ export default async function AppLayout({
     <AppShell
       sessionUser={sessionUser}
       displayName={profile?.display_name ?? null}
-      search={
-        <Suspense fallback={<GlobalSearchFallback />}>
-          <GlobalSearchLoader />
-        </Suspense>
-      }
+      search={search}
     >
       {children}
     </AppShell>

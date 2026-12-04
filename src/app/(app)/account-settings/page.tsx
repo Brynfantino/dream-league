@@ -1,12 +1,40 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
 import { AccountSettingsForm } from "@/components/auth/account-settings-form";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
-import { createClient } from "@/lib/supabase/server";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
 
-export default async function AccountSettingsPage() {
+export default function AccountSettingsPage() {
+  return (
+    <div className="space-y-8">
+      <header className="space-y-2">
+        <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
+          Account Settings
+        </h1>
+        <p className="max-w-2xl text-base text-pitch-800">
+          Your Dream League profile. Team crest and transfer controls come
+          later — Phase 1 is identity only.
+        </p>
+      </header>
+
+      <Suspense
+        fallback={
+          <p className="text-sm text-pitch-700">Loading account…</p>
+        }
+      >
+        <AccountSettingsContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function AccountSettingsContent() {
+  await connection();
+
   const session = await getSessionUser();
   if (!session) {
     redirect("/login");
@@ -41,17 +69,7 @@ export default async function AccountSettingsPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
-          Account Settings
-        </h1>
-        <p className="max-w-2xl text-base text-pitch-800">
-          Your Dream League profile. Team crest and transfer controls come
-          later — Phase 1 is identity only.
-        </p>
-      </header>
-
+    <>
       {!supabase ? (
         <p className="border-l-4 border-pitch-300 py-2 pl-3 text-sm text-pitch-700">
           {SUPABASE_UNCONFIGURED_HINT}
@@ -111,6 +129,6 @@ export default async function AccountSettingsPage() {
           Back to dashboard
         </Link>
       </p>
-    </div>
+    </>
   );
 }
