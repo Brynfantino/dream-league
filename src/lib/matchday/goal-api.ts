@@ -28,6 +28,15 @@ export function eventLooksLikeGoal(e: GoalApiEventRow): boolean {
   const detail = String(e.detail ?? e.info ?? "").toLowerCase();
   if (type.includes("goal") || detail.includes("goal")) {
     if (detail.includes("missed") || type.includes("missed")) return false;
+    // Defensive: some feeds leave overturned goals with cancel/disallow markers.
+    if (
+      detail.includes("disallow") ||
+      detail.includes("cancel") ||
+      type.includes("disallow") ||
+      type.includes("cancel")
+    ) {
+      return false;
+    }
     return true;
   }
   return false;
@@ -117,4 +126,43 @@ export function pickGoalForWebhook(
   }
 
   return goals[goals.length - 1] ?? null;
+}
+
+/** All logical goal moments currently present on a Goal API fixture. */
+export function validGoalMomentIds(
+  fixtureId: string,
+  events: GoalApiEventRow[],
+): Set<string> {
+  const ids = new Set<string>();
+  for (const row of events) {
+    if (!eventLooksLikeGoal(row)) continue;
+    const side = eventSide(row);
+    if (!side) continue;
+    ids.add(
+      stableGoalMomentId({
+        fixtureId,
+        minute: eventMinute(row),
+        scorerName: eventScorerName(row),
+        side,
+      }),
+    );
+  }
+  return ids;
+}
+
+/**
+ * Extract the stable goal moment key from a Matchday provider id.
+ * Examples:
+ * - goal:812779:away:43:s. berge:conceded
+ * - goal:812779:away:43:s. berge:outfield
+ * - goal:812779:away:43:s. berge:conceded:cup:qf1
+ */
+export function momentKeyFromProviderEventId(
+  providerEventId: string | null | undefined,
+): string | null {
+  if (!providerEventId) return null;
+  const parts = providerEventId.split(":");
+  // goal + fixtureId + side + minute + scorer
+  if (parts.length < 5 || parts[0] !== "goal") return null;
+  return parts.slice(0, 5).join(":");
 }

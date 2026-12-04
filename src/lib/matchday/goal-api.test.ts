@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 
 import {
+  momentKeyFromProviderEventId,
   pickGoalForWebhook,
   stableGoalMomentId,
+  validGoalMomentIds,
   type GoalApiEventRow,
 } from "./goal-api";
 
@@ -53,5 +55,12 @@ const id2 = stableGoalMomentId({
 });
 assert.equal(id1, id2);
 assert.match(id1, /^goal:812777:home:40:e\. haaland$/);
+
+const moments = validGoalMomentIds("812777", goals);
+assert.equal(moments.size, 2);
+assert.equal(
+  momentKeyFromProviderEventId(`${id1}:conceded:cup:qf1`),
+  id1,
+);
 
 console.log("goal-api.test.ts: ok");
