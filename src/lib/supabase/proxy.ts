@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { hasPublicSupabaseEnv, supabaseEnv } from "./env";
+import { getSupabaseEnv, hasPublicSupabaseEnv } from "./env";
 
 /**
  * Refresh the Supabase Auth session cookies on each matched request.
@@ -14,7 +14,8 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
-  const supabase = createServerClient(supabaseEnv.url, supabaseEnv.anonKey, {
+  const { url, anonKey } = getSupabaseEnv();
+  const supabase = createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();

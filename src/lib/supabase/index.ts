@@ -5,7 +5,7 @@
 export { createClient as createBrowserClient } from "./client";
 export { createClient as createServerClient } from "./server";
 export { createAdminClient } from "./admin";
-export { hasPublicSupabaseEnv, supabaseEnv } from "./env";
+export { getSupabaseEnv, hasPublicSupabaseEnv, supabaseEnv } from "./env";
 export {
   getCurrentProfile,
   getSessionUser,

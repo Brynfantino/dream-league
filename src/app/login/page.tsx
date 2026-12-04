@@ -5,7 +5,7 @@ import { connection } from "next/server";
 
 import { LoginForm } from "@/components/auth/login-form";
 import { getSessionUser } from "@/lib/supabase/auth";
-import { hasPublicSupabaseEnv } from "@/lib/supabase/env";
+import { getSupabaseEnv, hasPublicSupabaseEnv } from "@/lib/supabase/env";
 
 export default function LoginPage({
   searchParams,
@@ -67,9 +67,13 @@ async function LoginPageContent({
       ? params.error
       : null;
 
+  const env = getSupabaseEnv();
+
   return (
     <LoginForm
       configured={hasPublicSupabaseEnv()}
+      supabaseUrl={env.url}
+      supabaseAnonKey={env.anonKey}
       initialError={initialError}
     />
   );

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-import { hasPublicSupabaseEnv, supabaseEnv } from "./env";
+import { getSupabaseEnv, hasPublicSupabaseEnv } from "./env";
 
 /**
  * Server Supabase client for RSC / route-handler reads.
@@ -12,9 +12,10 @@ export async function createClient() {
     return null;
   }
 
+  const { url, anonKey } = getSupabaseEnv();
   const cookieStore = await cookies();
 
-  return createServerClient(supabaseEnv.url, supabaseEnv.anonKey, {
+  return createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
