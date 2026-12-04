@@ -2,12 +2,27 @@
 
 import Link from "next/link";
 
+import { signOutAction } from "@/lib/supabase/actions";
+import type { SessionUser } from "@/lib/supabase/auth";
+
 type TopNavProps = {
   onMenuClick: () => void;
   search?: React.ReactNode;
+  sessionUser?: SessionUser | null;
+  displayName?: string | null;
 };
 
-export function TopNav({ onMenuClick, search }: TopNavProps) {
+export function TopNav({
+  onMenuClick,
+  search,
+  sessionUser = null,
+  displayName = null,
+}: TopNavProps) {
+  const label =
+    displayName?.trim() ||
+    sessionUser?.email?.split("@")[0] ||
+    "Account";
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-pitch-200 bg-pitch-50/90 px-4 backdrop-blur sm:px-6">
       <button
@@ -46,18 +61,32 @@ export function TopNav({ onMenuClick, search }: TopNavProps) {
         )}
 
         <div className="flex shrink-0 items-center gap-2 text-sm sm:gap-3">
-          <Link
-            href="/account-settings"
-            className="hidden rounded-md px-3 py-1.5 text-pitch-800 hover:bg-pitch-100 sm:inline"
-          >
-            Account Settings
-          </Link>
-          <Link
-            href="/login"
-            className="rounded-md bg-pitch-900 px-3 py-1.5 font-medium text-white hover:bg-pitch-800"
-          >
-            Sign in
-          </Link>
+          {sessionUser ? (
+            <>
+              <Link
+                href="/account-settings"
+                className="hidden max-w-[10rem] truncate rounded-md px-3 py-1.5 text-pitch-800 hover:bg-pitch-100 sm:inline"
+                title={sessionUser.email ?? label}
+              >
+                {label}
+              </Link>
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  className="rounded-md border border-pitch-300 px-3 py-1.5 font-medium text-pitch-900 hover:bg-pitch-100"
+                >
+                  Sign out
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-md bg-pitch-900 px-3 py-1.5 font-medium text-white hover:bg-pitch-800"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>

@@ -44,6 +44,16 @@ npx supabase db push
 
 You will need the database password from the Supabase dashboard (Project Settings → Database).
 
+## Auth (Phase 1)
+
+- Next.js 16 `src/proxy.ts` refreshes Supabase session cookies (does not force login).
+- `/login` supports password sign-in, sign-up, and magic link.
+- `/auth/callback` exchanges the OAuth/magic-link code for a session.
+- `/account-settings` is signed-in only; profile self-update uses RLS + `GRANT UPDATE` on `profiles`.
+- Public league pages stay anonymous.
+
+In the Supabase dashboard, enable the Email auth provider and add redirect URLs for `/auth/callback` (local + published host).
+
 ## After migrate
 
 Promote a commissioner in SQL (replace the email):

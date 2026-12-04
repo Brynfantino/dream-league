@@ -26,7 +26,7 @@ export async function createClient() {
           });
         } catch {
           // Called from a Server Component — cookie writes are ignored;
-          // middleware can refresh sessions when auth lands.
+          // proxy.ts refreshes the session on the next request.
         }
       },
     },
