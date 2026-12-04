@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { safeAuthNextPath } from "@/lib/auth/safe-next-path";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -8,8 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const nextRaw = url.searchParams.get("next") ?? "/account-settings";
-  const next = nextRaw.startsWith("/") ? nextRaw : "/account-settings";
+  const next = safeAuthNextPath(url.searchParams.get("next"));
 
   if (code) {
     const supabase = await createClient();

@@ -32,6 +32,18 @@ export type EnrichedMatchdayEvent = MatchdayLiveEvent & {
   overturned: boolean;
 };
 
+/** Client/API feed shape — omits stored provider payloads. */
+export type PublicEnrichedMatchdayEvent = Omit<
+  EnrichedMatchdayEvent,
+  "raw_json"
+>;
+
+export function toPublicEnrichedEvents(
+  events: EnrichedMatchdayEvent[],
+): PublicEnrichedMatchdayEvent[] {
+  return events.map(({ raw_json: _rawJson, ...event }) => event);
+}
+
 export type FranchiseDayScorer = {
   playerName: string;
   club: string | null;

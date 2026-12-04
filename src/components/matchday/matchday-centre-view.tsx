@@ -4,10 +4,10 @@ import Image from "next/image";
 import { useEffect, useState, useEffectEvent } from "react";
 
 import type {
-  EnrichedMatchdayEvent,
   EventConsequence,
   FranchiseDaySummary,
   LiveStandingRow,
+  PublicEnrichedMatchdayEvent,
 } from "@/lib/matchday/live-standings";
 import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
 
@@ -18,13 +18,13 @@ type FeedResponse = {
   counts: { total: number; goals: number; conceded: number };
   live: boolean;
   baselineSource: "official" | "seed_snapshot";
-  events: EnrichedMatchdayEvent[];
+  events: PublicEnrichedMatchdayEvent[];
   standings: LiveStandingRow[];
   franchiseDays: FranchiseDaySummary[];
   topMovers: FranchiseDaySummary[];
 };
 
-function eventTone(type: EnrichedMatchdayEvent["event_type"]): string {
+function eventTone(type: PublicEnrichedMatchdayEvent["event_type"]): string {
   switch (type) {
     case "outfield_goal":
       return "border-l-pitch-600";
@@ -578,7 +578,7 @@ function FeedItem({
   event,
   index,
 }: {
-  event: EnrichedMatchdayEvent;
+  event: PublicEnrichedMatchdayEvent;
   index: number;
 }) {
   const timeLabel = (

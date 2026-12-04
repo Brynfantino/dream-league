@@ -1,4 +1,7 @@
-import { buildLiveMatchdayView } from "@/lib/matchday/live-standings";
+import {
+  buildLiveMatchdayView,
+  toPublicEnrichedEvents,
+} from "@/lib/matchday/live-standings";
 import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
 import {
@@ -30,7 +33,7 @@ export async function GET() {
     counts,
     live: isLiveHint,
     baselineSource: baseline.source,
-    events: enrichedEvents,
+    events: toPublicEnrichedEvents(enrichedEvents),
     standings: liveStandings,
     franchiseDays,
     topMovers,
