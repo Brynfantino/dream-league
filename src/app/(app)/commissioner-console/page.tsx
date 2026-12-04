@@ -73,59 +73,70 @@ async function CommissionerConsoleContent() {
   if (!season) {
     loadNote = "No active season found.";
   } else {
-    const [managersRes, profilesRes] = await Promise.all([
+    const [teamsRes, profilesRes] = await Promise.all([
       supabase
-        .from("team_managers")
-        .select(
-          "id, display_name, profile_id, teams!inner(id, name, season_id), profiles(display_name, role)",
-        )
-        .eq("teams.season_id", season.id)
-        .order("display_name"),
+        .from("teams")
+        .select("id, name")
+        .eq("season_id", season.id)
+        .order("name"),
       supabase
         .from("profiles")
         .select("id, display_name, role")
         .order("display_name"),
     ]);
 
-    if (managersRes.error) {
-      loadNote = managersRes.error.message;
-    } else {
-      seats = (managersRes.data ?? []).map((row) => {
-        const teams = row.teams as
-          | { id: string; name: string; season_id: string }
-          | { id: string; name: string; season_id: string }[]
-          | null;
-        const team = Array.isArray(teams) ? teams[0] : teams;
-        const linked = row.profiles as
-          | { display_name: string | null; role: UserRole }
-          | { display_name: string | null; role: UserRole }[]
-          | null;
-        const profileRow = Array.isArray(linked) ? linked[0] : linked;
-        return {
-          id: String(row.id),
-          displayName: String(row.display_name),
-          teamId: String(team?.id ?? ""),
-          teamName: String(team?.name ?? "Unknown team"),
-          profileId: row.profile_id ? String(row.profile_id) : null,
-          profileDisplayName: profileRow?.display_name ?? null,
-          profileRole: profileRow?.role ?? null,
-        };
-      });
-      seats.sort((a, b) =>
-        a.teamName === b.teamName
-          ? a.displayName.localeCompare(b.displayName)
-          : a.teamName.localeCompare(b.teamName),
-      );
-    }
-
     if (profilesRes.error) {
-      loadNote = loadNote ?? profilesRes.error.message;
+      loadNote = profilesRes.error.message;
     } else {
       profiles = (profilesRes.data ?? []).map((row) => ({
         id: String(row.id),
         displayName: (row.display_name as string | null) ?? null,
         role: row.role as UserRole,
       }));
+    }
+
+    if (teamsRes.error) {
+      loadNote = loadNote ?? teamsRes.error.message;
+    } else {
+      const teams = (teamsRes.data ?? []) as { id: string; name: string }[];
+      const teamIds = teams.map((team) => team.id);
+      const teamNameById = new Map(teams.map((team) => [team.id, team.name]));
+      const profileById = new Map(
+        profiles.map((profile) => [profile.id, profile]),
+      );
+
+      if (teamIds.length === 0) {
+        loadNote = loadNote ?? "No teams in the active season.";
+      } else {
+        const managersRes = await supabase
+          .from("team_managers")
+          .select("id, display_name, profile_id, team_id")
+          .in("team_id", teamIds)
+          .order("display_name");
+
+        if (managersRes.error) {
+          loadNote = loadNote ?? managersRes.error.message;
+        } else {
+          seats = (managersRes.data ?? []).map((row) => {
+            const profileId = row.profile_id ? String(row.profile_id) : null;
+            const linked = profileId ? profileById.get(profileId) : null;
+            return {
+              id: String(row.id),
+              displayName: String(row.display_name),
+              teamId: String(row.team_id),
+              teamName: teamNameById.get(String(row.team_id)) ?? "Unknown team",
+              profileId,
+              profileDisplayName: linked?.displayName ?? null,
+              profileRole: linked?.role ?? null,
+            };
+          });
+          seats.sort((a, b) =>
+            a.teamName === b.teamName
+              ? a.displayName.localeCompare(b.displayName)
+              : a.teamName.localeCompare(b.teamName),
+          );
+        }
+      }
     }
   }
 
