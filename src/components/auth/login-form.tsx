@@ -10,9 +10,14 @@ type Mode = "sign_in" | "sign_up" | "magic_link";
 
 export function LoginForm({
   configured,
+  supabaseUrl = "",
+  supabaseAnonKey = "",
   initialError = null,
 }: {
   configured: boolean;
+  /** Passed from the server — published apps cannot expose these as NEXT_PUBLIC_*. */
+  supabaseUrl?: string;
+  supabaseAnonKey?: string;
   initialError?: string | null;
 }) {
   const router = useRouter();
@@ -40,7 +45,10 @@ export function LoginForm({
       return;
     }
 
-    const supabase = createClient();
+    const supabase = createClient({
+      url: supabaseUrl,
+      anonKey: supabaseAnonKey,
+    });
     if (!supabase) {
       setError("Supabase is not configured for this deployment.");
       return;
