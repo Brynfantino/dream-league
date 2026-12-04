@@ -44,13 +44,14 @@ npx supabase db push
 
 You will need the database password from the Supabase dashboard (Project Settings → Database).
 
-## Auth (Phase 1)
+## Auth (Phase 1 + Phase 2)
 
 - Next.js 16 `src/proxy.ts` refreshes Supabase session cookies (does not force login).
 - `/login` supports password sign-in, sign-up, and magic link.
 - `/auth/callback` exchanges the OAuth/magic-link code for a session.
 - `/account-settings` is signed-in only; profile self-update uses RLS + `GRANT UPDATE` on `profiles`.
-- Public league pages stay anonymous.
+- Commissioner Console (commissioner / platform admin) can link `team_managers.profile_id` to signed-up profiles.
+- Platform Administration stays platform-admin only; public league pages stay anonymous.
 
 In the Supabase dashboard, enable the Email auth provider and add redirect URLs for `/auth/callback` (local + published host).
 
@@ -76,7 +77,7 @@ where id = (
 );
 ```
 
-Link managers after signup via `team_managers.profile_id`.
+Prefer linking managers in **Commissioner Console → Manage managers** (profile picker or signup email). Manual SQL remains available in `scripts/import-season/MANAGER_LINK.md`.
 
 ## Scoring (schema notes)
 

@@ -20,7 +20,12 @@ export default function AppLayout({
   return (
     <Suspense
       fallback={
-        <AppShell sessionUser={null} displayName={null} search={search}>
+        <AppShell
+          sessionUser={null}
+          displayName={null}
+          role={null}
+          search={search}
+        >
           {children}
         </AppShell>
       }
@@ -45,6 +50,7 @@ async function AppLayoutWithSession({
     <AppShell
       sessionUser={sessionUser}
       displayName={profile?.display_name ?? null}
+      role={profile?.role ?? null}
       search={search}
     >
       {children}

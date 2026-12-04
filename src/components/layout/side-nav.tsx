@@ -8,6 +8,11 @@ import {
   platformNav,
   primaryNav,
 } from "@/config/navigation";
+import {
+  canAccessCommissionerConsole,
+  canAccessPlatformAdministration,
+} from "@/lib/auth/roles";
+import type { UserRole } from "@/types/database";
 
 function SideLink({
   href,
@@ -38,9 +43,13 @@ function SideLink({
 
 type SideNavProps = {
   onNavigate?: () => void;
+  role?: UserRole | null;
 };
 
-export function SideNav({ onNavigate }: SideNavProps) {
+export function SideNav({ onNavigate, role = null }: SideNavProps) {
+  const showCommissioner = canAccessCommissionerConsole(role);
+  const showPlatform = canAccessPlatformAdministration(role);
+
   return (
     <div className="flex h-full flex-col gap-6 px-3 py-4">
       <Link
@@ -57,21 +66,34 @@ export function SideNav({ onNavigate }: SideNavProps) {
         ))}
       </nav>
 
-      <div className="mt-auto space-y-4 border-t border-pitch-700 pt-4">
-        <nav aria-label="Commissioner Console" className="flex flex-col gap-0.5">
-          {commissionerNav.map((item) => (
-            <SideLink key={item.href} {...item} onNavigate={onNavigate} />
-          ))}
-        </nav>
-        <nav
-          aria-label="Platform Administration"
-          className="flex flex-col gap-0.5 border-t border-pitch-700 pt-4"
-        >
-          {platformNav.map((item) => (
-            <SideLink key={item.href} {...item} onNavigate={onNavigate} />
-          ))}
-        </nav>
-      </div>
+      {showCommissioner || showPlatform ? (
+        <div className="mt-auto space-y-4 border-t border-pitch-700 pt-4">
+          {showCommissioner ? (
+            <nav
+              aria-label="Commissioner Console"
+              className="flex flex-col gap-0.5"
+            >
+              {commissionerNav.map((item) => (
+                <SideLink key={item.href} {...item} onNavigate={onNavigate} />
+              ))}
+            </nav>
+          ) : null}
+          {showPlatform ? (
+            <nav
+              aria-label="Platform Administration"
+              className={`flex flex-col gap-0.5 ${
+                showCommissioner ? "border-t border-pitch-700 pt-4" : ""
+              }`}
+            >
+              {platformNav.map((item) => (
+                <SideLink key={item.href} {...item} onNavigate={onNavigate} />
+              ))}
+            </nav>
+          ) : null}
+        </div>
+      ) : (
+        <div className="mt-auto" />
+      )}
     </div>
   );
 }

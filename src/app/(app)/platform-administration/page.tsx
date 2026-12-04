@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 
+import { AccessDenied } from "@/components/auth/access-denied";
 import { PlatformCupWeekendsPanel } from "@/components/platform/platform-cup-weekends-panel";
 import { PlatformOfficialDrawPanel } from "@/components/platform/platform-official-draw-panel";
+import { canAccessPlatformAdministration } from "@/lib/auth/roles";
 import { planFirstRound, planRounds } from "@/lib/league/cup-engine";
+import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default function PlatformAdministrationPage() {
@@ -33,6 +36,15 @@ export default function PlatformAdministrationPage() {
 
 async function PlatformAdministrationContent() {
   await connection();
+
+  const session = await getSessionUser();
+  const profile = session ? await getCurrentProfile() : null;
+  if (!canAccessPlatformAdministration(profile?.role)) {
+    return (
+      <AccessDenied message="Platform Administration is limited to platform admins. Cup weekends and the official draw stay under that role." />
+    );
+  }
+
   const supabase = await createClient();
 
   let seasonName = "Active season";
