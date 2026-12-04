@@ -57,25 +57,30 @@ In the Supabase dashboard, enable the Email auth provider and add redirect URLs 
 
 ## After migrate
 
-Promote a commissioner in SQL (replace the email):
+Promote a commissioner from the SQL editor (replace the email). The SQL editor
+has no `auth.uid()`, so either apply migration
+`20261204140000_allow_sql_editor_role_bootstrap.sql` first, or temporarily
+disable the escalation trigger:
 
 ```sql
+-- Option A (after bootstrap migration): plain update works in SQL editor
 update public.profiles
 set role = 'commissioner'
 where id = (
   select id from auth.users where email = 'commissioner@example.com'
 );
-```
 
-Promote a platform administrator (owns cup weekends / competition structure):
-
-```sql
+-- Option B (one-shot without that migration):
+alter table public.profiles disable trigger profiles_prevent_role_self_escalation;
 update public.profiles
-set role = 'platform_admin'
+set role = 'commissioner'
 where id = (
-  select id from auth.users where email = 'platform@example.com'
+  select id from auth.users where email = 'commissioner@example.com'
 );
+alter table public.profiles enable trigger profiles_prevent_role_self_escalation;
 ```
+
+Promote a platform administrator the same way (`role = 'platform_admin'`).
 
 Prefer linking managers in **Commissioner Console → Manage managers** (profile picker or signup email). Manual SQL remains available in `scripts/import-season/MANAGER_LINK.md`.
 
