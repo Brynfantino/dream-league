@@ -104,12 +104,15 @@ export async function ingestGoalApiWebhook(
       apiEvents: events,
     });
     removed.push(...reconcile.removed);
+    inserted.push(...reconcile.inserted);
     return {
       handled: eventName,
       inserted,
       removed,
       ignoredReason:
-        removed.length === 0 ? "no_matchday_rows_to_reverse" : undefined,
+        inserted.length === 0 && removed.length === 0
+          ? "no_matchday_rows_to_reverse"
+          : undefined,
     };
   }
 
@@ -143,13 +146,14 @@ export async function ingestGoalApiWebhook(
 
   const events = await fetchFixtureEvents(fixtureId, apiKey);
 
-  // Safety: drop any earlier Matchday rows for this fixture that Goal API no
-  // longer lists (covers missed score.changed deliveries).
+  // Safety: overturn any earlier Matchday goals for this fixture that Goal API
+  // no longer lists (covers missed score.changed deliveries).
   const reconcile = await reconcileFixtureMatchdayEvents({
     fixtureId,
     apiEvents: events,
   });
   removed.push(...reconcile.removed);
+  inserted.push(...reconcile.inserted);
 
   const goalRow = pickGoalForWebhook(events, data);
   if (!goalRow) {

@@ -168,10 +168,12 @@ export function isMatchdayLive(
   events: MatchdayLiveEvent[],
   withinMs = 1000 * 60 * 60 * 6,
 ): boolean {
-  const latest = events.find((event) =>
-    event.event_type === "outfield_goal" ||
-    event.event_type === "gk_conceded" ||
-    event.event_type === "cup_update",
+  const latest = events.find(
+    (event) =>
+      event.event_type === "outfield_goal" ||
+      event.event_type === "gk_conceded" ||
+      event.event_type === "cup_update" ||
+      event.event_type === "goal_disallowed",
   );
   if (!latest) return false;
   return Date.now() - new Date(latest.occurred_at).getTime() < withinMs;

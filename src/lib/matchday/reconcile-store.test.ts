@@ -75,21 +75,52 @@ async function main() {
     ],
   });
 
-  assert.equal(result.removed.length, 2);
-  assert.deepEqual(
-    result.removed.map((row) => row.provider_event_id).sort(),
-    [
-      "goal:812779:away:43:s. berge:conceded",
-      "goal:812779:away:43:s. berge:conceded:cup:demo",
-    ],
+  assert.equal(result.removed.length, 1);
+  assert.equal(
+    result.removed[0]?.provider_event_id,
+    "goal:812779:away:43:s. berge:conceded:cup:demo",
+  );
+  assert.equal(result.inserted.length, 1);
+  assert.equal(result.inserted[0]?.event_type, "goal_disallowed");
+  assert.equal(
+    result.inserted[0]?.provider_event_id,
+    "goal:812779:away:43:s. berge:disallowed",
   );
 
   const remaining = await listMatchdayEventsForFixture("812779");
-  assert.equal(remaining.length, 1);
-  assert.equal(
-    remaining[0]?.provider_event_id,
-    "goal:812779:away:21:rodrigo muniz:conceded",
+  const types = remaining.map((row) => row.event_type).sort();
+  assert.deepEqual(types, [
+    "gk_conceded",
+    "gk_conceded",
+    "goal_disallowed",
+  ]);
+  assert.ok(
+    remaining.some(
+      (row) =>
+        row.provider_event_id === "goal:812779:away:43:s. berge:conceded",
+    ),
   );
+
+  // Idempotent — second reconcile inserts nothing more.
+  const again = await reconcileFixtureMatchdayEvents({
+    fixtureId: "812779",
+    apiEvents: [
+      {
+        id: "muniz",
+        type: "GOAL",
+        timeNum: 21,
+        awayScorer: "Rodrigo Muniz",
+      },
+      {
+        id: "bergvall",
+        type: "GOAL",
+        timeNum: 60,
+        homeScorer: "L. Bergvall",
+      },
+    ],
+  });
+  assert.equal(again.inserted.length, 0);
+  assert.equal(again.removed.length, 0);
 
   await clearMatchdayEvents();
   console.log("reconcile-store.test.ts: ok");

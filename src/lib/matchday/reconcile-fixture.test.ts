@@ -71,7 +71,7 @@ assert.equal(
   bergeMoment,
 );
 assert.equal(
-  momentKeyFromProviderEventId(`${bergeMoment}:conceded:cup:qf1`),
+  momentKeyFromProviderEventId(`${bergeMoment}:disallowed`),
   bergeMoment,
 );
 
@@ -102,15 +102,41 @@ const bergeCup = event({
   }),
 });
 
-const overturned = selectOverturnedMatchdayEvents({
+const firstPass = selectOverturnedMatchdayEvents({
   fixtureId: "812779",
   apiEvents,
   existing: [munizConcede, bergeConcede, bergeCup],
 });
 
 assert.deepEqual(
-  overturned.map((row) => row.id).sort(),
-  ["berge-concede", "berge-cup"],
+  firstPass.scoring.map((row) => row.id),
+  ["berge-concede"],
 );
+assert.deepEqual(
+  firstPass.cups.map((row) => row.id),
+  ["berge-cup"],
+);
+
+const alreadyDisallowed = event({
+  id: "berge-disallowed",
+  event_type: "goal_disallowed",
+  provider_event_id: `${bergeMoment}:disallowed`,
+  headline: "GOAL DISALLOWED",
+  raw_json: JSON.stringify({
+    disallowed: {
+      overturnedEventId: "berge-concede",
+      overturnedEventType: "gk_conceded",
+      momentId: bergeMoment,
+    },
+  }),
+});
+
+const secondPass = selectOverturnedMatchdayEvents({
+  fixtureId: "812779",
+  apiEvents,
+  existing: [munizConcede, bergeConcede, alreadyDisallowed],
+});
+assert.equal(secondPass.scoring.length, 0);
+assert.equal(secondPass.cups.length, 0);
 
 console.log("reconcile-fixture.test.ts: ok");

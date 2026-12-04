@@ -10,6 +10,7 @@ alter table matchday_live_events
       'gk_conceded',
       'match_started',
       'match_finished',
-      'cup_update'
+      'cup_update',
+      'goal_disallowed'
     )
   );

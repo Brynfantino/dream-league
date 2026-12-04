@@ -32,6 +32,8 @@ function eventTone(type: EnrichedMatchdayEvent["event_type"]): string {
       return "border-l-red-700";
     case "cup_update":
       return "border-l-amber-500";
+    case "goal_disallowed":
+      return "border-l-stone-500";
     default:
       return "border-l-pitch-300";
   }
@@ -589,11 +591,17 @@ function FeedItem({
   if (event.event_type === "outfield_goal") {
     return (
       <li
-        className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)} ${
+          event.overturned ? "opacity-55" : ""
+        }`}
         style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem]">
+          <p
+            className={`font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem] ${
+              event.overturned ? "line-through decoration-stone-400" : ""
+            }`}
+          >
             <span aria-hidden className="mr-2 text-[1.25rem] sm:text-[1.4rem]">
               ⚽
             </span>
@@ -610,7 +618,13 @@ function FeedItem({
             <span className="text-pitch-700">+1</span>
           </p>
         ) : null}
-        <EventImplication consequence={event.consequence} kind="gf" />
+        {event.overturned ? (
+          <p className="mt-2 text-sm uppercase tracking-[0.14em] text-stone-600">
+            Later ruled out
+          </p>
+        ) : (
+          <EventImplication consequence={event.consequence} kind="gf" />
+        )}
       </li>
     );
   }
@@ -618,11 +632,17 @@ function FeedItem({
   if (event.event_type === "gk_conceded") {
     return (
       <li
-        className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        className={`matchday-feed-item border-l-4 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)} ${
+          event.overturned ? "opacity-55" : ""
+        }`}
         style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className="font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem]">
+          <p
+            className={`font-display text-[1.55rem] leading-none tracking-wide text-pitch-950 sm:text-[1.75rem] ${
+              event.overturned ? "line-through decoration-stone-400" : ""
+            }`}
+          >
             <span aria-hidden className="mr-2 text-[1.25rem] sm:text-[1.4rem]">
               🧤
             </span>
@@ -640,7 +660,50 @@ function FeedItem({
             Conceded
           </p>
         )}
-        <EventImplication consequence={event.consequence} kind="ga" />
+        {event.overturned ? (
+          <p className="mt-2 text-sm uppercase tracking-[0.14em] text-stone-600">
+            Later ruled out
+          </p>
+        ) : (
+          <EventImplication consequence={event.consequence} kind="ga" />
+        )}
+      </li>
+    );
+  }
+
+  if (event.event_type === "goal_disallowed") {
+    return (
+      <li
+        className={`matchday-feed-item border-l-4 bg-stone-100/70 py-3.5 pl-4 pr-2 ${eventTone(event.event_type)}`}
+        style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-display text-[1.55rem] leading-none tracking-wide text-stone-900 sm:text-[1.75rem]">
+            <span aria-hidden className="mr-2 text-[1.25rem] sm:text-[1.4rem]">
+              ❌
+            </span>
+            GOAL DISALLOWED
+          </p>
+          {timeLabel}
+        </div>
+        {event.detail ? (
+          <p className="mt-1.5 text-sm text-stone-700">{event.detail}</p>
+        ) : null}
+        {event.dream_league_team ? (
+          <p className="mt-1 font-display text-lg tracking-wide text-stone-900">
+            {event.dream_league_team}{" "}
+            <span className="text-stone-700">restored</span>
+          </p>
+        ) : null}
+        <EventImplication
+          consequence={event.consequence}
+          kind={
+            event.consequence?.kind === "gf_reversed" ||
+            event.consequence?.kind === "gf"
+              ? "gf"
+              : "ga"
+          }
+        />
       </li>
     );
   }

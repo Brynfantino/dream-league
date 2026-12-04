@@ -3,7 +3,8 @@ export type MatchdayEventType =
   | "gk_conceded"
   | "match_started"
   | "match_finished"
-  | "cup_update";
+  | "cup_update"
+  | "goal_disallowed";
 
 export type MatchdayLiveEvent = {
   id: string;

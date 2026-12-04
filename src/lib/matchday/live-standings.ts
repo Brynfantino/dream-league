@@ -1,5 +1,9 @@
 import type { LeagueTableRow } from "@/lib/league/standings";
 
+import {
+  indexOverturnedScoringIds,
+  parseDisallowedMeta,
+} from "./disallowed";
 import type { MatchdayLiveEvent } from "./types";
 
 export type LiveStandingRow = LeagueTableRow & {
@@ -13,7 +17,7 @@ export type LiveStandingRow = LeagueTableRow & {
 
 export type EventConsequence = {
   teamName: string;
-  kind: "gf" | "ga";
+  kind: "gf" | "ga" | "gf_reversed" | "ga_reversed";
   deltaLabel: string;
   positionBefore: number;
   positionAfter: number;
@@ -24,6 +28,8 @@ export type EventConsequence = {
 
 export type EnrichedMatchdayEvent = MatchdayLiveEvent & {
   consequence: EventConsequence | null;
+  /** Original goal/concede later wiped by a goal_disallowed card. */
+  overturned: boolean;
 };
 
 export type FranchiseDayScorer = {
@@ -136,20 +142,34 @@ function applyDelta(
   rows: LeagueTableRow[],
   teamName: string,
   kind: "gf" | "ga",
+  direction: 1 | -1 = 1,
 ): { rows: LeagueTableRow[]; consequence: EventConsequence } | null {
   const working = cloneRows(rows);
   const target = findByTeam(working, teamName);
   if (!target) return null;
 
   const before = { ...target };
-  if (kind === "gf") target.goals_for += 1;
-  else target.goals_against += 1;
+  if (kind === "gf") target.goals_for += direction;
+  else target.goals_against += direction;
 
   const ranked = rankLiveRows(working);
   const after = findByTeam(ranked, teamName);
   if (!after) return null;
 
-  const deltaLabel = kind === "gf" ? "+1 GF" : "+1 GA";
+  const consequenceKind =
+    direction === 1
+      ? kind
+      : kind === "gf"
+        ? "gf_reversed"
+        : "ga_reversed";
+  const deltaLabel =
+    direction === 1
+      ? kind === "gf"
+        ? "+1 GF"
+        : "+1 GA"
+      : kind === "gf"
+        ? "−1 GF"
+        : "−1 GA";
   const summary = `${after.team_name} ${deltaLabel} · ${positionPhrase(
     before.position,
     after.position,
@@ -159,7 +179,7 @@ function applyDelta(
     rows: ranked,
     consequence: {
       teamName: after.team_name,
-      kind,
+      kind: consequenceKind,
       deltaLabel,
       positionBefore: before.position,
       positionAfter: after.position,
@@ -190,11 +210,14 @@ export function buildLiveMatchdayView(
     ]),
   );
 
-  const scoring = [...events]
+  const overturnedIds = indexOverturnedScoringIds(events);
+  const timeline = [...events]
     .filter(
       (e) =>
-        (e.event_type === "outfield_goal" || e.event_type === "gk_conceded") &&
-        Boolean(e.dream_league_team),
+        Boolean(e.dream_league_team) &&
+        (e.event_type === "outfield_goal" ||
+          e.event_type === "gk_conceded" ||
+          e.event_type === "goal_disallowed"),
     )
     .sort(
       (a, b) =>
@@ -205,13 +228,26 @@ export function buildLiveMatchdayView(
   const consequenceById = new Map<string, EventConsequence>();
   const touched = new Set<string>();
 
-  for (const event of scoring) {
+  for (const event of timeline) {
     const teamName = event.dream_league_team!;
-    const kind = event.event_type === "outfield_goal" ? "gf" : "ga";
-    const applied = applyDelta(current, teamName, kind);
-    if (!applied) {
+    if (
+      event.event_type === "outfield_goal" ||
+      event.event_type === "gk_conceded"
+    ) {
+      const kind = event.event_type === "outfield_goal" ? "gf" : "ga";
+      const applied = applyDelta(current, teamName, kind, 1);
+      if (!applied) continue;
+      current = applied.rows;
+      consequenceById.set(event.id, applied.consequence);
+      touched.add(teamKey(teamName));
       continue;
     }
+
+    const meta = parseDisallowedMeta(event);
+    if (!meta) continue;
+    const kind = meta.overturnedEventType === "outfield_goal" ? "gf" : "ga";
+    const applied = applyDelta(current, teamName, kind, -1);
+    if (!applied) continue;
     current = applied.rows;
     consequenceById.set(event.id, applied.consequence);
     touched.add(teamKey(teamName));
@@ -231,6 +267,7 @@ export function buildLiveMatchdayView(
   const enrichedEvents: EnrichedMatchdayEvent[] = events.map((event) => ({
     ...event,
     consequence: consequenceById.get(event.id) ?? null,
+    overturned: overturnedIds.has(event.id),
   }));
 
   const franchiseDays = buildFranchiseDaySummaries(
@@ -275,7 +312,7 @@ function buildFranchiseDaySummaries(
   );
 
   for (const event of chronological) {
-    if (!event.dream_league_team) continue;
+    if (!event.dream_league_team || event.overturned) continue;
     const key = teamKey(event.dream_league_team);
     const summary = byTeam.get(key);
     if (!summary) continue;
