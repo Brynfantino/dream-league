@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import {
@@ -31,6 +32,7 @@ export function ManageManagersPanel({
   seats: ManagerSeatRow[];
   profiles: LinkableProfile[];
 }) {
+  const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -42,12 +44,19 @@ export function ManageManagersPanel({
     setMessage(null);
     setError(null);
     startTransition(async () => {
-      const result = await action(formData);
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      try {
+        const result = await action(formData);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        setMessage(result.message ?? "Saved.");
+        router.refresh();
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong linking.",
+        );
       }
-      setMessage(result.message ?? "Saved.");
     });
   }
 
