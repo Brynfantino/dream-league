@@ -2,7 +2,9 @@
 
 **Rule (PRD §2 + Bryn 2026-11-25):** one login per person; a team may have multiple managers.
 
-Seed inserts `team_managers` rows with `display_name` from the spreadsheet and `profile_id = null`. After each person signs up, link their profile:
+**Preferred:** Commissioner Console → Manage managers (profile picker or signup email). Apply the Phase 2 Supabase migration first (`20261204133000_phase2_manager_linking.sql`).
+
+Seed inserts `team_managers` rows with `display_name` from the spreadsheet and `profile_id = null`. Manual SQL after each person signs up:
 
 ```sql
 update public.team_managers

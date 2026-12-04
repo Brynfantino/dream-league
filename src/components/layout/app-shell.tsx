@@ -5,17 +5,20 @@ import { useState } from "react";
 import { SideNav } from "@/components/layout/side-nav";
 import { TopNav } from "@/components/layout/top-nav";
 import type { SessionUser } from "@/lib/supabase/auth";
+import type { UserRole } from "@/types/database";
 
 export function AppShell({
   children,
   search,
   sessionUser = null,
   displayName = null,
+  role = null,
 }: {
   children: React.ReactNode;
   search?: React.ReactNode;
   sessionUser?: SessionUser | null;
   displayName?: string | null;
+  role?: UserRole | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -24,7 +27,7 @@ export function AppShell({
       {/* Desktop left nav */}
       <aside className="hidden w-60 shrink-0 border-r border-pitch-800 bg-pitch-900 lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">
-          <SideNav />
+          <SideNav role={role} />
         </div>
       </aside>
 
@@ -38,7 +41,10 @@ export function AppShell({
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 h-full w-64 max-w-[85vw] bg-pitch-900 shadow-xl">
-            <SideNav onNavigate={() => setMobileOpen(false)} />
+            <SideNav
+              role={role}
+              onNavigate={() => setMobileOpen(false)}
+            />
           </aside>
         </div>
       ) : null}

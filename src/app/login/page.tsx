@@ -34,7 +34,7 @@ export default function LoginPage({
           </h1>
           <p className="max-w-xl text-base text-pitch-800">
             Sign in to manage your profile. League tables and Matchday stay
-            public — roles and team linking come in Phase 2.
+            public. A commissioner links managers to franchises after signup.
           </p>
         </div>
         <Suspense

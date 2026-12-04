@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 
 import { AccountSettingsForm } from "@/components/auth/account-settings-form";
+import { teamPageHref } from "@/lib/league/team-links";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -16,8 +17,8 @@ export default function AccountSettingsPage() {
           Account Settings
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Your Dream League profile. Team crest and transfer controls come
-          later — Phase 1 is identity only.
+          Your Dream League profile and linked franchises. Crest and transfer
+          controls come later.
         </p>
       </header>
 
@@ -43,13 +44,17 @@ async function AccountSettingsContent() {
   const profile = await getCurrentProfile();
   const supabase = await createClient();
 
-  let linkedTeams: { id: string; display_name: string; team_name: string }[] =
-    [];
+  let linkedTeams: {
+    id: string;
+    display_name: string;
+    team_id: string;
+    team_name: string;
+  }[] = [];
 
   if (supabase) {
     const { data } = await supabase
       .from("team_managers")
-      .select("id, display_name, teams(name)")
+      .select("id, display_name, team_id, teams(name)")
       .eq("profile_id", session.id);
 
     linkedTeams = (data ?? []).map((row) => {
@@ -63,6 +68,7 @@ async function AccountSettingsContent() {
       return {
         id: String(row.id),
         display_name: String(row.display_name),
+        team_id: String(row.team_id),
         team_name: teamName,
       };
     });
@@ -105,9 +111,9 @@ async function AccountSettingsContent() {
         </h2>
         {linkedTeams.length === 0 ? (
           <p className="max-w-xl text-sm text-pitch-700">
-            No team link yet. After signup, a commissioner links your profile to
-            a franchise (Phase 2). Until then you can browse the league as a
-            visitor.
+            No team link yet. After you sign up, a commissioner links your
+            profile to a franchise seat. Until then you can browse the league as
+            a visitor.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -116,7 +122,12 @@ async function AccountSettingsContent() {
                 key={row.id}
                 className="border-l-4 border-pitch-600 py-2 pl-3 text-sm text-pitch-900"
               >
-                <span className="font-medium">{row.team_name}</span>
+                <Link
+                  href={teamPageHref(row.team_id)}
+                  className="font-medium underline-offset-2 hover:underline"
+                >
+                  {row.team_name}
+                </Link>
                 <span className="text-pitch-600"> · {row.display_name}</span>
               </li>
             ))}
