@@ -1,0 +1,74 @@
+{
+  "season": "2016/2017",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "BLACKPOOL"
+    },
+    {
+      "name": "BOLTON"
+    },
+    {
+      "name": "BRADFORD"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "BRISTOL ROVERS"
+    },
+    {
+      "name": "CARDIFF"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "CHELTENHAM"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "HUDDERSFIELD"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MILLWALL"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NORWICH"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "SHEFFIELD WEDNESDAY"
+    },
+    {
+      "name": "SOUTHAMPTON"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WEST BROMWICH"
+    }
+  ]
+}

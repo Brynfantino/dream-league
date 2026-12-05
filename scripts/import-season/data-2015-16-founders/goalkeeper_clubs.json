@@ -1,0 +1,74 @@
+{
+  "season": "2015/2016",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "BURNLEY"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "COVENTRY"
+    },
+    {
+      "name": "CRYSTAL PALACE"
+    },
+    {
+      "name": "DERBY"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "HULL"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "LEYTON ORIENT"
+    },
+    {
+      "name": "LUTON"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "PLYMOUTH"
+    },
+    {
+      "name": "READING"
+    },
+    {
+      "name": "SHREWSBURY"
+    },
+    {
+      "name": "SOUTHAMPTON"
+    },
+    {
+      "name": "SOUTHEND"
+    },
+    {
+      "name": "STOKE"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WYCOMBE"
+    }
+  ]
+}

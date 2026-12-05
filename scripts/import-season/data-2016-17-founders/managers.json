@@ -1,0 +1,57 @@
+{
+  "season": "2016/2017",
+  "managers": [
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "CHOULLY SHUFFLERS",
+      "display_name": "GARY COOMBE"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "QUEEN'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "#SHAGCITY",
+      "display_name": "GARETH HOSFORD"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    },
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    },
+    {
+      "team": "ROBSON ROVERS",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "ARKANSAS WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "LISBON LIONS CELTIC",
+      "display_name": "AUSTIN LALLY"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    }
+  ]
+}

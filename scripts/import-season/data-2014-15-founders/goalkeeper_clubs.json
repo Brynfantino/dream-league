@@ -1,0 +1,74 @@
+{
+  "season": "2014/2015",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BRISTOL CITY"
+    },
+    {
+      "name": "BURTON"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "CHESTERFIELD"
+    },
+    {
+      "name": "DERBY"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "LUTON"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NOTTS COUNTY"
+    },
+    {
+      "name": "PLYMOUTH"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "PRESTON"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "SHREWSBURY"
+    },
+    {
+      "name": "SOUTHAMPTON"
+    },
+    {
+      "name": "SOUTHEND"
+    },
+    {
+      "name": "WYCOMBE"
+    }
+  ]
+}

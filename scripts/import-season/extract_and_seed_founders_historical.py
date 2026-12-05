@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""Extract Dream League Founders historical seasons 2019/20–2024/25.
+"""Extract Dream League Founders historical seasons 2014/15–2024/25.
 
 Inactive seasons only — does not touch Founders 2026/27 active or live
 dream-league. Supports .xls (xlrd) and .xlsx (openpyxl).
 
 Table layouts:
-  A) POSITION, OWNER, TEAM, POINTS, FOR, AGAINST  (2019–24 workbooks)
+  A) POSITION, OWNER, TEAM, POINTS, FOR, AGAINST  (2014–24 workbooks)
   B) POSITION, OWNER, blank/#VALUE!, TEAM, POINTS, FOR, AGAINST (2025/26+)
 
 2019/20 cup is null and void (COVID) — early-round ties kept, no Cup Winners.
-
 Run all:
   python3 scripts/import-season/extract_and_seed_founders_historical.py
 
 One season:
-  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2019/2020
+  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2016/2017
 """
 
 from __future__ import annotations
@@ -54,9 +53,50 @@ class SeasonSpec:
   workbook: str
   kind: str  # xls | xlsx
   cup_void: bool = False
+  emit_undated: bool = False
 
 
 SEASONS: list[SeasonSpec] = [
+  SeasonSpec(
+    "2014/2015",
+    "14/15",
+    "2014-08-01",
+    "2015-05-31",
+    "data-2014-15-founders",
+    "DL14-15.xls",
+    "xls",
+    emit_undated=True,
+  ),
+  SeasonSpec(
+    "2015/2016",
+    "15/16",
+    "2015-08-01",
+    "2016-05-31",
+    "data-2015-16-founders",
+    "DL15-16.xls",
+    "xls",
+    emit_undated=True,
+  ),
+  SeasonSpec(
+    "2016/2017",
+    "16/17",
+    "2016-08-01",
+    "2017-05-31",
+    "data-2016-17-founders",
+    "DL16-17.xls",
+    "xls",
+    emit_undated=True,
+  ),
+  SeasonSpec(
+    "2017/2018",
+    "17/18",
+    "2017-08-01",
+    "2018-05-31",
+    "data-2017-18-founders",
+    "DL17-18.xls",
+    "xls",
+    emit_undated=True,
+  ),
   SeasonSpec(
     "2019/2020",
     "19/20",
@@ -66,6 +106,7 @@ SEASONS: list[SeasonSpec] = [
     "DL19-20.xls",
     "xls",
     cup_void=True,
+    emit_undated=True,
   ),
   SeasonSpec(
     "2020/2021",
@@ -115,10 +156,18 @@ SEASONS: list[SeasonSpec] = [
 ]
 
 
+# Workbook typos / casing variants → table team name.
+TEAM_NAME_FIXES = {
+  "QUEENS'S XI": "QUEEN'S XI",
+  "QUEENS XI": "QUEEN'S XI",
+  "CREME D'ADVOCAAT": "CRÈME D'ADVOCAAT",
+}
+
+
 def norm_name(value: object) -> str:
   text = str(value or "").strip().upper()
   text = re.sub(r"\s+", " ", text)
-  return text
+  return TEAM_NAME_FIXES.get(text, text)
 
 
 def sql_str(value: str | None) -> str:
@@ -521,6 +570,10 @@ def build_undated_transfers(squad_blocks: list[dict], season: str) -> dict:
 def build_and_write(spec: SeasonSpec) -> None:
   data = ROOT / spec.data_dir
   seed_names = {
+    "2014/2015": "seed_2014_15_founders.sql",
+    "2015/2016": "seed_2015_16_founders.sql",
+    "2016/2017": "seed_2016_17_founders.sql",
+    "2017/2018": "seed_2017_18_founders.sql",
     "2019/2020": "seed_2019_20_founders.sql",
     "2020/2021": "seed_2020_21_founders.sql",
     "2021/2022": "seed_2021_22_founders.sql",
@@ -765,9 +818,9 @@ def build_and_write(spec: SeasonSpec) -> None:
   write_json("cup_dream_league.json", cup_payload)
   write_json("honours.json", {"season": spec.season, "honours": honours})
 
-  # 2019/20 (and any cup_void / no-dates season): recover mid-season moves
+  # Seasons without Transfers / Effective Dates: recover mid-season moves
   # for Franchise History the same way as Founders 2018/19.
-  if spec.cup_void:
+  if spec.emit_undated or spec.cup_void:
     undated = build_undated_transfers(squad_blocks, spec.season)
     write_json("undated_transfers.json", undated)
     write_json(
@@ -776,8 +829,9 @@ def build_and_write(spec: SeasonSpec) -> None:
         "season": spec.season,
         "league_slug": LEAGUE_SLUG,
         "note": (
-          "Transfer dates unavailable in 2019/20 workbook (COVID / no "
-          "Transfers sheet). No dated multi-swap approvals."
+          f"Transfer dates unavailable in {spec.season} workbook "
+          "(no Transfers sheet / Effective Dates). No dated multi-swap "
+          "approvals."
         ),
         "pairings": [],
       },
