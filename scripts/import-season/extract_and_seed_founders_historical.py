@@ -9,13 +9,11 @@ Table layouts:
   B) POSITION, OWNER, blank/#VALUE!, TEAM, POINTS, FOR, AGAINST (2025/26+)
 
 2019/20 cup is null and void (COVID) — early-round ties kept, no Cup Winners.
-2016/17 is not in this extractor until a workbook is supplied.
-
 Run all:
   python3 scripts/import-season/extract_and_seed_founders_historical.py
 
 One season:
-  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2014/2015
+  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2016/2017
 """
 
 from __future__ import annotations
@@ -76,6 +74,16 @@ SEASONS: list[SeasonSpec] = [
     "2016-05-31",
     "data-2015-16-founders",
     "DL15-16.xls",
+    "xls",
+    emit_undated=True,
+  ),
+  SeasonSpec(
+    "2016/2017",
+    "16/17",
+    "2016-08-01",
+    "2017-05-31",
+    "data-2016-17-founders",
+    "DL16-17.xls",
     "xls",
     emit_undated=True,
   ),
@@ -564,6 +572,7 @@ def build_and_write(spec: SeasonSpec) -> None:
   seed_names = {
     "2014/2015": "seed_2014_15_founders.sql",
     "2015/2016": "seed_2015_16_founders.sql",
+    "2016/2017": "seed_2016_17_founders.sql",
     "2017/2018": "seed_2017_18_founders.sql",
     "2019/2020": "seed_2019_20_founders.sql",
     "2020/2021": "seed_2020_21_founders.sql",

@@ -6,7 +6,7 @@ Inactive seasons for community **Dream League Founders** (`dream-league-founders
 |--------|----------|-----------|-------------|------|
 | 2014/2015 | `data-2014-15-founders/DL14-15.xls` | WOODEN SPOON ARMY | NEWQUAY HORNETS | `seed_2014_15_founders.sql` |
 | 2015/2016 | `data-2015-16-founders/DL15-16.xls` | CRÈME D'ADVOCAAT | NEWQUAY HORNETS | `seed_2015_16_founders.sql` |
-| 2016/2017 | — | **missing workbook** | — | — |
+| 2016/2017 | `data-2016-17-founders/DL16-17.xls` | GLENS | SURREAL MADRID | `seed_2016_17_founders.sql` |
 | 2017/2018 | `data-2017-18-founders/DL17-18.xls` | GLENS | WOODEN SPOON ARMY | `seed_2017_18_founders.sql` |
 | 2018/2019 | (separate) | — | — | `seed_2018_19_founders.sql` |
 | 2019/2020 | `data-2019-20-founders/DL19-20.xls` | GLENS | **Null & void (COVID)** | `seed_2019_20_founders.sql` |
@@ -23,7 +23,6 @@ See [`README-2019-20-founders.md`](./README-2019-20-founders.md) for COVID cup d
 ## Locked notes
 
 - All of these seeds set `is_active = false` and only delete/replace that season inside `dream-league-founders`.
-- **2016/17** is not imported yet — upload when available.
 - **2019/20** cup is null and void (COVID); early-round ties kept; no Cup Winners honour.
 - **2022/23** workbook Table title wrongly says `2021/2022` — season name is forced to `2022/2023` from the filename/config.
 - Transfer Effective Dates exist on **2024/25** only; earlier seasons close sold stints at `ends_on` and emit `undated_transfers.json` where wired.
@@ -41,18 +40,17 @@ python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2
 
 ## Load in Supabase (SQL Editor)
 
-If only loading the new early seasons (later ones already applied):
+If only loading the early seasons (later ones already applied):
 
 1. `seed_2014_15_founders.sql`
 2. `seed_2015_16_founders.sql`
-3. `seed_2017_18_founders.sql`
+3. `seed_2016_17_founders.sql`
+4. `seed_2017_18_founders.sql`
 
 Full historical block order (when rebuilding):
 
-1. `seed_2014_15_founders.sql`
-2. `seed_2015_16_founders.sql`
-3. `seed_2017_18_founders.sql`
-4. `seed_2018_19_founders.sql` (separate script)
-5. `seed_2019_20_founders.sql` … `seed_2024_25_founders.sql`
+1. `seed_2014_15_founders.sql` … `seed_2017_18_founders.sql`
+2. `seed_2018_19_founders.sql` (separate script)
+3. `seed_2019_20_founders.sql` … `seed_2024_25_founders.sql`
 
 Safe to re-run any one file; it only replaces that Founders season.

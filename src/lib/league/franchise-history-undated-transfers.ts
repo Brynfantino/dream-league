@@ -7,6 +7,7 @@
 import undated2019 from "../../../scripts/import-season/data-2019-20/undated_transfers.json";
 import undatedFounders2014 from "../../../scripts/import-season/data-2014-15-founders/undated_transfers.json";
 import undatedFounders2015 from "../../../scripts/import-season/data-2015-16-founders/undated_transfers.json";
+import undatedFounders2016 from "../../../scripts/import-season/data-2016-17-founders/undated_transfers.json";
 import undatedFounders2017 from "../../../scripts/import-season/data-2017-18-founders/undated_transfers.json";
 import undatedFounders2018 from "../../../scripts/import-season/data-2018-19-founders/undated_transfers.json";
 import undatedFounders2019 from "../../../scripts/import-season/data-2019-20-founders/undated_transfers.json";
@@ -51,6 +52,8 @@ const UNDATED_ARCHIVES: Record<string, UndatedArchive> = {
     undatedFounders2014 as UndatedArchive,
   ["dream-league-founders::2015/2016"]:
     undatedFounders2015 as UndatedArchive,
+  ["dream-league-founders::2016/2017"]:
+    undatedFounders2016 as UndatedArchive,
   ["dream-league-founders::2017/2018"]:
     undatedFounders2017 as UndatedArchive,
   ["dream-league-founders::2018/2019"]:
