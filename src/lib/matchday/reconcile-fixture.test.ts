@@ -74,10 +74,30 @@ assert.equal(
   momentKeyFromProviderEventId(`${bergeMoment}:disallowed`),
   bergeMoment,
 );
+assert.equal(
+  momentKeyFromProviderEventId(
+    "goal:812779:away:43:s. berge:conceded",
+  ),
+  bergeMoment,
+);
 
 const valid = validGoalMomentIds("812779", apiEvents);
 assert.equal(valid.has(munizMoment), true);
 assert.equal(valid.has(bergeMoment), false);
+
+const emptyApi = selectOverturnedMatchdayEvents({
+  fixtureId: "812779",
+  apiEvents: [],
+  existing: [
+    event({
+      id: "keep-me",
+      event_type: "gk_conceded",
+      provider_event_id: `${munizMoment}:conceded`,
+    }),
+  ],
+});
+assert.equal(emptyApi.scoring.length, 0);
+assert.equal(emptyApi.cups.length, 0);
 
 const bergeConcede = event({
   id: "berge-concede",

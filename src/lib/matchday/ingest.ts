@@ -3,12 +3,15 @@ import {
   eventMinute,
   eventScorerName,
   eventSide,
+  eventLooksLikeGoal,
   fetchFixtureEvents,
+  goalRowFromWebhookData,
   pickGoalForWebhook,
   stableGoalMomentId,
+  type GoalApiEventRow,
 } from "./goal-api";
 import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
-import { loadMatchdayOwnership } from "./ownership";
+import { loadMatchdayOwnership, type MatchdayOwnership } from "./ownership";
 import { reconcileFixtureMatchdayEvents } from "./reconcile-fixture";
 import { insertMatchdayEvent } from "./store";
 import type { MatchdayLiveEvent } from "./types";
@@ -35,6 +38,90 @@ export type IngestResult = {
   removed: MatchdayLiveEvent[];
   ignoredReason?: string;
 };
+
+async function insertDreamLeagueGoalMoment(args: {
+  goalRow: GoalApiEventRow;
+  fixtureId: string;
+  home: string;
+  away: string;
+  fixtureLabel: string;
+  leagueName: string | null;
+  occurredOn: string;
+  ownership: MatchdayOwnership;
+  webhook: GoalApiWebhookPayload;
+}): Promise<MatchdayLiveEvent[]> {
+  const inserted: MatchdayLiveEvent[] = [];
+  const side = eventSide(args.goalRow);
+  if (!side) return inserted;
+
+  const scorerName = eventScorerName(args.goalRow);
+  const scorerTeam = side === "home" ? args.home : args.away;
+  const concededBy = side === "home" ? args.away : args.home;
+  const minute = eventMinute(args.goalRow);
+  const momentId = stableGoalMomentId({
+    fixtureId: args.fixtureId,
+    minute,
+    scorerName,
+    side,
+  });
+
+  const outfield = scorerName
+    ? matchOutfieldScorer(scorerName, scorerTeam, args.ownership)
+    : null;
+  if (outfield) {
+    const result = await insertMatchdayEvent({
+      providerEventId: `${momentId}:outfield`,
+      eventType: "outfield_goal",
+      occurredOn: args.occurredOn,
+      minute,
+      headline: `${outfield.player.name} scores for ${outfield.player.team}`,
+      detail: `${scorerName} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
+      playerName: outfield.player.name,
+      playerClub: outfield.player.club,
+      dreamLeagueTeam: outfield.player.team,
+      fixtureLabel: args.fixtureLabel,
+      leagueName: args.leagueName,
+      matchQuality: outfield.matchQuality,
+      sourceFixtureId: args.fixtureId,
+      rawJson: { webhook: args.webhook, goalRow: args.goalRow },
+    });
+    if (result.inserted) {
+      inserted.push(result.event);
+      inserted.push(
+        ...(await emitCupUpdatesForEvent({ trigger: result.event })),
+      );
+    }
+  }
+
+  const conceded = concededBy
+    ? matchGkConcession(concededBy, args.ownership)
+    : null;
+  if (conceded) {
+    const result = await insertMatchdayEvent({
+      providerEventId: `${momentId}:conceded`,
+      eventType: "gk_conceded",
+      occurredOn: args.occurredOn,
+      minute,
+      headline: `${conceded.gk.club} concede — ${conceded.gk.team} −1`,
+      detail: `Goal by ${scorerName || "unknown"} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
+      goalkeeperClub: conceded.gk.club,
+      dreamLeagueTeam: conceded.gk.team,
+      fixtureLabel: args.fixtureLabel,
+      leagueName: args.leagueName,
+      matchQuality: conceded.matchQuality,
+      sourceFixtureId: args.fixtureId,
+      rawJson: { webhook: args.webhook, goalRow: args.goalRow },
+    });
+    if (result.inserted) {
+      inserted.push(result.event);
+      inserted.push(
+        ...(await emitCupUpdatesForEvent({ trigger: result.event })),
+      );
+    }
+  }
+
+  return inserted;
+}
 
 /**
  * Process one Goal API webhook delivery into Matchday feed rows.
@@ -105,6 +192,24 @@ export async function ingestGoalApiWebhook(
     });
     removed.push(...reconcile.removed);
     inserted.push(...reconcile.inserted);
+
+    // Backfill any live Goal API goals we missed (e.g. earlier webhook race).
+    for (const goalRow of events.filter(eventLooksLikeGoal)) {
+      inserted.push(
+        ...(await insertDreamLeagueGoalMoment({
+          goalRow,
+          fixtureId,
+          home,
+          away,
+          fixtureLabel,
+          leagueName,
+          occurredOn,
+          ownership,
+          webhook: payload,
+        })),
+      );
+    }
+
     return {
       handled: eventName,
       inserted,
@@ -147,7 +252,8 @@ export async function ingestGoalApiWebhook(
   const events = await fetchFixtureEvents(fixtureId, apiKey);
 
   // Safety: overturn any earlier Matchday goals for this fixture that Goal API
-  // no longer lists (covers missed score.changed deliveries).
+  // no longer lists (covers missed score.changed deliveries). Skips when the
+  // events list has no goals (lag), so we do not wipe the feed on an empty pull.
   const reconcile = await reconcileFixtureMatchdayEvents({
     fixtureId,
     apiEvents: events,
@@ -155,7 +261,8 @@ export async function ingestGoalApiWebhook(
   removed.push(...reconcile.removed);
   inserted.push(...reconcile.inserted);
 
-  const goalRow = pickGoalForWebhook(events, data);
+  const goalRow =
+    pickGoalForWebhook(events, data) ?? goalRowFromWebhookData(data);
   if (!goalRow) {
     return {
       handled: eventName,
@@ -165,78 +272,52 @@ export async function ingestGoalApiWebhook(
     };
   }
 
-  const side = eventSide(goalRow);
-  if (!side) {
-    return {
-      handled: eventName,
-      inserted,
-      removed,
-      ignoredReason: "goal_side_unknown",
-    };
-  }
-
-  const scorerName = eventScorerName(goalRow);
-  const scorerTeam = side === "home" ? home : away;
-  const concededBy = side === "home" ? away : home;
-  const minute = eventMinute(goalRow);
-  // Logical moment key — survives Goal API rewriting the same goal under a
-  // new row id (assist added, correction, retry).
-  const momentId = stableGoalMomentId({
-    fixtureId,
-    minute,
-    scorerName,
-    side,
-  });
-
-  const outfield = scorerName
-    ? matchOutfieldScorer(scorerName, scorerTeam, ownership)
-    : null;
-  if (outfield) {
-    const result = await insertMatchdayEvent({
-      providerEventId: `${momentId}:outfield`,
-      eventType: "outfield_goal",
-      occurredOn,
-      minute,
-      headline: `${outfield.player.name} scores for ${outfield.player.team}`,
-      detail: `${scorerName} (${scorerTeam}) · ${fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
-      playerName: outfield.player.name,
-      playerClub: outfield.player.club,
-      dreamLeagueTeam: outfield.player.team,
-      fixtureLabel,
-      leagueName,
-      matchQuality: outfield.matchQuality,
-      sourceFixtureId: fixtureId,
-      rawJson: { webhook: payload, goalRow },
+  // Prefer inserting every currently listed Goal API goal (self-heal misses),
+  // and always include the webhook's own goal row even if /events lagged.
+  const rowsToInsert: GoalApiEventRow[] = events.filter(eventLooksLikeGoal);
+  const pickedMoment = (() => {
+    const side = eventSide(goalRow);
+    if (!side) return null;
+    return stableGoalMomentId({
+      fixtureId,
+      minute: eventMinute(goalRow),
+      scorerName: eventScorerName(goalRow),
+      side,
     });
-    if (result.inserted) {
-      inserted.push(result.event);
-      inserted.push(...(await emitCupUpdatesForEvent({ trigger: result.event })));
-    }
+  })();
+  if (
+    pickedMoment &&
+    !rowsToInsert.some((row) => {
+      const side = eventSide(row);
+      if (!side) return false;
+      return (
+        stableGoalMomentId({
+          fixtureId,
+          minute: eventMinute(row),
+          scorerName: eventScorerName(row),
+          side,
+        }) === pickedMoment
+      );
+    })
+  ) {
+    rowsToInsert.push(goalRow);
   }
+  if (rowsToInsert.length === 0) rowsToInsert.push(goalRow);
 
-  const conceded = concededBy
-    ? matchGkConcession(concededBy, ownership)
-    : null;
-  if (conceded) {
-    const result = await insertMatchdayEvent({
-      providerEventId: `${momentId}:conceded`,
-      eventType: "gk_conceded",
-      occurredOn,
-      minute,
-      headline: `${conceded.gk.club} concede — ${conceded.gk.team} −1`,
-      detail: `Goal by ${scorerName || "unknown"} (${scorerTeam}) · ${fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
-      goalkeeperClub: conceded.gk.club,
-      dreamLeagueTeam: conceded.gk.team,
-      fixtureLabel,
-      leagueName,
-      matchQuality: conceded.matchQuality,
-      sourceFixtureId: fixtureId,
-      rawJson: { webhook: payload, goalRow },
-    });
-    if (result.inserted) {
-      inserted.push(result.event);
-      inserted.push(...(await emitCupUpdatesForEvent({ trigger: result.event })));
-    }
+  for (const row of rowsToInsert) {
+    inserted.push(
+      ...(await insertDreamLeagueGoalMoment({
+        goalRow: row,
+        fixtureId,
+        home,
+        away,
+        fixtureLabel,
+        leagueName,
+        occurredOn,
+        ownership,
+        webhook: payload,
+      })),
+    );
   }
 
   if (inserted.length === 0 && removed.length === 0) {

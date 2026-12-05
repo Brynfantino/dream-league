@@ -64,6 +64,24 @@ export function eventScorerName(e: GoalApiEventRow): string {
 }
 
 /**
+ * Collapse "D. Calvert-Lewin" and "Dominic Calvert-Lewin" to the same key so
+ * Goal API name-form rewrites do not look like a different goal moment.
+ */
+export function normalizeMomentScorer(scorerName: string): string {
+  const raw = scorerName.trim().toLowerCase();
+  if (!raw) return "";
+  // Already normalized (legacy or current provider ids).
+  if (raw.includes("|")) return raw;
+  const cleaned = raw.replace(/\./g, " ").replace(/\s+/g, " ").trim();
+  const parts = cleaned.split(" ").filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0]!;
+  const initial = parts[0]!.charAt(0);
+  const surname = parts[parts.length - 1]!;
+  return `${initial}|${surname}`;
+}
+
+/**
  * Stable logical id for a goal moment. Goal API sometimes rewrites the same
  * goal under a new row id (e.g. assist added) — do not use that mutable id.
  */
@@ -74,14 +92,8 @@ export function stableGoalMomentId(args: {
   side: "home" | "away";
 }): string {
   const minute = (args.minute ?? "").trim().toLowerCase();
-  const scorer = args.scorerName.trim().toLowerCase().replace(/\s+/g, " ");
-  return [
-    "goal",
-    args.fixtureId.trim(),
-    args.side,
-    minute,
-    scorer,
-  ].join(":");
+  const scorer = normalizeMomentScorer(args.scorerName);
+  return ["goal", args.fixtureId.trim(), args.side, minute, scorer].join(":");
 }
 
 function scorePair(
@@ -128,6 +140,53 @@ export function pickGoalForWebhook(
   return goals[goals.length - 1] ?? null;
 }
 
+/**
+ * When `/events` lags the webhook, build a synthetic goal row from the
+ * delivery payload so we still insert the Dream League moment.
+ */
+export function goalRowFromWebhookData(
+  data: Record<string, unknown>,
+): GoalApiEventRow | null {
+  const previous = scorePair(data.previousScore);
+  const current = scorePair(data.score);
+  let side: "home" | "away" | null = null;
+  if (previous && current) {
+    const homeDelta = current.home - previous.home;
+    const awayDelta = current.away - previous.away;
+    if (homeDelta === 1 && awayDelta === 0) side = "home";
+    if (awayDelta === 1 && homeDelta === 0) side = "away";
+  }
+
+  const namedScorer = String(
+    data.scorer ?? data.playerName ?? data.player ?? "",
+  ).trim();
+  const homeScorer = String(data.homeScorer ?? "").trim() || namedScorer;
+  const awayScorer = String(data.awayScorer ?? "").trim() || namedScorer;
+
+  if (!side) {
+    if (String(data.homeScorer ?? "").trim()) side = "home";
+    else if (String(data.awayScorer ?? "").trim()) side = "away";
+  }
+  if (!side) return null;
+
+  const scorer = side === "home" ? homeScorer : awayScorer;
+  if (!scorer) return null;
+
+  const minute =
+    data.minute ?? data.timeNum ?? data.time ?? data.matchMinute ?? null;
+
+  const row: GoalApiEventRow = {
+    type: "GOAL",
+    time: minute == null ? null : String(minute),
+    timeNum: minute == null ? null : Number(minute),
+    score:
+      current != null ? `${current.home} - ${current.away}` : null,
+  };
+  if (side === "home") row.homeScorer = scorer;
+  else row.awayScorer = scorer;
+  return row;
+}
+
 /** All logical goal moments currently present on a Goal API fixture. */
 export function validGoalMomentIds(
   fixtureId: string,
@@ -153,9 +212,9 @@ export function validGoalMomentIds(
 /**
  * Extract the stable goal moment key from a Matchday provider id.
  * Examples:
- * - goal:812779:away:43:s. berge:conceded
- * - goal:812779:away:43:s. berge:outfield
- * - goal:812779:away:43:s. berge:conceded:cup:qf1
+ * - goal:812779:away:43:s|berge:conceded
+ * - goal:812779:away:43:s. berge:outfield (legacy name form)
+ * - goal:812779:away:43:s|berge:conceded:cup:qf1
  */
 export function momentKeyFromProviderEventId(
   providerEventId: string | null | undefined,
@@ -164,5 +223,15 @@ export function momentKeyFromProviderEventId(
   const parts = providerEventId.split(":");
   // goal + fixtureId + side + minute + scorer
   if (parts.length < 5 || parts[0] !== "goal") return null;
-  return parts.slice(0, 5).join(":");
+  const fixtureId = parts[1] ?? "";
+  const side = parts[2];
+  const minute = parts[3] ?? "";
+  const scorer = parts[4] ?? "";
+  if (side !== "home" && side !== "away") return null;
+  return stableGoalMomentId({
+    fixtureId,
+    minute,
+    scorerName: scorer,
+    side,
+  });
 }
