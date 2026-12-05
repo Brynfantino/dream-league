@@ -179,27 +179,8 @@ export async function loadSearchIndex(
     }
   }
 
-  // Players with no membership history: prefer any peer row that has a club.
-  for (const player of playersRes.data ?? []) {
-    const name = canonicalizePlayerName(player.name);
-    if (!name) continue;
-    const existing = identityByName.get(name);
-    if (existing) {
-      if (
-        existing.rank.startsWith("0") &&
-        !existing.player.club &&
-        player.club
-      ) {
-        identityByName.set(name, { player, rank: "0|1" });
-      }
-      continue;
-    }
-    identityByName.set(name, {
-      player,
-      rank: player.club ? "0|1" : "0|0",
-    });
-  }
-
+  // Only players who appear in this league's memberships — do not leak the
+  // global players table into Founders (or other) search.
   for (const [name, { player }] of identityByName) {
     const club = player.club ? canonicalizeClubName(player.club) : null;
     const position = player.position

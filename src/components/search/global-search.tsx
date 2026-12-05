@@ -99,7 +99,7 @@ export function GlobalSearch({ entries }: GlobalSearchProps) {
   return (
     <div ref={rootRef} className="relative min-w-0 flex-1 max-w-md">
       <label className="sr-only" htmlFor={`${listId}-input`}>
-        Search Dream League
+        Search this league
       </label>
       <input
         ref={inputRef}
