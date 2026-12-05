@@ -1,9 +1,12 @@
-# Dream League Founders — historical seasons 2014/15–2024/25
+# Dream League Founders — historical seasons 2011/12–2024/25
 
 Inactive seasons for community **Dream League Founders** (`dream-league-founders`).
 
 | Season | Workbook | Champions | Cup winners | Seed |
 |--------|----------|-----------|-------------|------|
+| 2011/2012 | `data-2011-12-founders/DL11-12.xls` | GLENS | WOODEN SPOON ARMY | `seed_2011_12_founders.sql` |
+| 2012/2013 | `data-2012-13-founders/DL12-13.xls` | CRÈME D'ADVOCAAT | DYNAMO DURHAM | `seed_2012_13_founders.sql` |
+| 2013/2014 | `data-2013-14-founders/DL13-14.xls` | WOODEN SPOON ARMY | ALTERNATIVE ULSTERMEN | `seed_2013_14_founders.sql` |
 | 2014/2015 | `data-2014-15-founders/DL14-15.xls` | WOODEN SPOON ARMY | NEWQUAY HORNETS | `seed_2014_15_founders.sql` |
 | 2015/2016 | `data-2015-16-founders/DL15-16.xls` | CRÈME D'ADVOCAAT | NEWQUAY HORNETS | `seed_2015_16_founders.sql` |
 | 2016/2017 | `data-2016-17-founders/DL16-17.xls` | GLENS | SURREAL MADRID | `seed_2016_17_founders.sql` |
@@ -18,16 +21,18 @@ Inactive seasons for community **Dream League Founders** (`dream-league-founders
 
 Also already loaded separately: `2025/2026`, active `2026/2027`.
 
-See [`README-2019-20-founders.md`](./README-2019-20-founders.md) for COVID cup details.
+Batch docs: [`README-2011-14-founders.md`](./README-2011-14-founders.md), [`README-2014-18-founders.md`](./README-2014-18-founders.md), [`README-2019-20-founders.md`](./README-2019-20-founders.md).
 
 ## Locked notes
 
 - All of these seeds set `is_active = false` and only delete/replace that season inside `dream-league-founders`.
+- **2011/12** EXCELLENT QUESTION → Dynamo Durham; AINGARTH ATHLETIC is a one-season franchise.
+- **2012/13** / **2013/14** blank Winners cells → inferred from Final/Replay.
+- **2013/14** Surreal Madrid Stats FOR +1 (Nahki Wells) to match Table.
 - **2019/20** cup is null and void (COVID); early-round ties kept; no Cup Winners honour.
-- **2022/23** workbook Table title wrongly says `2021/2022` — season name is forced to `2022/2023` from the filename/config.
+- **2022/23** workbook Table title wrongly says `2021/2022` — season name forced to `2022/2023`.
 - Transfer Effective Dates exist on **2024/25** only; earlier seasons close sold stints at `ends_on` and emit `undated_transfers.json` where wired.
-- Franchise continuity (map): ARKANSAS→WOODHALL, QUEEN'S→KING'S, ROBSON→MUNTERS, SHAG CITY/#SHAGCITY→#HOLYF**K, LISBON LIONS/PERFIDIOUS/BETTER TOGETHER→EDINBURGH STEALERS, CHOULLY→PHOENIX.
-- Stats↔Table GF/GA reconcile is exact for all seasons in this extractor.
+- Franchise continuity (map): EXCELLENT→DYNAMO, ARKANSAS→WOODHALL, QUEEN'S→KING'S, ROBSON→MUNTERS, SHAG CITY/#SHAGCITY→#HOLYF**K, LISBON LIONS/PERFIDIOUS/BETTER TOGETHER→EDINBURGH STEALERS, CHOULLY→PHOENIX.
 
 ## Regenerate
 
@@ -35,22 +40,15 @@ See [`README-2019-20-founders.md`](./README-2019-20-founders.md) for COVID cup d
 pip install xlrd==1.2.0 openpyxl
 python3 scripts/import-season/extract_and_seed_founders_historical.py
 # or one season:
-python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2014/2015
+python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2011/2012
 ```
 
 ## Load in Supabase (SQL Editor)
 
-If only loading the early seasons (later ones already applied):
+If only loading 2011–14 (later seasons already applied):
 
-1. `seed_2014_15_founders.sql`
-2. `seed_2015_16_founders.sql`
-3. `seed_2016_17_founders.sql`
-4. `seed_2017_18_founders.sql`
-
-Full historical block order (when rebuilding):
-
-1. `seed_2014_15_founders.sql` … `seed_2017_18_founders.sql`
-2. `seed_2018_19_founders.sql` (separate script)
-3. `seed_2019_20_founders.sql` … `seed_2024_25_founders.sql`
+1. `seed_2011_12_founders.sql`
+2. `seed_2012_13_founders.sql`
+3. `seed_2013_14_founders.sql`
 
 Safe to re-run any one file; it only replaces that Founders season.

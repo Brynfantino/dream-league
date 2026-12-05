@@ -200,6 +200,21 @@ test("Founders 2019/20 cup is null and void (COVID)", () => {
   assert.match(page.note ?? "", /null and void/i);
 });
 
+test("Founders 2011–14 cup archives are wired", () => {
+  assert.equal(
+    archive("2011/2012", "dream-league-founders").winner,
+    "WOODEN SPOON ARMY",
+  );
+  assert.equal(
+    archive("2012/2013", "dream-league-founders").winner,
+    "DYNAMO DURHAM",
+  );
+  assert.equal(
+    archive("2013/2014", "dream-league-founders").winner,
+    "ALTERNATIVE ULSTERMEN",
+  );
+});
+
 test("Founders 2014–18 cup archives are wired", () => {
   assert.equal(
     archive("2014/2015", "dream-league-founders").winner,

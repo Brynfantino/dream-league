@@ -1,0 +1,80 @@
+{
+  "season": "2011/2012",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "BIRMINGHAM"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "CHARLTON"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "CRAWLEY"
+    },
+    {
+      "name": "DERBY"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "FULHAM"
+    },
+    {
+      "name": "HUDDERSFIELD"
+    },
+    {
+      "name": "HULL"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UTD"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "MORECAMBE"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NOTTINGHAM FOREST"
+    },
+    {
+      "name": "SOUTHAMPTON"
+    },
+    {
+      "name": "STEVENAGE"
+    },
+    {
+      "name": "STOKE"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "SWINDON"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WEST HAM"
+    }
+  ]
+}

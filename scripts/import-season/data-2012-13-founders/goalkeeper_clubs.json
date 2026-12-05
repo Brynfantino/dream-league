@@ -1,0 +1,74 @@
+{
+  "season": "2012/2013",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BLACKPOOL"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "CARDIFF"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "DONCASTER"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "FULHAM"
+    },
+    {
+      "name": "GILLINGHAM"
+    },
+    {
+      "name": "HULL"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "STEVENAGE"
+    },
+    {
+      "name": "STOKE"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "SWINDON"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "TRANMERE"
+    },
+    {
+      "name": "WEST BROMWICH"
+    }
+  ]
+}

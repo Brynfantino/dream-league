@@ -139,7 +139,12 @@ export const FRANCHISES: FranchiseDefinition[] = [
   {
     id: "founders-dynamo-durham",
     canonicalName: "DYNAMO DURHAM",
-    aliases: ["DYNAMO DURHAM"],
+    aliases: ["EXCELLENT QUESTION", "DYNAMO DURHAM"],
+  },
+  {
+    id: "founders-aingarth-athletic",
+    canonicalName: "AINGARTH ATHLETIC",
+    aliases: ["AINGARTH ATHLETIC"],
   },
   {
     id: "founders-glens",
