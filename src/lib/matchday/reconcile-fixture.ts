@@ -37,6 +37,11 @@ export function selectOverturnedMatchdayEvents(args: {
   cups: MatchdayLiveEvent[];
 } {
   const validMoments = validGoalMomentIds(args.fixtureId, args.apiEvents);
+  // Empty goal list means "unknown / lagging", not "every goal overturned".
+  if (validMoments.size === 0) {
+    return { scoring: [], cups: [] };
+  }
+
   const alreadyDisallowed = new Set(
     args.existing
       .map((event) => parseDisallowedMeta(event)?.overturnedEventId)

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 
 import {
+  goalRowFromWebhookData,
   momentKeyFromProviderEventId,
+  normalizeMomentScorer,
   pickGoalForWebhook,
   stableGoalMomentId,
   validGoalMomentIds,
@@ -41,6 +43,12 @@ const picked = pickGoalForWebhook(goals, {
 });
 assert.equal(picked?.id, "haaland-v2-with-assist");
 
+assert.equal(normalizeMomentScorer("D. Calvert-Lewin"), "d|calvert-lewin");
+assert.equal(
+  normalizeMomentScorer("Dominic Calvert-Lewin"),
+  "d|calvert-lewin",
+);
+
 const id1 = stableGoalMomentId({
   fixtureId: "812777",
   minute: "40",
@@ -50,11 +58,11 @@ const id1 = stableGoalMomentId({
 const id2 = stableGoalMomentId({
   fixtureId: "812777",
   minute: "40",
-  scorerName: "E. Haaland",
+  scorerName: "Erling Haaland",
   side: "home",
 });
 assert.equal(id1, id2);
-assert.match(id1, /^goal:812777:home:40:e\. haaland$/);
+assert.match(id1, /^goal:812777:home:40:e\|haaland$/);
 
 const moments = validGoalMomentIds("812777", goals);
 assert.equal(moments.size, 2);
@@ -62,5 +70,32 @@ assert.equal(
   momentKeyFromProviderEventId(`${id1}:conceded:cup:qf1`),
   id1,
 );
+assert.equal(
+  momentKeyFromProviderEventId(
+    "goal:812785:home:4:d. calvert-lewin:outfield",
+  ),
+  stableGoalMomentId({
+    fixtureId: "812785",
+    minute: "4",
+    scorerName: "D. Calvert-Lewin",
+    side: "home",
+  }),
+);
+
+const synthetic = goalRowFromWebhookData({
+  previousScore: { home: 0, away: 0 },
+  score: { home: 1, away: 0 },
+  homeScorer: "D. Calvert-Lewin",
+  minute: 4,
+});
+assert.equal(eventSideSafe(synthetic), "home");
+assert.equal(String(synthetic?.homeScorer), "D. Calvert-Lewin");
+
+function eventSideSafe(row: GoalApiEventRow | null): string | null {
+  if (!row) return null;
+  if (row.homeScorer) return "home";
+  if (row.awayScorer) return "away";
+  return null;
+}
 
 console.log("goal-api.test.ts: ok");

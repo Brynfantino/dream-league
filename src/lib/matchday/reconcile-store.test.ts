@@ -14,7 +14,7 @@ async function main() {
   await clearMatchdayEvents();
 
   const berge = await insertMatchdayEvent({
-    providerEventId: "goal:812779:away:43:s. berge:conceded",
+    providerEventId: "goal:812779:away:43:s|berge:conceded",
     eventType: "gk_conceded",
     occurredOn: "2026-12-03",
     occurredAt: "2026-12-03T20:43:49.217Z",
@@ -29,7 +29,7 @@ async function main() {
   assert.equal(berge.inserted, true);
 
   const muniz = await insertMatchdayEvent({
-    providerEventId: "goal:812779:away:21:rodrigo muniz:conceded",
+    providerEventId: "goal:812779:away:21:r|muniz:conceded",
     eventType: "gk_conceded",
     occurredOn: "2026-12-03",
     occurredAt: "2026-12-03T20:21:09.303Z",
@@ -44,7 +44,7 @@ async function main() {
   assert.equal(muniz.inserted, true);
 
   const cup = await insertMatchdayEvent({
-    providerEventId: "goal:812779:away:43:s. berge:conceded:cup:demo",
+    providerEventId: "goal:812779:away:43:s|berge:conceded:cup:demo",
     eventType: "cup_update",
     occurredOn: "2026-12-03",
     occurredAt: "2026-12-03T20:43:50.217Z",
@@ -78,13 +78,13 @@ async function main() {
   assert.equal(result.removed.length, 1);
   assert.equal(
     result.removed[0]?.provider_event_id,
-    "goal:812779:away:43:s. berge:conceded:cup:demo",
+    "goal:812779:away:43:s|berge:conceded:cup:demo",
   );
   assert.equal(result.inserted.length, 1);
   assert.equal(result.inserted[0]?.event_type, "goal_disallowed");
   assert.equal(
     result.inserted[0]?.provider_event_id,
-    "goal:812779:away:43:s. berge:disallowed",
+    "goal:812779:away:43:s|berge:disallowed",
   );
 
   const remaining = await listMatchdayEventsForFixture("812779");
@@ -97,9 +97,17 @@ async function main() {
   assert.ok(
     remaining.some(
       (row) =>
-        row.provider_event_id === "goal:812779:away:43:s. berge:conceded",
+        row.provider_event_id === "goal:812779:away:43:s|berge:conceded",
     ),
   );
+
+  // Empty Goal API pull must not wipe / disallow every stored goal.
+  const emptyPull = await reconcileFixtureMatchdayEvents({
+    fixtureId: "812779",
+    apiEvents: [],
+  });
+  assert.equal(emptyPull.inserted.length, 0);
+  assert.equal(emptyPull.removed.length, 0);
 
   // Idempotent — second reconcile inserts nothing more.
   const again = await reconcileFixtureMatchdayEvents({
