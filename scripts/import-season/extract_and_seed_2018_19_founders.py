@@ -57,6 +57,21 @@ def sql_str(value: str | None) -> str:
   return "'" + str(value).replace("'", "''") + "'"
 
 
+def sql_join_one_player(indent: str = "") -> list[str]:
+  """Join a single players row — spelling merges left duplicate identities."""
+  return [
+    f"{indent}join lateral (",
+    f"{indent}  select p.id",
+    f"{indent}  from public.players p",
+    f"{indent}  where p.name = v.player_name",
+    f"{indent}    and p.position = v.position::public.player_position",
+    f"{indent}    and p.club is not distinct from v.club",
+    f"{indent}  order by p.created_at asc, p.id asc",
+    f"{indent}  limit 1",
+    f"{indent}) p on true",
+  ]
+
+
 def cell(sheet: xlrd.sheet.Sheet, row: int, col: int) -> object:
   if row >= sheet.nrows or col >= sheet.ncols:
     return ""
@@ -574,6 +589,8 @@ def generate_seed(payload: dict) -> None:
   a("-- Transfer dates unknown — extracts keep null; sold stints")
   a("-- closed at ends_on in SQL for GK unique-active constraints only.")
   a("-- goal_events expanded from spreadsheet FOR/AGAINST (not match-dated).")
+  a("-- Player joins use LIMIT 1 — spelling-merge dupes in public.players")
+  a("-- must not multiply squad_memberships / goal_events.")
   a("")
   a("begin;")
   a("")
@@ -682,10 +699,9 @@ def generate_seed(payload: dict) -> None:
     ") as v(team_name, player_name, club, position, acquired_date, sold_date)"
   )
   a("  on v.team_name = t.name")
-  a("join public.players p")
-  a("  on p.name = v.player_name")
-  a(" and p.position = v.position::public.player_position")
-  a(" and p.club is not distinct from v.club;")
+  for line in sql_join_one_player():
+    a(line)
+  a(";")
   a("")
 
   a("insert into public.goalkeeper_memberships (")
@@ -757,10 +773,9 @@ def generate_seed(payload: dict) -> None:
     ") as v(team_name, player_name, club, position, acquired_date)"
   )
   a("  on v.team_name = t.name")
-  a("join public.players p")
-  a("  on p.name = v.player_name")
-  a(" and p.position = v.position::public.player_position")
-  a(" and p.club is not distinct from v.club;")
+  for line in sql_join_one_player():
+    a(line)
+  a(";")
   a("")
 
   a("insert into public.goal_events (")

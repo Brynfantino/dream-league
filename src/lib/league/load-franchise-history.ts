@@ -29,6 +29,7 @@ import {
   countOutfieldGoalsByPlayer,
   countOutfieldGoalsInStints,
   goalkeeperContribution,
+  dedupeOutfieldSquadByIdentity,
   outfieldContribution,
   sortOutfieldSquad,
   type OwnershipStint,
@@ -602,7 +603,7 @@ export async function loadFranchiseHistory(
     transfer_usage,
     end_squad: {
       goalkeeper,
-      outfield: sortOutfieldSquad(outfield),
+      outfield: sortOutfieldSquad(dedupeOutfieldSquadByIdentity(outfield)),
     },
     transfers: {
       outfield: outfieldTransfers,

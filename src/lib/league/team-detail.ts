@@ -36,6 +36,25 @@ export function sortOutfieldSquad(
   });
 }
 
+/**
+ * Collapse duplicate end-of-season rows that share name+club+position.
+ * Seed joins can multiply when the global players table has spelling-merge
+ * duplicates (same identity, different ids).
+ */
+export function dedupeOutfieldSquadByIdentity(
+  members: SquadOutfieldMember[],
+): SquadOutfieldMember[] {
+  const byKey = new Map<string, SquadOutfieldMember>();
+  for (const member of members) {
+    const key = `${member.position}|${member.name}|${member.club ?? ""}`;
+    const prev = byKey.get(key);
+    if (!prev || member.goals > prev.goals) {
+      byKey.set(key, member);
+    }
+  }
+  return [...byKey.values()];
+}
+
 /** Count outfield_goal events per player_id (team events already filtered). */
 export function countOutfieldGoalsByPlayer(
   events: Pick<GoalEvent, "event_type" | "player_id">[],
