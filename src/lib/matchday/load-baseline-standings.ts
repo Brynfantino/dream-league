@@ -6,6 +6,7 @@ import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import type { LeagueTableRow } from "@/lib/league/standings";
 
 import { rankLiveRows } from "./live-standings";
+import { matchdaySeedFolderForLeague } from "./ownership";
 
 export type MatchdayBaselineStandings = {
   rows: LeagueTableRow[];
@@ -68,7 +69,7 @@ export async function loadMatchdayBaselineStandings(
     };
   }
 
-  const seed = loadSeedTableSnapshot();
+  const seed = loadSeedTableSnapshot(matchdaySeedFolderForLeague(leagueSlug));
   return {
     rows: seed.rows,
     source: "seed_snapshot",

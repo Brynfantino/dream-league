@@ -1,3 +1,4 @@
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import {
   listNearbyGameweeks,
   resolveGameweek,
@@ -12,8 +13,11 @@ import {
   type PublicEnrichedMatchdayEvent,
 } from "@/lib/matchday/live-standings";
 import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
-import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
+import {
+  loadMatchdayOwnershipForLeague,
+} from "@/lib/matchday/ownership";
 import { matchdayStorageMode } from "@/lib/matchday/db";
+import { reattributeMatchdayEventsForOwnership } from "@/lib/matchday/reattribute-events";
 import {
   isMatchdayLive,
   listMatchdayEventsInRange,
@@ -22,6 +26,8 @@ import {
 
 export type GameweekTrackerPayload = {
   ok: true;
+  leagueSlug: string;
+  leagueName: string;
   seasonLabel: string;
   ownership: { outfield: number; goalkeepers: number };
   counts: { total: number; goals: number; conceded: number };
@@ -61,22 +67,32 @@ function serializeGameweek(gameweek: Gameweek) {
 
 export async function loadGameweekTracker(
   gameweekId?: string | null,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
 ): Promise<GameweekTrackerPayload> {
+  const slug = leagueSlug.trim() || DEFAULT_LEAGUE_SLUG;
   const gameweek =
     resolveGameweekById(gameweekId) ?? resolveGameweek();
-  const ownership = loadMatchdayOwnership();
+  const ownership = loadMatchdayOwnershipForLeague(slug);
 
-  const [events, counts, baseline] = await Promise.all([
+  const [rawEvents, baseline] = await Promise.all([
     listMatchdayEventsInRange(gameweek.startsAt, gameweek.endsAt, 500),
-    matchdayEventCountsInRange(gameweek.startsAt, gameweek.endsAt),
-    loadMatchdayBaselineStandings(),
+    loadMatchdayBaselineStandings(slug),
   ]);
+
+  const events = reattributeMatchdayEventsForOwnership(rawEvents, ownership);
+  const counts = {
+    total: events.length,
+    goals: events.filter((e) => e.event_type === "outfield_goal").length,
+    conceded: events.filter((e) => e.event_type === "gk_conceded").length,
+  };
 
   const { liveStandings, enrichedEvents, franchiseDays, topMovers } =
     buildLiveMatchdayView(baseline.rows, events);
 
   return {
     ok: true,
+    leagueSlug: slug,
+    leagueName: ownership.leagueName ?? slug,
     seasonLabel: ownership.seasonLabel,
     ownership: {
       outfield: ownership.outfield.length,
