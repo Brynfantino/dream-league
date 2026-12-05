@@ -2,10 +2,6 @@
 
 import { useState, useTransition } from "react";
 
-import {
-  linkTeamManagerAction,
-  unlinkTeamManagerAction,
-} from "@/lib/supabase/manager-link-actions";
 import type { UserRole } from "@/types/database";
 
 export type ManagerSeatRow = {
@@ -23,6 +19,34 @@ export type LinkableProfile = {
   displayName: string | null;
   role: UserRole;
 };
+
+type ApiResult =
+  | { ok: true; message?: string; profileId?: string }
+  | { ok: false; error: string };
+
+async function postJson(url: string, body: unknown): Promise<ApiResult> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  let payload: ApiResult;
+  try {
+    payload = (await response.json()) as ApiResult;
+  } catch {
+    return {
+      ok: false,
+      error: `Request failed (${response.status}).`,
+    };
+  }
+  if (!response.ok && payload && typeof payload === "object" && "ok" in payload) {
+    return payload;
+  }
+  if (!response.ok) {
+    return { ok: false, error: `Request failed (${response.status}).` };
+  }
+  return payload;
+}
 
 export function ManageManagersPanel({
   seats: initialSeats,
@@ -76,19 +100,18 @@ export function ManageManagersPanel({
 
     startTransition(async () => {
       try {
-        const result = await linkTeamManagerAction(formData);
+        const result = await postJson("/api/commissioner/link-manager", {
+          teamManagerId: seatId,
+          profileId: profileId || undefined,
+          email: email || undefined,
+        });
         if (!result.ok) {
           setError(result.error);
           return;
         }
-        // Prefer the selected profile id; email-only links refresh from returned id.
         const linkedProfileId = result.profileId ?? profileId;
         if (linkedProfileId) {
           applyLink(seatId, linkedProfileId);
-        } else if (email) {
-          // Email path without returned id — keep message; user can reload if needed.
-          setMessage(result.message ?? "Manager linked. Refresh if the list looks stale.");
-          return;
         }
         setMessage(result.message ?? "Manager linked.");
       } catch (err) {
@@ -106,7 +129,9 @@ export function ManageManagersPanel({
 
     startTransition(async () => {
       try {
-        const result = await unlinkTeamManagerAction(formData);
+        const result = await postJson("/api/commissioner/unlink-manager", {
+          teamManagerId: seatId,
+        });
         if (!result.ok) {
           setError(result.error);
           return;
