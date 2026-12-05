@@ -1,7 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
-
 import {
   roleAfterManagerLink,
   roleAfterManagerUnlink,
@@ -10,6 +8,10 @@ import type { UserRole } from "@/types/database";
 
 import type { ActionResult } from "./actions";
 import { requireRole } from "./auth";
+
+type LinkActionResult =
+  | { ok: true; message?: string; profileId?: string }
+  | { ok: false; error: string };
 
 async function requireLeagueOps() {
   return requireRole(
@@ -20,7 +22,7 @@ async function requireLeagueOps() {
 
 export async function linkTeamManagerAction(
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<LinkActionResult> {
   try {
     const auth = await requireLeagueOps();
     if (!auth.ok) return auth;
@@ -96,7 +98,6 @@ export async function linkTeamManagerAction(
         .update({ role: nextRole })
         .eq("id", profileId);
       if (roleError) {
-        // Roll back the seat link so we don't leave a half-applied state.
         await auth.supabase
           .from("team_managers")
           .update({ profile_id: null })
@@ -105,8 +106,9 @@ export async function linkTeamManagerAction(
       }
     }
 
-    refresh();
-    return { ok: true, message: "Manager linked." };
+    // Do not call refresh()/revalidatePath here: with Cache Components that
+    // re-render is what surfaced production React #441 on this page.
+    return { ok: true, message: "Manager linked.", profileId };
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Could not link manager.";
@@ -175,7 +177,6 @@ export async function unlinkTeamManagerAction(
       }
     }
 
-    refresh();
     return { ok: true, message: "Manager unlinked." };
   } catch (error) {
     const message =

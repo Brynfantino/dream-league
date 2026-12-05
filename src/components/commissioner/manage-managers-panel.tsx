@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import {
@@ -26,35 +25,97 @@ export type LinkableProfile = {
 };
 
 export function ManageManagersPanel({
-  seats,
+  seats: initialSeats,
   profiles,
 }: {
   seats: ManagerSeatRow[];
   profiles: LinkableProfile[];
 }) {
-  const router = useRouter();
+  const [seats, setSeats] = useState(initialSeats);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function runAction(
-    action: (formData: FormData) => Promise<{ ok: true; message?: string } | { ok: false; error: string }>,
-    formData: FormData,
-  ) {
+  function applyLink(seatId: string, profileId: string) {
+    const profile = profiles.find((row) => row.id === profileId);
+    setSeats((current) =>
+      current.map((seat) =>
+        seat.id === seatId
+          ? {
+              ...seat,
+              profileId,
+              profileDisplayName: profile?.displayName ?? null,
+              profileRole: profile?.role ?? null,
+            }
+          : seat,
+      ),
+    );
+  }
+
+  function applyUnlink(seatId: string) {
+    setSeats((current) =>
+      current.map((seat) =>
+        seat.id === seatId
+          ? {
+              ...seat,
+              profileId: null,
+              profileDisplayName: null,
+              profileRole: null,
+            }
+          : seat,
+      ),
+    );
+  }
+
+  function runLink(formData: FormData) {
     setMessage(null);
     setError(null);
+    const seatId = String(formData.get("team_manager_id") ?? "");
+    const profileId = String(formData.get("profile_id") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+
     startTransition(async () => {
       try {
-        const result = await action(formData);
+        const result = await linkTeamManagerAction(formData);
         if (!result.ok) {
           setError(result.error);
           return;
         }
-        setMessage(result.message ?? "Saved.");
-        router.refresh();
+        // Prefer the selected profile id; email-only links refresh from returned id.
+        const linkedProfileId = result.profileId ?? profileId;
+        if (linkedProfileId) {
+          applyLink(seatId, linkedProfileId);
+        } else if (email) {
+          // Email path without returned id — keep message; user can reload if needed.
+          setMessage(result.message ?? "Manager linked. Refresh if the list looks stale.");
+          return;
+        }
+        setMessage(result.message ?? "Manager linked.");
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Something went wrong linking.",
+        );
+      }
+    });
+  }
+
+  function runUnlink(formData: FormData) {
+    setMessage(null);
+    setError(null);
+    const seatId = String(formData.get("team_manager_id") ?? "");
+
+    startTransition(async () => {
+      try {
+        const result = await unlinkTeamManagerAction(formData);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        applyUnlink(seatId);
+        setMessage(result.message ?? "Manager unlinked.");
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong unlinking.",
         );
       }
     });
@@ -100,10 +161,7 @@ export function ManageManagersPanel({
                   className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    runAction(
-                      linkTeamManagerAction,
-                      new FormData(event.currentTarget),
-                    );
+                    runLink(new FormData(event.currentTarget));
                   }}
                 >
                   <input type="hidden" name="team_manager_id" value={seat.id} />
@@ -179,10 +237,7 @@ export function ManageManagersPanel({
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
-                    runAction(
-                      unlinkTeamManagerAction,
-                      new FormData(event.currentTarget),
-                    );
+                    runUnlink(new FormData(event.currentTarget));
                   }}
                 >
                   <input type="hidden" name="team_manager_id" value={seat.id} />
