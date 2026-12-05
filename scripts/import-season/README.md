@@ -6,7 +6,8 @@
 
 **Historical 2025/26:** see [`README-2025-26.md`](./README-2025-26.md) (inactive season, Cup + BFL + honours).  
 **Historical 2019/20:** see [`README-2019-20.md`](./README-2019-20.md) (COVID; null transfer dates).  
-**Historical 2019/20–2024/25:** see [`README-historical-seasons.md`](./README-historical-seasons.md).
+**Historical 2019/20–2024/25:** see [`README-historical-seasons.md`](./README-historical-seasons.md).  
+**Founders historical (incl. 2019/20 cup void):** see [`README-founders-historical.md`](./README-founders-historical.md).
 
 Mapping: `/cursor/stores/bc-ef8a0793-1e6f-4d35-b50c-443ca7b526d2/docs/spreadsheet-mapping.md`
 

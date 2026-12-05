@@ -186,3 +186,16 @@ test("Founders mid-history cup archives are wired", () => {
     "BETTER TOGETHER",
   );
 });
+
+test("Founders 2019/20 cup is null and void (COVID)", () => {
+  const a = archive("2019/2020", "dream-league-founders");
+  assert.equal(a.status, "null_and_void_covid");
+  assert.equal(a.winner, null);
+  assert.equal(a.ties.length, 9);
+  assert.ok(a.ties.every((t) => /1st Round|2nd Round/i.test(t.round_name)));
+
+  const page = buildCupHistoryPageData(a);
+  assert.equal(page.competition_status, "legacy");
+  assert.equal(page.competition_status_label, "Null & void (COVID)");
+  assert.match(page.note ?? "", /null and void/i);
+});
