@@ -1,9 +1,11 @@
 import { Suspense } from "react";
-import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
+import { connection } from "next/server";
 
 import { TeamDetailView } from "@/components/team/team-detail-view";
 import { TeamPicker } from "@/components/team/team-picker";
+import { getLinkedActiveTeamId } from "@/lib/league/linked-team";
 import { loadTeamPage } from "@/lib/league/load-team-page";
+import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 type TeamPageProps = {
   searchParams: Promise<{ team?: string | string[] }>;
@@ -17,7 +19,8 @@ export default function TeamPage({ searchParams }: TeamPageProps) {
           Team Page
         </h1>
         <p className="text-base text-pitch-800">
-          Squad, standings summary, and scoring for the active season.
+          Squad, standings summary, and scoring for the active season. Opens on
+          your linked franchise when you&apos;re signed in.
         </p>
       </header>
 
@@ -35,9 +38,14 @@ async function TeamPageContent({
 }: {
   searchParams: Promise<{ team?: string | string[] }>;
 }) {
+  await connection();
+
   const params = await searchParams;
   const raw = params.team;
-  const teamId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
+  const requestedTeamId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
+
+  const teamId =
+    requestedTeamId ?? (await getLinkedActiveTeamId());
 
   const result = await loadTeamPage(teamId);
 
@@ -66,12 +74,15 @@ async function TeamPageContent({
     );
   }
 
+  const showingLinkedDefault = !requestedTeamId && Boolean(teamId);
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <TeamPicker teams={result.teams} selectedId={teamId} />
         <p className="text-sm text-pitch-700">
           Active season: {result.season.name}
+          {showingLinkedDefault ? " · Your team" : null}
         </p>
       </div>
 
