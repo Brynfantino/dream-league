@@ -159,4 +159,29 @@ const secondPass = selectOverturnedMatchdayEvents({
 assert.equal(secondPass.scoring.length, 0);
 assert.equal(secondPass.cups.length, 0);
 
+// Minute drift (43' stored, API now lists 45') must not false-overturn.
+const bergeDriftedApi: GoalApiEventRow[] = [
+  {
+    id: "muniz",
+    type: "GOAL",
+    timeNum: 21,
+    awayScorer: "Rodrigo Muniz",
+    score: "0 - 1",
+  },
+  {
+    id: "berge-revised-minute",
+    type: "GOAL",
+    timeNum: 45,
+    awayScorer: "S. Berge",
+    score: "0 - 2",
+  },
+];
+const minuteDrift = selectOverturnedMatchdayEvents({
+  fixtureId: "812779",
+  apiEvents: bergeDriftedApi,
+  existing: [munizConcede, bergeConcede],
+});
+assert.equal(minuteDrift.scoring.length, 0);
+assert.equal(minuteDrift.cups.length, 0);
+
 console.log("reconcile-fixture.test.ts: ok");

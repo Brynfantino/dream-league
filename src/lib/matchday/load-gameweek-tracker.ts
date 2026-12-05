@@ -13,6 +13,7 @@ import {
 } from "@/lib/matchday/live-standings";
 import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
 import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
+import { matchdayStorageMode } from "@/lib/matchday/db";
 import {
   isMatchdayLive,
   listMatchdayEventsInRange,
@@ -25,6 +26,8 @@ export type GameweekTrackerPayload = {
   ownership: { outfield: number; goalkeepers: number };
   counts: { total: number; goals: number; conceded: number };
   live: boolean;
+  /** `postgres` = shared durable store; `memory` = per-instance (dev only). */
+  storageMode: "postgres" | "memory";
   baselineSource: "official" | "seed_snapshot";
   events: PublicEnrichedMatchdayEvent[];
   standings: LiveStandingRow[];
@@ -81,6 +84,7 @@ export async function loadGameweekTracker(
     },
     counts,
     live: gameweek.isCurrent && isMatchdayLive(events),
+    storageMode: matchdayStorageMode(),
     baselineSource: baseline.source,
     events: toPublicEnrichedEvents(enrichedEvents),
     standings: liveStandings,

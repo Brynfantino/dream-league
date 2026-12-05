@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 
 import {
+  goalMomentsMatch,
   goalRowFromWebhookData,
   momentKeyFromProviderEventId,
+  momentStillValid,
   normalizeMomentScorer,
   pickGoalForWebhook,
   stableGoalMomentId,
@@ -47,6 +49,28 @@ assert.equal(normalizeMomentScorer("D. Calvert-Lewin"), "d|calvert-lewin");
 assert.equal(
   normalizeMomentScorer("Dominic Calvert-Lewin"),
   "d|calvert-lewin",
+);
+
+const cunha8 = stableGoalMomentId({
+  fixtureId: "812786",
+  minute: "8",
+  scorerName: "M. Cunha",
+  side: "home",
+});
+const cunha10 = stableGoalMomentId({
+  fixtureId: "812786",
+  minute: "10",
+  scorerName: "Matheus Cunha",
+  side: "home",
+});
+assert.equal(goalMomentsMatch(cunha8, cunha10), true);
+assert.equal(
+  momentStillValid(cunha8, new Set([cunha10])),
+  true,
+);
+assert.equal(
+  momentStillValid(cunha8, new Set()),
+  false,
 );
 
 const id1 = stableGoalMomentId({

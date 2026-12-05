@@ -1,9 +1,18 @@
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
 
+/**
+ * App Postgres migrations for Matchday only (`001_…sql` … `999_…sql`).
+ * Supabase/platform schema lives under `supabase/migrations/` and must not
+ * run here — those files reference auth/profiles and break the app DB build.
+ */
+function isAppMigration(file) {
+  return /^\d{3}_.+\.sql$/.test(file);
+}
+
 const url = process.env.DATABASE_URL?.trim() ?? "";
 const files = (await readdir("migrations").catch(() => []))
-  .filter((f) => f.endsWith(".sql"))
+  .filter(isAppMigration)
   .sort();
 if (url === "" || files.length === 0) {
   console.log("migrate: nothing to do");

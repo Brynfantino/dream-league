@@ -2,6 +2,15 @@
 
 Free plan: **1,000 requests/day**, 1 API key, **1 webhook endpoint**, follow 25 live matches. Product Matchday Centre lives at `/matchday-centre` with ingest at `POST /api/webhooks/goal-api`.
 
+## Matchday feed persistence
+
+The live Gameweek Tracker is stored in the **published app’s Postgres** (`matchday_live_events` via `DATABASE_URL`), not in Supabase. The `/api/matchday/events` payload includes `storageMode` (`postgres` | `memory`) so we can confirm the durable path is live.
+
+- **Empty right after republish:** expected — app Postgres starts blank; webhooks refill it. Not a Goal API bug.
+- **Goals appear then vanish/reappear on reload without republish:** not expected — that means the feed was writing to per-instance memory (`storageMode: "memory"`) instead of shared Postgres. Production ingest refuses memory mode.
+
+App `migrations/` must only contain Matchday `001_…sql` files. Supabase schema stays under `supabase/migrations/`.
+
 ## Secret
 
 Add **`GOAL_API_KEY`** as a Cloud Agent environment secret (dashboard key after GitHub signup). Do not paste into chat. The script also accepts injected `Dream_League_Goals` when that is the secret name. For webhooks also set **`GOAL_WEBHOOK_SECRET`** (shown once when the endpoint is created).
