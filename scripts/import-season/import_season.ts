@@ -1,14 +1,16 @@
 /**
- * Import Dream League 2026/27 spreadsheet extracts into Supabase (PRD schema).
+ * Import spreadsheet extracts into Supabase (PRD schema) for one league season.
  *
  * Rules: Project docs/Dream-League_PRD.md — do not invent.
  * Bryn locks: skip I ROBOT; no BFL/bets; empty cup; one login per manager.
  * Bryn (stats): keep goal_events ledger; derive GF/GA/points. Spreadsheet
  * FOR/AGAINST cumulatives expand into N goal_events per ownership stint.
  *
- *   npx tsx scripts/import-season/import_season.ts --dry-run
- *   npx tsx scripts/import-season/import_season.ts --apply
- *   npx tsx scripts/import-season/import_season.ts --apply --skip-goal-events
+ *   npx tsx scripts/import-season/import_season.ts --league-slug dream-league --dry-run
+ *   npx tsx scripts/import-season/import_season.ts --league-slug dream-league --apply
+ *   npx tsx scripts/import-season/import_season.ts --league-slug other-league --create-league --apply
+ *
+ * See README-multi-league-import.md for two-league historical upload.
  */
 
 import { readFileSync } from "node:fs";
@@ -16,16 +18,23 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  parseImportFlags,
+  printLeaguePlan,
+  replaceSeasonInLeague,
+  resolveOrCreateLeague,
+} from "./league-scope";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA = join(__dirname, "data");
 /** Import convention for undated auction signings (not a PRD date). */
 const SEASON_START = "2026-08-01";
 const SEASON_NAME = "2026/2027";
 
-const args = new Set(process.argv.slice(2));
-const apply = args.has("--apply");
-const skipGoalEvents = args.has("--skip-goal-events");
-const dryRun = !apply;
+const flags = parseImportFlags(process.argv.slice(2));
+const apply = flags.apply;
+const skipGoalEvents = flags.skipGoalEvents;
+const dryRun = flags.dryRun;
 
 type TeamRow = {
   team: string;
@@ -99,6 +108,7 @@ async function main() {
   const table = loadJson<{ standings: unknown[] }>("table_snapshot.json");
 
   console.log("Season:", seasonMeta.name, "/", seasonMeta.label);
+  printLeaguePlan(flags, SEASON_NAME);
   console.log("Teams:", teams.length, "(I ROBOT excluded)");
   console.log("Managers:", managersDoc.managers.length);
   console.log("Outfield players:", players.length);
@@ -130,7 +140,8 @@ async function main() {
 
   if (dryRun) {
     console.log(
-      "\nNext: apply foundation migrations, set service role, then seed_2026_27.sql or --apply.\n" +
+      "\nNext: apply multi-league migrations, set service role, then --apply with --league-slug.\n" +
+        "Or rewrite seed SQL via rewrite-seed-sql.ts (see README-multi-league-import.md).\n" +
         "Link managers via MANAGER_LINK.md.\n",
     );
     return;
@@ -141,31 +152,20 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: existing } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("name", SEASON_NAME);
-  if (existing?.length) {
-    const { error } = await supabase
-      .from("seasons")
-      .delete()
-      .eq("name", SEASON_NAME);
-    if (error) throw error;
-    console.log("Deleted prior season", SEASON_NAME);
-  }
+  const league = await resolveOrCreateLeague(supabase, {
+    slug: flags.leagueSlug,
+    createLeague: flags.createLeague,
+    leagueName: flags.leagueName,
+  });
 
-  const { data: season, error: seasonErr } = await supabase
-    .from("seasons")
-    .insert({
-      name: SEASON_NAME,
-      starts_on: SEASON_START,
-      ends_on: "2027-05-31",
-      is_active: true,
-    })
-    .select("id")
-    .single();
-  if (seasonErr) throw seasonErr;
-  const seasonId = season.id as string;
+  const seasonId = await replaceSeasonInLeague(supabase, {
+    leagueId: league.id,
+    name: SEASON_NAME,
+    startsOn: SEASON_START,
+    endsOn: "2027-05-31",
+    isActive: true,
+  });
+  console.log(`Season ${SEASON_NAME} → ${seasonId} (${league.slug})`);
 
   const { data: teamRows, error: teamErr } = await supabase
     .from("teams")

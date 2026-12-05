@@ -1,16 +1,15 @@
 /**
- * Import Dream League 2025/26 historical season into Supabase (PRD schema).
+ * Import 2025/26 historical season into Supabase (PRD schema) for one league.
  *
  * Rules: Project docs/Dream-League_PRD.md — do not invent.
  * Bryn (2026-11-27): inactive season 2025-08-01 → 2026-05-31; skip I ROBOT;
  * include Cup + BFL + honours; Coventry acquired 2025-10-23; Windass date ignored;
  * multi-swap adjacency approved (see derive-transfers APPROVED_OUTFIELD_PAIRINGS).
  *
- *   npx tsx scripts/import-season/import_season_2025_26.ts --dry-run
- *   npx tsx scripts/import-season/import_season_2025_26.ts --apply
- *   npx tsx scripts/import-season/import_season_2025_26.ts --apply --skip-goal-events
+ *   npx tsx scripts/import-season/import_season_2025_26.ts --league-slug dream-league --dry-run
+ *   npx tsx scripts/import-season/import_season_2025_26.ts --league-slug dream-league --apply
  *
- * Prefer SQL Editor + seed_2025_26.sql when service role is unavailable to the agent.
+ * Prefer rewritten seed SQL (rewrite-seed-sql.ts) when service role is unavailable.
  */
 
 import { readFileSync } from "node:fs";
@@ -18,16 +17,23 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  parseImportFlags,
+  printLeaguePlan,
+  replaceSeasonInLeague,
+  resolveOrCreateLeague,
+} from "./league-scope";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA = join(__dirname, "data-2025-26");
 const SEASON_START = "2025-08-01";
 const SEASON_END = "2026-05-31";
 const SEASON_NAME = "2025/2026";
 
-const args = new Set(process.argv.slice(2));
-const apply = args.has("--apply");
-const skipGoalEvents = args.has("--skip-goal-events");
-const dryRun = !apply;
+const flags = parseImportFlags(process.argv.slice(2));
+const apply = flags.apply;
+const skipGoalEvents = flags.skipGoalEvents;
+const dryRun = flags.dryRun;
 
 type TeamRow = { team: string; managers?: string[]; placeholder?: boolean };
 type PlayerRow = {
@@ -133,6 +139,7 @@ async function main() {
   );
 
   console.log("Season:", seasonMeta.name, "/", seasonMeta.label);
+  printLeaguePlan(flags, SEASON_NAME);
   console.log("Dates:", seasonMeta.starts_on, "→", seasonMeta.ends_on, "(inactive)");
   console.log("Teams:", teams.length, "(I ROBOT excluded)");
   console.log("Managers:", managersDoc.managers.length);
@@ -153,8 +160,8 @@ async function main() {
 
   if (dryRun) {
     console.log(
-      "\nNext: apply migration 20261127120000_cup_ties_competition_and_labels.sql,\n" +
-        "then seed_2025_26.sql in SQL Editor OR --apply with service role.\n",
+      "\nNext: apply multi-league migrations, then --apply with --league-slug,\n" +
+        "or rewrite seed_2025_26.sql via rewrite-seed-sql.ts for SQL Editor.\n",
     );
     return;
   }
@@ -164,31 +171,20 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: existing } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("name", SEASON_NAME);
-  if (existing?.length) {
-    const { error } = await supabase
-      .from("seasons")
-      .delete()
-      .eq("name", SEASON_NAME);
-    if (error) throw error;
-    console.log("Deleted prior season", SEASON_NAME);
-  }
+  const league = await resolveOrCreateLeague(supabase, {
+    slug: flags.leagueSlug,
+    createLeague: flags.createLeague,
+    leagueName: flags.leagueName,
+  });
 
-  const { data: season, error: seasonErr } = await supabase
-    .from("seasons")
-    .insert({
-      name: SEASON_NAME,
-      starts_on: SEASON_START,
-      ends_on: SEASON_END,
-      is_active: false,
-    })
-    .select("id")
-    .single();
-  if (seasonErr) throw seasonErr;
-  const seasonId = season.id as string;
+  const seasonId = await replaceSeasonInLeague(supabase, {
+    leagueId: league.id,
+    name: SEASON_NAME,
+    startsOn: SEASON_START,
+    endsOn: SEASON_END,
+    isActive: false,
+  });
+  console.log(`Season ${SEASON_NAME} → ${seasonId} (${league.slug})`);
 
   const { data: teamRows, error: teamErr } = await supabase
     .from("teams")

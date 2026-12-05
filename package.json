@@ -10,8 +10,10 @@
     "typecheck": "tsc --noEmit",
     "test:cup-engine": "tsx --tsconfig tsconfig.json src/lib/league/cup-engine.test.ts",
     "test:league-paths": "tsx --tsconfig tsconfig.json src/lib/league/paths.test.ts && tsx --tsconfig tsconfig.json src/lib/league/active-franchise.test.ts && tsx --tsconfig tsconfig.json src/lib/auth/safe-next-path.test.ts",
-    "import:season": "tsx scripts/import-season/import_season.ts",
-    "import:season:dry": "tsx scripts/import-season/import_season.ts --dry-run",
+    "import:season": "tsx scripts/import-season/import_season.ts --league-slug dream-league",
+    "import:season:dry": "tsx scripts/import-season/import_season.ts --league-slug dream-league --dry-run",
+    "import:season:2025-26": "tsx scripts/import-season/import_season_2025_26.ts --league-slug dream-league",
+    "test:import-league": "tsx --tsconfig tsconfig.json scripts/import-season/league-scope.test.ts",
     "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
