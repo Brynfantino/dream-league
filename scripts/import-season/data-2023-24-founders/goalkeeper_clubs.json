@@ -1,0 +1,74 @@
+{
+  "season": "2023/2024",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BARROW"
+    },
+    {
+      "name": "BOLTON"
+    },
+    {
+      "name": "BRENTFORD"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "CRYSTAL PALACE"
+    },
+    {
+      "name": "DERBY"
+    },
+    {
+      "name": "LEEDS"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MANSFIELD"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NOTTS COUNTY"
+    },
+    {
+      "name": "OXFORD"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "STOCKPORT"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WIGAN"
+    },
+    {
+      "name": "WIMBLEDON"
+    }
+  ]
+}

@@ -61,6 +61,8 @@ Use the matching `data-*` / season script for each Founders season file you uplo
 
 **Founders active season (2026/27):** see [`README-2026-27-founders.md`](./README-2026-27-founders.md) — run `seed_2026_27_founders.sql` in the SQL Editor (`is_active = true`, links Bryn → **DYNAMO DURHAM**).
 
+**Founders history (2020/21–2024/25 inactive):** see [`README-founders-historical.md`](./README-founders-historical.md) — run `seed_2020_21_founders.sql` … `seed_2024_25_founders.sql` in order.
+
 **Founders history (2025/26 inactive / final):** see [`README-2025-26-founders.md`](./README-2025-26-founders.md) — run `seed_2025_26_founders.sql`. Champions **CRÈME D'ADVOCAAT**; cup **WOODEN SPOON ARMY**. Includes **BETTER TOGETHER**.
 
 **Founders history (2018/19 inactive):** see [`README-2018-19-founders.md`](./README-2018-19-founders.md) — run `seed_2018_19_founders.sql`. Franchise **DYNAMO DURHAM** is intentional (distinct from live **DURHAM DYNAMO**).

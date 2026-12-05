@@ -1,0 +1,109 @@
+{
+  "season": "2024/2025",
+  "standings": [
+    {
+      "position": 1,
+      "owner": "ANDY PETERSON",
+      "team": "ALTERNATIVE ULSTERMEN",
+      "points": 99,
+      "goals_for": 126,
+      "goals_against": 27
+    },
+    {
+      "position": 2,
+      "owner": "IAN RADCLIFFE",
+      "team": "WOODHALL SPA WHITES",
+      "points": 88,
+      "goals_for": 146,
+      "goals_against": 58
+    },
+    {
+      "position": 3,
+      "owner": "JULIAN SLADE",
+      "team": "NEWQUAY HORNETS",
+      "points": 59,
+      "goals_for": 94,
+      "goals_against": 35
+    },
+    {
+      "position": 4,
+      "owner": "MARK TYLDESLEY",
+      "team": "WOODEN SPOON ARMY",
+      "points": 56,
+      "goals_for": 102,
+      "goals_against": 46
+    },
+    {
+      "position": 5,
+      "owner": "BRYN COOMBE",
+      "team": "DYNAMO DURHAM",
+      "points": 47,
+      "goals_for": 107,
+      "goals_against": 60
+    },
+    {
+      "position": 6,
+      "owner": "TED LINEHAN",
+      "team": "GLENS",
+      "points": 39,
+      "goals_for": 85,
+      "goals_against": 46
+    },
+    {
+      "position": 7,
+      "owner": "ROBIN MARSHALL",
+      "team": "KING'S XI",
+      "points": 37,
+      "goals_for": 89,
+      "goals_against": 52
+    },
+    {
+      "position": 8,
+      "owner": "AUSTIN LALLY",
+      "team": "BETTER TOGETHER",
+      "points": 33,
+      "goals_for": 102,
+      "goals_against": 69
+    },
+    {
+      "position": 9,
+      "owner": "TONY APPLETON",
+      "team": "MUNTERS UNITED",
+      "points": 31,
+      "goals_for": 85,
+      "goals_against": 54
+    },
+    {
+      "position": 10,
+      "owner": "CONAL HENRY",
+      "team": "SURREAL MADRID",
+      "points": 20,
+      "goals_for": 92,
+      "goals_against": 72
+    },
+    {
+      "position": 11,
+      "owner": "GARETH HOSFORD",
+      "team": "#HOLYF**K",
+      "points": 20,
+      "goals_for": 66,
+      "goals_against": 46
+    },
+    {
+      "position": 12,
+      "owner": "GORDON PETERSON",
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "points": 11,
+      "goals_for": 76,
+      "goals_against": 65
+    },
+    {
+      "position": 13,
+      "owner": "GARY COOMBE",
+      "team": "PHOENIX FLYERS",
+      "points": 7,
+      "goals_for": 70,
+      "goals_against": 63
+    }
+  ]
+}

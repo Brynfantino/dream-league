@@ -1,0 +1,71 @@
+{
+  "season": "2022/2023",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "BOLTON"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "BURNLEY"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "DERBY"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "IPSWICH"
+    },
+    {
+      "name": "LEYTON ORIENT"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NORWICH"
+    },
+    {
+      "name": "PRESTON"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "SHEFFIELD WEDNESDAY"
+    },
+    {
+      "name": "STOCKPORT"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WEST BROMWICH"
+    },
+    {
+      "name": "WOLVES"
+    },
+    {
+      "name": "WYCOMBE"
+    }
+  ]
+}

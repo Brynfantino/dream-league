@@ -1,0 +1,57 @@
+{
+  "season": "2021/2022",
+  "managers": [
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "WOODHALL SPA WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    },
+    {
+      "team": "ROBSON ROVERS",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "#SHAGCITY",
+      "display_name": "GARETH HOSFORD"
+    },
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    },
+    {
+      "team": "PHOENIX FLYERS",
+      "display_name": "GARY COOMBE"
+    },
+    {
+      "team": "QUEEN'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    },
+    {
+      "team": "PERFIDIOUS STIRLING ALBION",
+      "display_name": "AUSTIN LALLY"
+    }
+  ]
+}

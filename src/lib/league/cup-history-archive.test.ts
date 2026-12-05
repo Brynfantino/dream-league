@@ -172,3 +172,17 @@ test("Founders 2025/26 cup archive is complete with workbook winner", () => {
   assert.equal(page.season.name, "2025/2026");
   assert.equal(page.competition_status, "complete");
 });
+
+test("Founders mid-history cup archives are wired", () => {
+  assert.equal(archive("2020/2021", "dream-league-founders").winner, "CRÈME D'ADVOCAAT");
+  assert.equal(archive("2021/2022", "dream-league-founders").winner, "ROBSON ROVERS");
+  assert.equal(archive("2022/2023", "dream-league-founders").winner, "SURREAL MADRID");
+  assert.equal(
+    archive("2023/2024", "dream-league-founders").winner,
+    "WOODEN SPOON ARMY",
+  );
+  assert.equal(
+    archive("2024/2025", "dream-league-founders").winner,
+    "BETTER TOGETHER",
+  );
+});
