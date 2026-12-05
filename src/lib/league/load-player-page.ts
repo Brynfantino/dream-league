@@ -11,6 +11,10 @@ import {
   playerNameVariants,
 } from "@/lib/league/player-aliases";
 import {
+  careerGoalsFromOwnership,
+  dedupePlayerOwnershipHistory,
+} from "@/lib/league/player-profile-dedupe";
+import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
 } from "@/lib/league/team-links";
@@ -258,14 +262,9 @@ export async function loadPlayerPage(
   }
 
   const events = eventsRes.data ?? [];
-  const goalsByPlayer = new Map<string, number>();
   const goalsByPlayerTeamSeason = new Map<string, number>();
   for (const event of events) {
     if (!event.player_id) continue;
-    goalsByPlayer.set(
-      event.player_id,
-      (goalsByPlayer.get(event.player_id) ?? 0) + 1,
-    );
     const key = `${event.player_id}::${event.team_id}::${event.season_id}`;
     goalsByPlayerTeamSeason.set(
       key,
@@ -314,14 +313,17 @@ export async function loadPlayerPage(
     });
   }
 
+  // Spelling-merge left duplicate players.id rows; collapse identical stints.
+  const ownershipDeduped = dedupePlayerOwnershipHistory(ownership_history);
+
   // Newest ownership first for the history table.
-  ownership_history.sort((a, b) => {
+  ownershipDeduped.sort((a, b) => {
     const bySeason = b.season_starts_on.localeCompare(a.season_starts_on);
     if (bySeason !== 0) return bySeason;
     return b.acquired_at.localeCompare(a.acquired_at);
   });
 
-  // Club career: one row per canonical club (merges spelling variants).
+  // Club career from deduped ownership (avoids double-counting peer player ids).
   const careerByClub = new Map<
     string,
     {
@@ -334,27 +336,24 @@ export async function loadPlayerPage(
     }
   >();
 
-  for (const player of peerPlayers) {
-    const club = canonicalizeClubName(player.club);
-    const key = club ?? `unknown:${player.id}`;
-    const stints = ownership_history.filter((o) => o.player_id === player.id);
+  for (const stint of ownershipDeduped) {
+    const club = stint.club;
+    const key = club ?? `unknown:${stint.player_id}`;
     const existing = careerByClub.get(key);
     if (!existing) {
       careerByClub.set(key, {
-        player_id: player.id,
+        player_id: stint.player_id,
         club,
-        positions: new Set([player.position]),
-        dream_league_goals: goalsByPlayer.get(player.id) ?? 0,
-        seasons: new Set(stints.map((s) => s.season_name)),
-        ownership_stints: stints.length,
+        positions: new Set([stint.position]),
+        dream_league_goals: stint.goals_while_owned,
+        seasons: new Set([stint.season_name]),
+        ownership_stints: 1,
       });
     } else {
-      existing.positions.add(player.position);
-      existing.dream_league_goals += goalsByPlayer.get(player.id) ?? 0;
-      existing.ownership_stints += stints.length;
-      for (const seasonName of stints.map((s) => s.season_name)) {
-        existing.seasons.add(seasonName);
-      }
+      existing.positions.add(stint.position);
+      existing.dream_league_goals += stint.goals_while_owned;
+      existing.ownership_stints += 1;
+      existing.seasons.add(stint.season_name);
     }
   }
 
@@ -377,19 +376,19 @@ export async function loadPlayerPage(
   });
 
   const positions = sortPositions(peerPlayers.map((p) => p.position));
-  const career_goals = [...goalsByPlayer.values()].reduce((a, b) => a + b, 0);
+  const career_goals = careerGoalsFromOwnership(ownershipDeduped);
 
-  const currentOwnership = ownership_history.find((o) => o.is_current);
+  const currentOwnership = ownershipDeduped.find((o) => o.is_current);
   let current_club: string | null = currentOwnership?.club ?? null;
   if (!current_club) {
-    const latest = ownership_history[0];
+    const latest = ownershipDeduped[0];
     current_club =
       latest?.club ?? canonicalizeClubName(entry.club);
   }
 
   // Honours: any ownership on the winning team in that season counts.
   const ownedTeamSeasons = new Set(
-    ownership_history.map((o) => `${o.season_id}::${o.team_id}`),
+    ownershipDeduped.map((o) => `${o.season_id}::${o.team_id}`),
   );
   let league_titles = 0;
   let cup_titles = 0;
@@ -417,7 +416,7 @@ export async function loadPlayerPage(
       league_titles,
       cup_titles,
       club_career,
-      ownership_history,
+      ownership_history: ownershipDeduped,
       identity_note:
         "Career combines every Dream League record sharing this player name (including known spelling aliases). Real-life club moves are separate rows in the club career table. League/Cup titles count seasons where this player was owned by the winning team at any point.",
     },

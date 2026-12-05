@@ -41,4 +41,8 @@ Re-run step 2 after regenerating the seed if squad rows looked duplicated
 (e.g. Firmino twice). That came from joining multiple `public.players` rows
 left by spelling merges; the seed now picks one player id per identity.
 
+If Player Profile ownership still doubles after a re-seed, run
+`cleanup_founders_2018_19_player_dupes.sql` (or re-seed again). The profile
+loader also collapses identical stints across spelling-merge peer ids.
+
 Do **not** set this season `is_active = true` for the test.
