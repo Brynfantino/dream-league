@@ -12,8 +12,10 @@
     "Community: Dream League Founders (slug dream-league-founders).",
     "Franchise DYNAMO DURHAM kept as workbook name (not DURHAM DYNAMO).",
     "No Transfers sheet \u2014 membership acquired/sold dates left null (unknown).",
-    "Cup scores parsed as weekend net from cells like '1 (1-0)'."
+    "Undated transfers recovered from adjacent Stats SOLD\u2192TRANSFER rows.",
+    "Cup cells 'x (y-z)': x=weekend net, y=GF, z=GA."
   ],
+  "undated_transfer_count": 94,
   "verification": {
     "all_table_rows_match_summed_membership_stats": true,
     "ok": 13,

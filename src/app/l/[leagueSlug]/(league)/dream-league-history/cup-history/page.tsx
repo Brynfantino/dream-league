@@ -9,7 +9,7 @@ type PageProps = {
 };
 
 /**
- * Cup History — archived Dream League Cup brackets for the last seven seasons.
+ * Cup History — archived Dream League Cup brackets for this community.
  * Live competition stays on Cup Centre (active season only).
  */
 export default function CupHistoryPage({ params, searchParams }: PageProps) {
@@ -20,9 +20,10 @@ export default function CupHistoryPage({ params, searchParams }: PageProps) {
           Cup History
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Archived Dream League Cup brackets and holders from the last seven
-          seasons. Same bracket layout as Cup Centre — weekend scores as net
-          points (GF−GA), replays nested on the primary tie.
+          Archived Dream League Cup brackets and holders for this community.
+          Same bracket layout as Cup Centre — weekend scores as net points
+          (GF−GA), with goals scored/conceded when recovered from the sheet;
+          replays nested on the primary tie.
         </p>
       </header>
 
@@ -46,10 +47,12 @@ async function CupHistoryContent({
   const query = await searchParams;
   const result = await loadCupHistory(query.season ?? null, leagueSlug);
 
-  if (result.status === "error") {
+  if (result.status === "error" || result.status === "empty") {
     return (
       <p className="text-sm text-pitch-700">
-        Could not load Cup History: {result.message}
+        {result.status === "error"
+          ? `Could not load Cup History: ${result.message}`
+          : result.message}
       </p>
     );
   }

@@ -6,15 +6,21 @@ import {
   findCupHistoryArchive,
 } from "@/lib/league/cup-history-archive";
 
+function archive(season: string, leagueSlug?: string) {
+  const found = findCupHistoryArchive(season, leagueSlug);
+  assert.ok(found, `missing archive ${leagueSlug ?? "dream-league"} ${season}`);
+  return found!;
+}
+
 test("Cup History surfaces Excel GF–GA scorelines for 2025/26", () => {
-  const archive = findCupHistoryArchive("2025/2026");
-  const g2 = archive.ties.find((t) => t.slot === "Game 2");
+  const a = archive("2025/2026");
+  const g2 = a.ties.find((t) => t.slot === "Game 2");
   assert.ok(g2);
   assert.equal(g2!.home_gf, 5);
   assert.equal(g2!.home_ga, 2);
   assert.equal(g2!.home_score, 3);
 
-  const page = buildCupHistoryPageData(archive);
+  const page = buildCupHistoryPageData(a);
   const view = Object.values(page.ties_by_id).find(
     (t) => t.home?.name === "SHEFSPANYOL" && t.away?.name === "WENGER BOYS",
   );
@@ -24,15 +30,15 @@ test("Cup History surfaces Excel GF–GA scorelines for 2025/26", () => {
 });
 
 test("2024/25 Final advances on GF when nets are level", () => {
-  const archive = findCupHistoryArchive("2024/2025");
-  const final = archive.ties.find((t) => t.round_name === "Final");
+  const a = archive("2024/2025");
+  const final = a.ties.find((t) => t.round_name === "Final");
   assert.ok(final);
   assert.equal(final!.home_score, 1);
   assert.equal(final!.away_score, 1);
   assert.equal(final!.home_gf, 3);
   assert.equal(final!.away_gf, 1);
 
-  const page = buildCupHistoryPageData(archive);
+  const page = buildCupHistoryPageData(a);
   const view = Object.values(page.ties_by_id).find(
     (t) => t.round_name === "Final" && !t.is_replay,
   );
@@ -50,15 +56,14 @@ test("2020–23 seasons are fully enriched from re-uploaded Excel", () => {
     "2022/2023",
     "2023/2024",
   ] as const) {
-    const archive = findCupHistoryArchive(season);
-    const missing = archive.ties.filter((t) => t.home_gf == null || t.away_gf == null);
+    const a = archive(season);
+    const missing = a.ties.filter((t) => t.home_gf == null || t.away_gf == null);
     assert.equal(missing.length, 0, `${season} missing GF–GA`);
   }
 });
 
 test("2022/23 QF Dreamville–Erimus maps replay winner despite swapped sides", () => {
-  const archive = findCupHistoryArchive("2022/2023");
-  const page = buildCupHistoryPageData(archive);
+  const page = buildCupHistoryPageData(archive("2022/2023"));
   const qf = Object.values(page.ties_by_id).find(
     (t) =>
       !t.is_replay &&
@@ -73,7 +78,7 @@ test("2022/23 QF Dreamville–Erimus maps replay winner despite swapped sides", 
 });
 
 test("Cup History shows byes in the opening column like Cup Centre", () => {
-  const page = buildCupHistoryPageData(findCupHistoryArchive("2025/2026"));
+  const page = buildCupHistoryPageData(archive("2025/2026"));
   const opening = page.rounds[0];
   assert.ok(opening);
   assert.equal(opening!.round_name, "1st Round");
@@ -92,7 +97,7 @@ test("Cup History opening paths feed the next round in connector order", () => {
     "2022/2023",
     "2020/2021",
   ] as const) {
-    const page = buildCupHistoryPageData(findCupHistoryArchive(season));
+    const page = buildCupHistoryPageData(archive(season));
     const [opening, next] = page.rounds;
     assert.ok(opening && next, season);
     assert.equal(
@@ -118,4 +123,32 @@ test("Cup History opening paths feed the next round in connector order", () => {
       assert.equal(leftB.feeds_into_side, "away");
     }
   }
+});
+
+test("Founders 2018/19 cup archive parses x (y-z) nets and GF–GA", () => {
+  const a = archive("2018/2019", "dream-league-founders");
+  assert.equal(a.winner, "PERFIDIOUS STIRLING ALBION");
+  assert.equal(a.ties.length, 14);
+  const g1 = a.ties.find((t) => t.slot === "Game 1");
+  assert.ok(g1);
+  assert.equal(g1!.home_name, "DYNAMO DURHAM");
+  assert.equal(g1!.home_score, 1);
+  assert.equal(g1!.home_gf, 1);
+  assert.equal(g1!.home_ga, 0);
+  assert.equal(g1!.away_score, 0);
+  assert.equal(g1!.away_gf, 3);
+  assert.equal(g1!.away_ga, 3);
+
+  const page = buildCupHistoryPageData(a);
+  const final = Object.values(page.ties_by_id).find(
+    (t) => t.round_name === "Final" && !t.is_replay,
+  );
+  assert.ok(final);
+  assert.equal(final!.status, "complete");
+  assert.equal(final!.winner_side, "home");
+  assert.equal(final!.home?.name, "PERFIDIOUS STIRLING ALBION");
+  assert.ok(final!.replays.length >= 1);
+  const finalReplay = final!.replays[0]!;
+  assert.equal(finalReplay.winner_side, "away");
+  assert.equal(finalReplay.away?.name, "PERFIDIOUS STIRLING ALBION");
 });
