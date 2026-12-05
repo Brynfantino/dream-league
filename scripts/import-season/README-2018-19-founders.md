@@ -16,7 +16,8 @@ Seed: `seed_2018_19_founders.sql`
 | Cup winners | **PERFIDIOUS STIRLING ALBION** (workbook Winner) |
 | Bryn’s franchise | **DYNAMO DURHAM** (kept as-is; not `DURHAM DYNAMO`) |
 | Transfer dates | Unknown — null in extracts; sold stints closed at `ends_on` in SQL only |
-| Cup scores | Weekend net from cells like `1 (1-0)` |
+| Undated transfers | Adjacent Stats `SOLD`→`TRANSFER` pairs → Franchise History (date unknown) |
+| Cup scores | Cells `x (y-z)` → weekend net `x`, GF `y`, GA `z` |
 
 ## Regenerate
 
@@ -30,6 +31,10 @@ Requires `xlrd` (e.g. `pip install xlrd==1.2.0`).
 
 1. Apply multi-league migrations (including `seasons` unique per league).
 2. SQL Editor → run **`seed_2018_19_founders.sql`** (creates Founders league if missing; only deletes Founders’ `2018/2019`).
-3. Browse `/l/dream-league-founders/dream-league-history/season-archive` (and related history). Live `/l/dream-league/…` stays untouched.
+3. Browse Founders history (no re-seed needed for UI archives after extract refresh):
+   - `/l/dream-league-founders/dream-league-history/season-archive`
+   - `/l/dream-league-founders/dream-league-history/cup-history`
+   - `/l/dream-league-founders/dream-league-history/franchise-history`
+   Live `/l/dream-league/…` stays untouched.
 
 Do **not** set this season `is_active = true` for the test.

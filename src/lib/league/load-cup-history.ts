@@ -2,7 +2,7 @@ import { connection } from "next/server";
 
 import {
   buildCupHistoryPageData,
-  CUP_HISTORY_ARCHIVES,
+  cupHistoryArchivesForLeague,
   cupHistorySeasonSlug,
   findCupHistoryArchive,
 } from "@/lib/league/cup-history-archive";
@@ -32,10 +32,11 @@ export type CupHistoryResult =
       winner_link_team_id: string | null;
       data: CupCentrePageData;
     }
+  | { status: "empty"; message: string }
   | { status: "error"; message: string };
 
 /**
- * Cup History for the last seven completed seasons.
+ * Cup History for completed seasons in this community.
  * Bracket data comes from archived season extracts (always available).
  * Active-season team links are resolved when Supabase is configured.
  */
@@ -45,8 +46,23 @@ export async function loadCupHistory(
 ): Promise<CupHistoryResult> {
   await connection();
 
-  const archive = findCupHistoryArchive(seasonParam);
-  const seasons: CupHistorySeasonOption[] = CUP_HISTORY_ARCHIVES.map((a) => ({
+  const archives = cupHistoryArchivesForLeague(leagueSlug);
+  if (archives.length === 0) {
+    return {
+      status: "empty",
+      message: "No cup archives are available for this league yet.",
+    };
+  }
+
+  const archive = findCupHistoryArchive(seasonParam, leagueSlug);
+  if (!archive) {
+    return {
+      status: "empty",
+      message: "No cup archives are available for this league yet.",
+    };
+  }
+
+  const seasons: CupHistorySeasonOption[] = archives.map((a) => ({
     id: cupHistorySeasonSlug(a.season),
     name: a.season,
     winner: a.winner ?? null,

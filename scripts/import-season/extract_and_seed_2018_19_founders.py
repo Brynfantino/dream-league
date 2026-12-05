@@ -8,7 +8,9 @@ dream-league community. Franchise names are kept as in the workbook
 Source: DL18-19.xls (Stats / Table / Cup). No Transfers sheet —
 acquired/sold dates stay null in extracts. Sold stints closed at season
 ends_on in SQL only so GK unique-active constraints hold.
-Cup cells use weekend-net form like "1 (1-0)"; we store the net integer.
+Cup cells use form "x (y-z)" — x = weekend net (GF−GA), y = GF, z = GA.
+Undated mid-season moves are recovered from adjacent Stats SOLD→TRANSFER
+rows for Franchise History (transferred_on null, high-confidence pairs).
 """
 
 from __future__ import annotations
@@ -151,17 +153,28 @@ def resolve_cup_team(name: str) -> str | None:
   return CUP_NAME_ALIASES.get(key, key)
 
 
-def parse_weekend_net(value: object) -> int | None:
-  """Cup cells are often '1 (1-0)' / '-1 (0-1)'; store weekend net points."""
+CUP_SCORE_RE = re.compile(
+  r"^(-?\d+)\s*\(\s*(\d+)\s*-\s*(\d+)\s*\)\s*$"
+)
+
+
+def parse_cup_score_cell(
+  value: object,
+) -> tuple[int | None, int | None, int | None]:
+  """Parse 'x (y-z)' → (net points, goals for, goals against)."""
   if value == "" or value is None:
-    return None
+    return None, None, None
   if isinstance(value, (int, float)) and not isinstance(value, bool):
-    return int(value)
+    return int(value), None, None
   text = str(value).strip()
-  match = re.match(r"^(-?\d+)", text)
+  match = CUP_SCORE_RE.match(text)
   if match:
-    return int(match.group(1))
-  return int(float(text))
+    return int(match.group(1)), int(match.group(2)), int(match.group(3))
+  # Fallback: leading integer as weekend net only
+  lead = re.match(r"^(-?\d+)", text)
+  if lead:
+    return int(lead.group(1)), None, None
+  return None, None, None
 
 
 def parse_cup(book: xlrd.book.Book) -> tuple[list[dict], str | None]:
@@ -198,8 +211,8 @@ def parse_cup(book: xlrd.book.Book) -> tuple[list[dict], str | None]:
 
     home = resolve_cup_team(a)
     away = resolve_cup_team(d)
-    home_score = parse_weekend_net(b)
-    away_score = parse_weekend_net(c)
+    home_score, home_gf, home_ga = parse_cup_score_cell(b)
+    away_score, away_gf, away_ga = parse_cup_score_cell(c)
     game_n += 1
     ties.append(
       {
@@ -212,6 +225,10 @@ def parse_cup(book: xlrd.book.Book) -> tuple[list[dict], str | None]:
         "away_name": away,
         "home_score": home_score,
         "away_score": away_score,
+        "home_gf": home_gf,
+        "home_ga": home_ga,
+        "away_gf": away_gf,
+        "away_ga": away_ga,
         "played_on": None,
         "source_row": r + 1,
       }
@@ -219,10 +236,73 @@ def parse_cup(book: xlrd.book.Book) -> tuple[list[dict], str | None]:
   return ties, winner
 
 
+def build_undated_transfers(squad_blocks: list[dict]) -> dict:
+  """Pair adjacent Stats rows: SOLD then TRANSFER within the same position.
+
+  Dates are unknown; Franchise History lists these as completed moves with
+  transferred_on null. Adjacent SOLD→TRANSFER is treated as high confidence.
+  """
+  outfield: list[dict] = []
+  goalkeeper: list[dict] = []
+
+  for block in squad_blocks:
+    players = block["players"]
+    for i, sold in enumerate(players):
+      if not sold["sold"]:
+        continue
+      if i + 1 >= len(players):
+        continue
+      incoming = players[i + 1]
+      if incoming["position"] != sold["position"]:
+        continue
+      if incoming["acquired_how"] != "transfer":
+        continue
+      if sold["position"] == "GK":
+        goalkeeper.append(
+          {
+            "team": block["team"],
+            "club_out_name": sold["club"],
+            "club_in_name": incoming["club"],
+            "out_source_row": sold["source_row"],
+            "in_source_row": incoming["source_row"],
+            "transferred_on": None,
+            "pairing_ambiguous": False,
+          }
+        )
+      else:
+        outfield.append(
+          {
+            "team": block["team"],
+            "position": sold["position"],
+            "player_out_name": sold["player_name"],
+            "player_out_club": sold["club"],
+            "player_in_name": incoming["player_name"],
+            "player_in_club": incoming["club"],
+            "out_source_row": sold["source_row"],
+            "in_source_row": incoming["source_row"],
+            "transferred_on": None,
+            "pairing_ambiguous": False,
+          }
+        )
+
+  return {
+    "season": SEASON,
+    "league_slug": LEAGUE_SLUG,
+    "note": (
+      "Undated mid-season moves from Stats adjacent SOLD→TRANSFER rows. "
+      "No Transfers sheet — show as completed with date unknown in "
+      "Franchise History."
+    ),
+    "outfield": outfield,
+    "goalkeeper": goalkeeper,
+  }
+
+
 def build_extracts(book: xlrd.book.Book) -> dict:
   standings = parse_table(book)
   squad_blocks = parse_stats(book)
   cup_ties, cup_winner = parse_cup(book)
+  undated_transfers = build_undated_transfers(squad_blocks)
   champions = standings[0]["team"] if standings else None
   if not cup_winner:
     raise SystemExit("Cup Winner missing from workbook")
@@ -338,8 +418,13 @@ def build_extracts(book: xlrd.book.Book) -> dict:
       "Community: Dream League Founders (slug dream-league-founders).",
       "Franchise DYNAMO DURHAM kept as workbook name (not DURHAM DYNAMO).",
       "No Transfers sheet — membership acquired/sold dates left null (unknown).",
-      "Cup scores parsed as weekend net from cells like '1 (1-0)'.",
+      "Undated transfers recovered from adjacent Stats SOLD→TRANSFER rows.",
+      "Cup cells 'x (y-z)': x=weekend net, y=GF, z=GA.",
     ],
+    "undated_transfer_count": (
+      len(undated_transfers["outfield"])
+      + len(undated_transfers["goalkeeper"])
+    ),
     "verification": {
       "all_table_rows_match_summed_membership_stats": len(bad) == 0,
       "ok": len(standings) - len(bad),
@@ -426,13 +511,15 @@ def build_extracts(book: xlrd.book.Book) -> dict:
   )
   write_json("cup_dream_league.json", cup)
   write_json("honours.json", honours)
+  write_json("undated_transfers.json", undated_transfers)
   write_json(
     "approved_transfer_pairings.json",
     {
       "season": SEASON,
       "note": (
         "Transfer dates unavailable in 2018/19 workbook (no Transfers sheet). "
-        "No dated multi-swap approvals. Dates intentionally left unknown."
+        "See undated_transfers.json for adjacent SOLD→TRANSFER pairs used by "
+        "Franchise History (date unknown)."
       ),
       "pairings": [],
     },

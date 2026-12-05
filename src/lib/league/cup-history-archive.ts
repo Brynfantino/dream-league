@@ -1,8 +1,9 @@
 /**
- * Static Dream League Cup archives for Cup History (last seven completed seasons).
+ * Static Dream League Cup archives for Cup History (per community).
  * Source: scripts/import-season season extracts.
  */
 
+import cupFounders2018 from "../../../scripts/import-season/data-2018-19-founders/cup_dream_league.json";
 import cup2019 from "../../../scripts/import-season/data-2019-20/cup_dream_league.json";
 import cup2020 from "../../../scripts/import-season/data-2020-21/cup_dream_league.json";
 import cup2021 from "../../../scripts/import-season/data-2021-22/cup_dream_league.json";
@@ -23,6 +24,7 @@ import {
   inferRoundOrder,
   primaryRoundName,
 } from "@/lib/league/cup-round-infer";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import type { CupSide, CupTieStatus } from "@/types/database";
 
 export type CupHistoryArchiveTie = {
@@ -65,22 +67,39 @@ export const CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
   cup2019,
 ] as CupHistoryArchiveSeason[];
 
+/** Dream League Founders community cup archives (newest first). */
+export const FOUNDERS_CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
+  cupFounders2018,
+] as CupHistoryArchiveSeason[];
+
+export function cupHistoryArchivesForLeague(
+  leagueSlug: string,
+): CupHistoryArchiveSeason[] {
+  if (leagueSlug === "dream-league-founders") {
+    return FOUNDERS_CUP_HISTORY_ARCHIVES;
+  }
+  return CUP_HISTORY_ARCHIVES;
+}
+
 export function cupHistorySeasonSlug(seasonName: string): string {
   return seasonName.replace(/\//g, "-");
 }
 
 export function findCupHistoryArchive(
   seasonParam: string | null,
-): CupHistoryArchiveSeason {
-  if (!seasonParam) return CUP_HISTORY_ARCHIVES[0]!;
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): CupHistoryArchiveSeason | null {
+  const archives = cupHistoryArchivesForLeague(leagueSlug);
+  if (archives.length === 0) return null;
+  if (!seasonParam) return archives[0]!;
   const normalized = seasonParam.replace(/-/g, "/");
   return (
-    CUP_HISTORY_ARCHIVES.find(
+    archives.find(
       (s) =>
         s.season === seasonParam ||
         s.season === normalized ||
         cupHistorySeasonSlug(s.season) === seasonParam,
-    ) ?? CUP_HISTORY_ARCHIVES[0]!
+    ) ?? archives[0]!
   );
 }
 

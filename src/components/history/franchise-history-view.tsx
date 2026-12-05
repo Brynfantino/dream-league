@@ -440,8 +440,8 @@ export function FranchiseHistoryView({
         {snapshot.transfers.dates_uncertain && hasTransfers ? (
           <p className="border border-pitch-300 bg-pitch-50/80 px-4 py-3 text-sm text-pitch-800">
             Transfer dates are unknown for this season (no Transfers sheet).
-            Moves below are listed from squad ownership changes with the date
-            marked as unknown.
+            Completed moves below are recovered from adjacent Stats
+            SOLD→TRANSFER rows; date is marked as unknown.
           </p>
         ) : null}
 

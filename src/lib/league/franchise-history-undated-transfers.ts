@@ -1,0 +1,200 @@
+/**
+ * Mid-season moves recovered from Stats SOLD→TRANSFER adjacency when the
+ * workbook has no Transfers sheet / dates. Franchise History lists them as
+ * completed with transferred_on null ("date unknown").
+ */
+
+import undated2019 from "../../../scripts/import-season/data-2019-20/undated_transfers.json";
+import undatedFounders2018 from "../../../scripts/import-season/data-2018-19-founders/undated_transfers.json";
+import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import type {
+  DerivedGoalkeeperTransfer,
+  DerivedOutfieldTransfer,
+  GoalkeeperStintSeed,
+  OutfieldStintSeed,
+} from "@/lib/league/derive-transfers";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
+import { canonicalizePlayerName } from "@/lib/league/player-aliases";
+import type { PlayerPosition } from "@/types/database";
+
+type UndatedOutfield = {
+  team: string;
+  position: PlayerPosition;
+  player_out_name: string;
+  player_out_club: string;
+  player_in_name: string;
+  player_in_club: string;
+  pairing_ambiguous: boolean;
+};
+
+type UndatedGk = {
+  team: string;
+  club_out_name: string;
+  club_in_name: string;
+  pairing_ambiguous: boolean;
+};
+
+type UndatedArchive = {
+  season: string;
+  outfield: UndatedOutfield[];
+  goalkeeper: UndatedGk[];
+};
+
+/** leagueSlug::seasonName → extract archive */
+const UNDATED_ARCHIVES: Record<string, UndatedArchive> = {
+  [`${DEFAULT_LEAGUE_SLUG}::2019/2020`]: undated2019 as UndatedArchive,
+  ["dream-league-founders::2018/2019"]:
+    undatedFounders2018 as UndatedArchive,
+};
+
+function archiveKey(leagueSlug: string, seasonName: string): string {
+  return `${leagueSlug}::${seasonName}`;
+}
+
+function norm(name: string | null | undefined): string {
+  return (name ?? "").trim().toUpperCase();
+}
+
+function findOutfieldSeed(
+  seeds: OutfieldStintSeed[],
+  playerName: string,
+  club: string,
+): OutfieldStintSeed | undefined {
+  const pn = canonicalizePlayerName(playerName);
+  const cn = canonicalizeClubName(club) ?? norm(club);
+  return seeds.find(
+    (s) =>
+      canonicalizePlayerName(s.player_name) === pn &&
+      (canonicalizeClubName(s.club) ?? norm(s.club)) === cn,
+  );
+}
+
+function findGkSeed(
+  seeds: GoalkeeperStintSeed[],
+  clubName: string,
+): GoalkeeperStintSeed | undefined {
+  const cn = canonicalizeClubName(clubName) ?? norm(clubName);
+  return seeds.find(
+    (s) => (canonicalizeClubName(s.club_name) ?? norm(s.club_name)) === cn,
+  );
+}
+
+export function hasUndatedTransferArchive(
+  leagueSlug: string,
+  seasonName: string,
+): boolean {
+  return archiveKey(leagueSlug, seasonName) in UNDATED_ARCHIVES;
+}
+
+/** Resolve undated Stats-adjacency pairs for one franchise team. */
+export function resolveUndatedTransfers(args: {
+  leagueSlug: string;
+  seasonName: string;
+  teamId: string;
+  teamName: string;
+  outfieldSeeds: OutfieldStintSeed[];
+  gkSeeds: GoalkeeperStintSeed[];
+}): {
+  outfield: DerivedOutfieldTransfer[];
+  goalkeeper: DerivedGoalkeeperTransfer[];
+} | null {
+  const archive = UNDATED_ARCHIVES[archiveKey(args.leagueSlug, args.seasonName)];
+  if (!archive) return null;
+
+  const teamKey = norm(args.teamName);
+  const outfield: DerivedOutfieldTransfer[] = [];
+  const goalkeeper: DerivedGoalkeeperTransfer[] = [];
+  const idPrefix = `${args.leagueSlug}:${args.seasonName}:undated`;
+
+  for (const row of archive.outfield) {
+    if (norm(row.team) !== teamKey) continue;
+    const outSeed = findOutfieldSeed(
+      args.outfieldSeeds,
+      row.player_out_name,
+      row.player_out_club,
+    );
+    const inSeed = findOutfieldSeed(
+      args.outfieldSeeds,
+      row.player_in_name,
+      row.player_in_club,
+    );
+    const outName =
+      outSeed?.player_name ?? canonicalizePlayerName(row.player_out_name);
+    const outClub =
+      outSeed?.club ??
+      canonicalizeClubName(row.player_out_club) ??
+      norm(row.player_out_club);
+    const inName =
+      inSeed?.player_name ?? canonicalizePlayerName(row.player_in_name);
+    const inClub =
+      inSeed?.club ??
+      canonicalizeClubName(row.player_in_club) ??
+      norm(row.player_in_club);
+    const outId = outSeed?.player_id ?? "";
+    const inId = inSeed?.player_id ?? "";
+    outfield.push({
+      id: `outfield:${idPrefix}:${outName}:${outClub}:${inName}:${inClub}`,
+      team_id: args.teamId,
+      team_name: args.teamName,
+      transferred_on: null,
+      position: row.position,
+      player_out_id: outId,
+      player_out_name: outName,
+      player_out_club: outClub,
+      player_in_id: inId,
+      player_in_name: inName,
+      player_in_club: inClub,
+      pairing_ambiguous: Boolean(row.pairing_ambiguous),
+    });
+  }
+
+  for (const row of archive.goalkeeper) {
+    if (norm(row.team) !== teamKey) continue;
+    const outSeed = findGkSeed(args.gkSeeds, row.club_out_name);
+    const inSeed = findGkSeed(args.gkSeeds, row.club_in_name);
+    const outName =
+      outSeed?.club_name ??
+      canonicalizeClubName(row.club_out_name) ??
+      norm(row.club_out_name);
+    const inName =
+      inSeed?.club_name ??
+      canonicalizeClubName(row.club_in_name) ??
+      norm(row.club_in_name);
+    const outId = outSeed?.goalkeeper_club_id ?? "";
+    const inId = inSeed?.goalkeeper_club_id ?? "";
+    goalkeeper.push({
+      id: `gk:${idPrefix}:${outName}:${inName}`,
+      team_id: args.teamId,
+      team_name: args.teamName,
+      transferred_on: null,
+      club_out_id: outId,
+      club_out_name: outName,
+      club_in_id: inId,
+      club_in_name: inName,
+      pairing_ambiguous: Boolean(row.pairing_ambiguous),
+    });
+  }
+
+  outfield.sort((a, b) => a.player_out_name.localeCompare(b.player_out_name));
+  goalkeeper.sort((a, b) => a.club_out_name.localeCompare(b.club_out_name));
+  return { outfield, goalkeeper };
+}
+
+/** @deprecated Prefer resolveUndatedTransfers with league + season. */
+export function resolve2019UndatedTransfers(args: {
+  teamId: string;
+  teamName: string;
+  outfieldSeeds: OutfieldStintSeed[];
+  gkSeeds: GoalkeeperStintSeed[];
+}): {
+  outfield: DerivedOutfieldTransfer[];
+  goalkeeper: DerivedGoalkeeperTransfer[];
+} {
+  return (
+    resolveUndatedTransfers({
+      leagueSlug: DEFAULT_LEAGUE_SLUG,
+      seasonName: "2019/2020",
+      ...args,
+    }) ?? { outfield: [], goalkeeper: [] }
+  );
+}

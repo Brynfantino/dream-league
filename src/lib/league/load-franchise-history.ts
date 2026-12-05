@@ -9,7 +9,7 @@ import {
   type GoalkeeperStintSeed,
   type OutfieldStintSeed,
 } from "@/lib/league/derive-transfers";
-import { resolve2019UndatedTransfers } from "@/lib/league/franchise-history-2019-20-transfers";
+import { resolveUndatedTransfers } from "@/lib/league/franchise-history-undated-transfers";
 import {
   FRANCHISES,
   resolveFranchiseId,
@@ -448,14 +448,16 @@ export async function loadFranchiseHistory(
     gkStints.filter((s) => s.released_at).length;
   let dates_uncertain = !hasTransferIns && releasedCount > 0;
 
-  // 2019/20: no Transfers sheet — list Stats adjacency pairs with date unknown.
-  if (selectedSeason.name === "2019/2020") {
-    const undated = resolve2019UndatedTransfers({
-      teamId: team.id,
-      teamName: team.name,
-      outfieldSeeds,
-      gkSeeds,
-    });
+  // No Transfers sheet — list Stats SOLD→TRANSFER adjacency pairs (date unknown).
+  const undated = resolveUndatedTransfers({
+    leagueSlug,
+    seasonName: selectedSeason.name,
+    teamId: team.id,
+    teamName: team.name,
+    outfieldSeeds,
+    gkSeeds,
+  });
+  if (undated) {
     outfieldTransfersRaw = undated.outfield;
     goalkeeperTransfersRaw = undated.goalkeeper;
     if (undated.outfield.length > 0 || undated.goalkeeper.length > 0) {
