@@ -148,6 +148,7 @@ SEASONS: list[SeasonSpec] = [
     "data-2020-21-founders",
     "DL20-21.xls",
     "xls",
+    emit_undated=True,
   ),
   SeasonSpec(
     "2021/2022",
@@ -157,6 +158,7 @@ SEASONS: list[SeasonSpec] = [
     "data-2021-22-founders",
     "DL21-22.xls",
     "xls",
+    emit_undated=True,
   ),
   SeasonSpec(
     "2022/2023",
@@ -166,6 +168,7 @@ SEASONS: list[SeasonSpec] = [
     "data-2022-23-founders",
     "DL22-23.xlsx",
     "xlsx",
+    emit_undated=True,
   ),
   SeasonSpec(
     "2023/2024",
@@ -175,6 +178,7 @@ SEASONS: list[SeasonSpec] = [
     "data-2023-24-founders",
     "DL23-24.xlsx",
     "xlsx",
+    emit_undated=True,
   ),
   SeasonSpec(
     "2024/2025",
@@ -184,6 +188,7 @@ SEASONS: list[SeasonSpec] = [
     "data-2024-25-founders",
     "DL24-25.xlsx",
     "xlsx",
+    # Has Effective Dates on Stats — Franchise History derives dated transfers.
   ),
 ]
 

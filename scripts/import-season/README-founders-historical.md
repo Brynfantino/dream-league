@@ -31,7 +31,7 @@ Batch docs: [`README-2011-14-founders.md`](./README-2011-14-founders.md), [`READ
 - **2013/14** Surreal Madrid Stats FOR +1 (Nahki Wells) to match Table.
 - **2019/20** cup is null and void (COVID); early-round ties kept; no Cup Winners honour.
 - **2022/23** workbook Table title wrongly says `2021/2022` — season name forced to `2022/2023`.
-- Transfer Effective Dates exist on **2024/25** only; earlier seasons close sold stints at `ends_on` and emit `undated_transfers.json` where wired.
+- Transfer Effective Dates exist on **2024/25** (and 2025/26) — Franchise History derives dated transfers. **2011/12–2023/24** have no transfer dates: adjacent Stats `SOLD`→`TRANSFER` pairs are emitted as `undated_transfers.json` (date unknown) for Franchise History.
 - Franchise continuity (map): EXCELLENT→DYNAMO, ARKANSAS→WOODHALL, QUEEN'S→KING'S, ROBSON→MUNTERS, SHAG CITY/#SHAGCITY→#HOLYF**K, LISBON LIONS/PERFIDIOUS/BETTER TOGETHER→EDINBURGH STEALERS, CHOULLY→PHOENIX.
 
 ## Regenerate

@@ -3,7 +3,7 @@
   "season": "2021/2022",
   "status": "complete",
   "winner": "ROBSON ROVERS",
-  "winner_source": "workbook Winner cell",
+  "winner_source": "workbook Winner/Winners cell, else inferred from Final/Replay nets",
   "ties": [
     {
       "competition": "dream_league_cup",

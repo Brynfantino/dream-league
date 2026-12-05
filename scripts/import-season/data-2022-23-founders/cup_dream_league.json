@@ -3,7 +3,7 @@
   "season": "2022/2023",
   "status": "complete",
   "winner": "SURREAL MADRID",
-  "winner_source": "workbook Winner cell",
+  "winner_source": "workbook Winner/Winners cell, else inferred from Final/Replay nets",
   "ties": [
     {
       "competition": "dream_league_cup",

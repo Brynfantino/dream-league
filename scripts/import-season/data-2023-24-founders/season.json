@@ -10,6 +10,7 @@
   "team_count_in_table": 13,
   "champions": "ALTERNATIVE ULSTERMEN",
   "cup_winners": "WOODEN SPOON ARMY",
+  "cup_void": false,
   "notes": [
     "Community: Dream League Founders (slug dream-league-founders).",
     "INACTIVE historical season.",
