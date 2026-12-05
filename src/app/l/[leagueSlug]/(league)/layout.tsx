@@ -9,6 +9,10 @@ import { getActiveFranchise } from "@/lib/league/active-franchise";
 import { getLeagueBySlug } from "@/lib/league/leagues";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 
+// League shell awaits params (and session) before Suspense so Founders never
+// flashes the Dream League search slug — allow blocking navigations here.
+export const instant = false;
+
 export default async function LeagueLayout({
   children,
   params,
