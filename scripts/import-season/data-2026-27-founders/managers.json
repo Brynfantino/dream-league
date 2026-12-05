@@ -1,0 +1,57 @@
+{
+  "season": "2026/2027",
+  "managers": [
+    {
+      "team": "WOODHALL SPA WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "KING'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "PHOENIX FLYERS",
+      "display_name": "GARY COOMBE"
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    },
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    },
+    {
+      "team": "EDINBURGH STEALERS",
+      "display_name": "AUSTIN LALLY"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "MUNTERS UNITED",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "#HOLYF**K",
+      "display_name": "GARETH HOSFORD"
+    }
+  ]
+}
