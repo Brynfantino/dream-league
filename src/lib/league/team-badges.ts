@@ -18,6 +18,7 @@ export const TEAM_BADGE_FRANCHISE_IDS = [
   "shefspanyol",
   "sporting-hoof",
   "tiki-taka",
+  "weetabix-2-long",
   "wenger-boys",
 ] as const;
 

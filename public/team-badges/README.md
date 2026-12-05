@@ -22,6 +22,8 @@ Not every franchise has a badge yet — former / one-season sides may be missing
 | `shefspanyol.jpg` | SHEFSPANYOL | RCD SHEFSPANYOL |
 | `sporting-hoof.jpg` | SPORTING HOOF | SPORTING HOOF |
 | `tiki-taka.jpg` | TIKI TAKA FC | NOTT |
+| `weetabix-2-long.jpg` | WEETABIX 2 LONG FC | Weetabix? No... Wee-ta-bix |
 | `wenger-boys.jpg` | WENGER BOYS | WENGER BOYS |
 
 Source: uploaded by Bryn 2026-11-27 for future Team Page / table crest UI.
+Weetabix crest added 2026-12-05.

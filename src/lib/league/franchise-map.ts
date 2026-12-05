@@ -104,6 +104,11 @@ export const FRANCHISES: FranchiseDefinition[] = [
     canonicalName: "MIDDLESBROTHERS",
     aliases: ["DREAMVILLE", "MIDDLESBROTHERS"],
   },
+  {
+    id: "weetabix-2-long",
+    canonicalName: "WEETABIX 2 LONG FC",
+    aliases: ["WEETABIX 2 LONG FC"],
+  },
   // One-season / former sides — own all-time rows
   {
     id: "los-borrachos",
