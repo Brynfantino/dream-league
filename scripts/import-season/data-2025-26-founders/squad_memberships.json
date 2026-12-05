@@ -2492,9 +2492,9 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2026-01-07",
-      "sold_date": null,
+      "sold_date": "2026-03-16",
       "goals_for_while_owned": 4,
       "source_row": 238
     },

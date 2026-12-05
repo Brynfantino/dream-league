@@ -17,7 +17,7 @@ Seed: `seed_2025_26_founders.sql`
 | Cup winners | **WOODEN SPOON ARMY** |
 | Bryn’s franchise | **DYNAMO DURHAM** (kept as-is; not `DURHAM DYNAMO`) |
 | Continuity | **BETTER TOGETHER** → EDINBURGH STEALERS chain |
-| Transfer dates | Stats “Effective Date” on TRANSFER rows; sold closed by next same-position transfer when present |
+| Transfer dates | Stats “Effective Date” on TRANSFER rows; prior same-position stint closed on TRANSFER (even if SOLD omitted) |
 | Date corrections | Effective dates before `starts_on` are bumped +1 year when that lands in-season (e.g. Sesko `2025-01-12` → `2026-01-12`) |
 | Cup scores | Cells `x (y-z)` → weekend net `x`, GF `y`, GA `z` |
 

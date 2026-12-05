@@ -203,27 +203,41 @@ def parse_stats(ws) -> list[dict]:
 
 
 def apply_transfer_sold_dates(squad_blocks: list[dict]) -> None:
-  """When a SOLD row is followed by a same-position TRANSFER, treat the
-  transfer acquired_date as the sold_date of the outgoing stint."""
+  """Close the previous same-position stint when a TRANSFER arrives.
+
+  Prefer an explicitly SOLD prior row; if the workbook omitted SOLD (common
+  on chained GK transfers), still close the most recent open stint so we
+  never leave two active goalkeepers on one team.
+  """
   for block in squad_blocks:
     players = block["players"]
-    for i, sold in enumerate(players):
-      if not sold["sold"]:
-        continue
-      if i + 1 >= len(players):
-        continue
-      incoming = players[i + 1]
-      if incoming["position"] != sold["position"]:
-        continue
+    for i, incoming in enumerate(players):
       if incoming["acquired_how"] != "transfer":
         continue
       sold_date = normalize_season_date(incoming.get("acquired_date"))
-      # Incoming acquire must not precede the outgoing stint start.
-      outgoing_start = sold.get("acquired_date") or SEASON_START
-      if sold_date and sold_date >= outgoing_start:
-        sold["sold_date"] = sold_date
+      if not sold_date:
+        continue
+
+      outgoing = None
+      for j in range(i - 1, -1, -1):
+        prior = players[j]
+        if prior["position"] != incoming["position"]:
+          continue
+        if prior.get("sold_date"):
+          # Already closed by an earlier transfer in the chain.
+          break
+        outgoing = prior
+        break
+
+      if outgoing is None:
+        continue
+
+      outgoing_start = outgoing.get("acquired_date") or SEASON_START
+      if sold_date >= outgoing_start:
+        outgoing["sold_date"] = sold_date
+        outgoing["sold"] = True
       else:
-        sold["sold_date"] = None
+        outgoing["sold_date"] = None
 
 
 def parse_cup_score_cell(
