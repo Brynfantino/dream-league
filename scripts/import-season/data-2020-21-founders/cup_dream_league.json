@@ -3,7 +3,7 @@
   "season": "2020/2021",
   "status": "complete",
   "winner": "CR\u00c8ME D'ADVOCAAT",
-  "winner_source": "workbook Winner cell",
+  "winner_source": "workbook Winner/Winners cell, else inferred from Final/Replay nets",
   "ties": [
     {
       "competition": "dream_league_cup",

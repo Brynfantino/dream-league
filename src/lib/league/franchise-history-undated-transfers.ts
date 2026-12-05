@@ -14,6 +14,10 @@ import undatedFounders2016 from "../../../scripts/import-season/data-2016-17-fou
 import undatedFounders2017 from "../../../scripts/import-season/data-2017-18-founders/undated_transfers.json";
 import undatedFounders2018 from "../../../scripts/import-season/data-2018-19-founders/undated_transfers.json";
 import undatedFounders2019 from "../../../scripts/import-season/data-2019-20-founders/undated_transfers.json";
+import undatedFounders2020 from "../../../scripts/import-season/data-2020-21-founders/undated_transfers.json";
+import undatedFounders2021 from "../../../scripts/import-season/data-2021-22-founders/undated_transfers.json";
+import undatedFounders2022 from "../../../scripts/import-season/data-2022-23-founders/undated_transfers.json";
+import undatedFounders2023 from "../../../scripts/import-season/data-2023-24-founders/undated_transfers.json";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
 import type {
   DerivedGoalkeeperTransfer,
@@ -69,6 +73,14 @@ const UNDATED_ARCHIVES: Record<string, UndatedArchive> = {
     undatedFounders2018 as UndatedArchive,
   ["dream-league-founders::2019/2020"]:
     undatedFounders2019 as UndatedArchive,
+  ["dream-league-founders::2020/2021"]:
+    undatedFounders2020 as UndatedArchive,
+  ["dream-league-founders::2021/2022"]:
+    undatedFounders2021 as UndatedArchive,
+  ["dream-league-founders::2022/2023"]:
+    undatedFounders2022 as UndatedArchive,
+  ["dream-league-founders::2023/2024"]:
+    undatedFounders2023 as UndatedArchive,
 };
 
 function archiveKey(leagueSlug: string, seasonName: string): string {
