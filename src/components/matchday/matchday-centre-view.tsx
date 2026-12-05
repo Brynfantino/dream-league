@@ -1,9 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useEffectEvent } from "react";
 
+import {
+  DEFAULT_LEAGUE_SLUG,
+  leaguePath,
+  leagueSlugFromPathname,
+} from "@/lib/league/paths";
 import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
 import {
   eventLondonDateKey,
@@ -153,6 +158,8 @@ export function MatchdayCentreView({
   allowSimulate?: boolean;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const leagueSlug = leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
   const [data, setData] = useState(initial);
   const [status, setStatus] = useState<"idle" | "refreshing" | "error">("idle");
   const [simulateBusy, setSimulateBusy] = useState(false);
@@ -202,8 +209,8 @@ export function MatchdayCentreView({
 
   function goToGameweek(id: string) {
     const href = id
-      ? `/matchday-centre?gw=${encodeURIComponent(id)}`
-      : "/matchday-centre";
+      ? leaguePath(leagueSlug, `/matchday-centre?gw=${encodeURIComponent(id)}`)
+      : leaguePath(leagueSlug, "/matchday-centre");
     router.replace(href);
   }
 

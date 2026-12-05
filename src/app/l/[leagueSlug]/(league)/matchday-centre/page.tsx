@@ -44,10 +44,23 @@ async function MatchdayCentreContent({
   const raw = params.gw;
   const gameweekId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
 
-  const initial = await loadGameweekTracker(gameweekId);
-  const allowSimulate = process.env.NODE_ENV === "development";
-
-  return (
-    <MatchdayCentreView allowSimulate={allowSimulate} initial={initial} />
-  );
+  try {
+    const initial = await loadGameweekTracker(gameweekId);
+    const allowSimulate = process.env.NODE_ENV === "development";
+    return (
+      <MatchdayCentreView allowSimulate={allowSimulate} initial={initial} />
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Unknown matchday error";
+    return (
+      <div className="space-y-3 border-l-4 border-pitch-600 py-2 pl-4 text-sm text-pitch-800">
+        <p>
+          Gameweek Tracker could not start its local matchday store. This is
+          usually a local/dev data issue, not your league selection.
+        </p>
+        <p className="font-mono text-xs text-pitch-600">{message}</p>
+      </div>
+    );
+  }
 }
