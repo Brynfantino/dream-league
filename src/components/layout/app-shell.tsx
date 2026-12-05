@@ -7,7 +7,6 @@ import { TopNav } from "@/components/layout/top-nav";
 import type { ActiveFranchise } from "@/lib/league/active-franchise";
 import { LeagueSlugProvider } from "@/lib/league/league-slug-context";
 import type { LeagueRecord } from "@/lib/league/leagues";
-import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import type { SessionUser } from "@/lib/supabase/auth";
 import type { UserRole } from "@/types/database";
 
@@ -29,7 +28,8 @@ export function AppShell({
   activeFranchise?: ActiveFranchise | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const slug = league?.slug ?? DEFAULT_LEAGUE_SLUG;
+  const hasActiveFranchise = Boolean(activeFranchise);
+  const slug = league?.slug ?? null;
 
   return (
     <LeagueSlugProvider slug={slug}>
@@ -41,6 +41,7 @@ export function AppShell({
               role={role}
               leagueSlug={league?.slug ?? null}
               leagueName={league?.name ?? null}
+              hasActiveFranchise={hasActiveFranchise}
             />
           </div>
         </aside>
@@ -59,6 +60,7 @@ export function AppShell({
                 role={role}
                 leagueSlug={league?.slug ?? null}
                 leagueName={league?.name ?? null}
+                hasActiveFranchise={hasActiveFranchise}
                 onNavigate={() => setMobileOpen(false)}
               />
             </aside>
@@ -72,7 +74,7 @@ export function AppShell({
             sessionUser={sessionUser}
             displayName={displayName}
             leagueName={league?.name ?? null}
-            hasActiveFranchise={Boolean(activeFranchise)}
+            hasActiveFranchise={hasActiveFranchise}
           />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
             {children}

@@ -15,7 +15,7 @@ import {
   canAccessCommissionerConsole,
   canAccessPlatformAdministration,
 } from "@/lib/auth/roles";
-import { DEFAULT_LEAGUE_SLUG, leaguePath } from "@/lib/league/paths";
+import { leaguePath } from "@/lib/league/paths";
 import type { UserRole } from "@/types/database";
 
 function SideLinkChrome({
@@ -54,7 +54,10 @@ function SideLinkActive({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const active = pathname === href || pathname.startsWith(`${href}/`);
+  const active =
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
   return (
     <SideLinkChrome
       href={href}
@@ -95,6 +98,8 @@ type SideNavProps = {
   role?: UserRole | null;
   leagueSlug?: string | null;
   leagueName?: string | null;
+  /** League nav only after a franchise is selected for this league. */
+  hasActiveFranchise?: boolean;
 };
 
 export function SideNav({
@@ -102,29 +107,44 @@ export function SideNav({
   role = null,
   leagueSlug = null,
   leagueName = null,
+  hasActiveFranchise = false,
 }: SideNavProps) {
-  const showCommissioner = canAccessCommissionerConsole(role);
+  const showCommissioner =
+    hasActiveFranchise && canAccessCommissionerConsole(role);
   const showPlatform = canAccessPlatformAdministration(role);
-  const slug = leagueSlug ?? DEFAULT_LEAGUE_SLUG;
-  const brand = leagueName ?? "Dream League";
-  const primary = leagueNav(slug, primaryNavPaths);
-  const commissioner = leagueNav(slug, commissionerNavPaths);
+  const inLeague = Boolean(leagueSlug && hasActiveFranchise);
+  const brand = inLeague ? (leagueName ?? "League") : "Dream League";
+  const brandHref = inLeague
+    ? leaguePath(leagueSlug!, "/dashboard")
+    : "/";
+  const primary = inLeague
+    ? leagueNav(leagueSlug!, primaryNavPaths)
+    : [];
+  const commissioner = inLeague
+    ? leagueNav(leagueSlug!, commissionerNavPaths)
+    : [];
 
   return (
     <div className="flex h-full flex-col gap-6 px-3 py-4">
       <Link
-        href={leaguePath(slug, "/dashboard")}
+        href={brandHref}
         onClick={onNavigate}
         className="px-3 font-display text-2xl tracking-wide text-white"
       >
         {brand}
       </Link>
 
-      <nav aria-label="Primary" className="flex flex-col gap-0.5">
-        {primary.map((item) => (
-          <SideLink key={item.href} {...item} onNavigate={onNavigate} />
-        ))}
-      </nav>
+      {inLeague ? (
+        <nav aria-label="Primary" className="flex flex-col gap-0.5">
+          {primary.map((item) => (
+            <SideLink key={item.href} {...item} onNavigate={onNavigate} />
+          ))}
+        </nav>
+      ) : (
+        <p className="px-3 text-xs leading-relaxed text-pitch-300">
+          Select a franchise to open league table, matchday, and team tools.
+        </p>
+      )}
 
       <nav aria-label="Account" className="flex flex-col gap-0.5">
         {globalNav.map((item) => (

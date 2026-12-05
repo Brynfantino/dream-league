@@ -12,6 +12,24 @@ export function canAccessPlatformAdministration(
   return role === "platform_admin";
 }
 
+/** Blueprint-facing labels for the platform hub and account surfaces. */
+export function roleDisplayName(
+  role: UserRole | null | undefined,
+): string {
+  switch (role) {
+    case "manager":
+      return "Manager";
+    case "commissioner":
+      return "League Owner";
+    case "platform_admin":
+      return "Platform Administrator";
+    case "visitor":
+      return "Visitor";
+    default:
+      return "Visitor";
+  }
+}
+
 /** Visitors become managers when linked; elevated roles stay put. */
 export function roleAfterManagerLink(current: UserRole): UserRole {
   if (current === "visitor") return "manager";

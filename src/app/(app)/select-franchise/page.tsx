@@ -5,7 +5,6 @@ import { connection } from "next/server";
 
 import { SelectFranchiseForm } from "@/components/auth/select-franchise-form";
 import { listLinkedFranchiseSeats } from "@/lib/league/franchises";
-import { leaguePath } from "@/lib/league/paths";
 import { getSessionUser } from "@/lib/supabase/auth";
 
 export default function SelectFranchisePage() {
@@ -16,8 +15,8 @@ export default function SelectFranchisePage() {
           Select franchise
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Choose a franchise and enter its league site. You can switch later
-          from My Franchises.
+          Choose which franchise to open. League table, matchday, and team tools
+          belong to that community until you switch.
         </p>
       </header>
 
@@ -42,31 +41,47 @@ async function SelectFranchiseContent() {
 
   if (seats.length === 0) {
     return (
-      <div className="max-w-xl space-y-3 text-sm text-pitch-700">
+      <div className="max-w-xl space-y-4 text-sm text-pitch-700">
         <p>
-          No franchise is linked to your account yet. A League Owner links
-          managers to seats after signup.
+          No franchise is linked to your account yet. Create one when self-serve
+          opens, or ask a League Owner to link you to a seat.
         </p>
-        <p>
+        <p className="flex flex-wrap gap-3">
+          <Link
+            href="/create-franchise"
+            className="rounded-md bg-pitch-900 px-4 py-2 font-medium text-white hover:bg-pitch-800"
+          >
+            Create franchise
+          </Link>
           <Link
             href="/account-settings"
-            className="underline hover:text-pitch-900"
+            className="rounded-md border border-pitch-300 px-4 py-2 font-medium text-pitch-900 hover:bg-pitch-100"
           >
             Account settings
           </Link>
-          {" · "}
           <Link
-            href={leaguePath("dream-league", "/dashboard")}
-            className="underline hover:text-pitch-900"
+            href="/"
+            className="rounded-md border border-pitch-300 px-4 py-2 font-medium text-pitch-900 hover:bg-pitch-100"
           >
-            Browse Dream League
+            Home
           </Link>
         </p>
       </div>
     );
   }
 
-  // Always show the picker (even for a single seat) so entry is an explicit
-  // choice — do not auto-bounce to an empty dashboard.
-  return <SelectFranchiseForm seats={seats} />;
+  return (
+    <div className="space-y-6">
+      <SelectFranchiseForm seats={seats} />
+      <p className="text-sm text-pitch-700">
+        Need another community?{" "}
+        <Link
+          href="/create-franchise"
+          className="font-medium underline hover:text-pitch-950"
+        >
+          Create franchise
+        </Link>
+      </p>
+    </div>
+  );
 }

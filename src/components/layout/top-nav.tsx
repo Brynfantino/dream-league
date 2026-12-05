@@ -51,12 +51,12 @@ export function TopNav({
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className="hidden min-w-0 shrink-0 sm:block sm:max-w-[9.5rem] md:max-w-[12rem]">
           <p className="truncate text-sm font-semibold text-pitch-950">
-            {leagueName ?? "Dream League"}
+            {hasActiveFranchise && leagueName ? leagueName : "Dream League"}
           </p>
           <p className="hidden truncate text-xs text-pitch-600 md:block">
             {hasActiveFranchise
               ? "Your franchise league site"
-              : "Fantasy football foundation"}
+              : "Platform home"}
           </p>
         </div>
 
