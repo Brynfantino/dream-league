@@ -2,26 +2,42 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { canonicalizePlayerName } from "@/lib/league/player-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 
 import { clubKey } from "./club-key";
 import type { OwnedGk, OwnedOutfield } from "./types";
 
 export type MatchdayOwnership = {
   seasonLabel: string;
+  leagueSlug: string | null;
+  leagueName: string | null;
   outfield: OwnedOutfield[];
   goalkeepers: OwnedGk[];
 };
 
 const DEFAULT_SEED = "data";
 
+/** Active-season seed folder per community (Matchday mapping + labels). */
+const SEED_FOLDER_BY_LEAGUE: Record<string, string> = {
+  "dream-league": "data",
+  "dream-league-founders": "data-2026-27-founders",
+};
+
+export function matchdaySeedFolderForLeague(leagueSlug: string): string {
+  return (
+    SEED_FOLDER_BY_LEAGUE[leagueSlug] ??
+    process.env.MATCHDAY_SEED_FOLDER ??
+    DEFAULT_SEED
+  );
+}
+
 function seedRoot(folder = DEFAULT_SEED): string {
   return join(process.cwd(), "scripts/import-season", folder);
 }
 
 /**
- * Load active Dream League ownership for Matchday mapping.
- * Uses the current-season import seed (`scripts/import-season/data` = 2026/27)
- * so attribution matches this season's franchises.
+ * Load active-season ownership for Matchday mapping for one community.
+ * Defaults to Dream League 2026/27 (`scripts/import-season/data`).
  */
 export function loadMatchdayOwnership(
   seasonFolder = process.env.MATCHDAY_SEED_FOLDER ?? DEFAULT_SEED,
@@ -30,6 +46,8 @@ export function loadMatchdayOwnership(
   const seasonJson = JSON.parse(readFileSync(join(root, "season.json"), "utf8")) as {
     name?: string;
     label?: string;
+    league_slug?: string;
+    league_name?: string;
   };
   const squadJson = JSON.parse(
     readFileSync(join(root, "squad_memberships.json"), "utf8"),
@@ -79,7 +97,29 @@ export function loadMatchdayOwnership(
 
   return {
     seasonLabel: seasonJson.label ?? seasonJson.name ?? seasonFolder,
+    leagueSlug: seasonJson.league_slug ?? null,
+    leagueName:
+      seasonJson.league_name ??
+      (seasonFolder === DEFAULT_SEED || seasonFolder === "data"
+        ? "Dream League"
+        : null),
     outfield,
     goalkeepers,
+  };
+}
+
+/** Ownership for a `/l/{slug}` community (Founders vs Dream League, etc.). */
+export function loadMatchdayOwnershipForLeague(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): MatchdayOwnership {
+  const ownership = loadMatchdayOwnership(
+    matchdaySeedFolderForLeague(leagueSlug),
+  );
+  return {
+    ...ownership,
+    leagueSlug: ownership.leagueSlug ?? leagueSlug,
+    leagueName:
+      ownership.leagueName ??
+      (leagueSlug === DEFAULT_LEAGUE_SLUG ? "Dream League" : leagueSlug),
   };
 }

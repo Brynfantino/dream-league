@@ -5,10 +5,12 @@ import { MatchdayCentreView } from "@/components/matchday/matchday-centre-view";
 import { loadGameweekTracker } from "@/lib/matchday/load-gameweek-tracker";
 
 type MatchdayCentrePageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ gw?: string | string[] }>;
 };
 
 export default function MatchdayCentrePage({
+  params,
   searchParams,
 }: MatchdayCentrePageProps) {
   return (
@@ -28,24 +30,27 @@ export default function MatchdayCentrePage({
           <p className="text-sm text-pitch-700">Loading gameweek…</p>
         }
       >
-        <MatchdayCentreContent searchParams={searchParams} />
+        <MatchdayCentreContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function MatchdayCentreContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ gw?: string | string[] }>;
 }) {
   await connection();
-  const params = await searchParams;
-  const raw = params.gw;
+  const { leagueSlug } = await params;
+  const query = await searchParams;
+  const raw = query.gw;
   const gameweekId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
 
   try {
-    const initial = await loadGameweekTracker(gameweekId);
+    const initial = await loadGameweekTracker(gameweekId, leagueSlug);
     const allowSimulate = process.env.NODE_ENV === "development";
     return (
       <MatchdayCentreView allowSimulate={allowSimulate} initial={initial} />

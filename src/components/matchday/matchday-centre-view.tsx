@@ -168,9 +168,11 @@ export function MatchdayCentreView({
   const refresh = useEffectEvent(async () => {
     setStatus("refreshing");
     try {
+      const params = new URLSearchParams();
+      params.set("league", leagueSlug);
       const gw = data.gameweek?.id;
-      const qs = gw ? `?gw=${encodeURIComponent(gw)}` : "";
-      const res = await fetch(`/api/matchday/events${qs}`, {
+      if (gw) params.set("gw", gw);
+      const res = await fetch(`/api/matchday/events?${params}`, {
         cache: "no-store",
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -240,7 +242,7 @@ export function MatchdayCentreView({
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
             <p className="font-display text-4xl tracking-wide text-[#f3e2c0] sm:text-5xl">
-              Dream League
+              {data.leagueName ?? "League"}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <span
@@ -360,8 +362,8 @@ export function MatchdayCentreView({
           {events.length === 0 ? (
             <p className="border-l-4 border-pitch-300 py-3 pl-4 text-sm text-pitch-700">
               {data.gameweek.isCurrent
-                ? "Waiting for the next Dream League goal this gameweek. When one of your players scores, their name lands here first."
-                : "No Dream League events were recorded in this gameweek."}
+                ? `Waiting for the next ${data.leagueName} goal this gameweek. When one of your players scores, their name lands here first.`
+                : `No ${data.leagueName} events were recorded in this gameweek.`}
             </p>
           ) : (
             <div className="space-y-6">
@@ -392,6 +394,7 @@ export function MatchdayCentreView({
             </p>
           </div>
           <LiveStandingsTable
+            leagueName={data.leagueName}
             rows={standings}
             selectedTeam={selectedTeam}
             onSelectTeam={(team) => setSelectedTeam(team)}
@@ -869,7 +872,7 @@ function FeedItem({
         <p className="mt-1 text-sm text-pitch-700">{event.detail}</p>
       ) : null}
       <p className="mt-3 text-sm text-pitch-600">
-        No table change yet — waiting on Dream League goals.
+        No table change yet — waiting on league goals.
       </p>
     </li>
   );
@@ -909,10 +912,12 @@ function EventImplication({
 }
 
 function LiveStandingsTable({
+  leagueName,
   rows,
   selectedTeam,
   onSelectTeam,
 }: {
+  leagueName: string;
   rows: LiveStandingRow[];
   selectedTeam: string | null;
   onSelectTeam: (team: string) => void;
@@ -929,7 +934,7 @@ function LiveStandingsTable({
     <div className="overflow-x-auto border-y border-pitch-200/80">
       <table className="w-full min-w-[20rem] border-collapse text-left text-sm">
         <caption className="sr-only">
-          Live provisional Dream League standings including this gameweek&apos;s
+          Live provisional {leagueName} standings including this gameweek&apos;s
           events
         </caption>
         <thead>
