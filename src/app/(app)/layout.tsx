@@ -6,7 +6,8 @@ import { GlobalSearchFallback } from "@/components/search/global-search";
 import { GlobalSearchLoader } from "@/components/search/global-search-loader";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 
-export default function AppLayout({
+/** Platform-level pages (account, franchise picker, platform admin). */
+export default function PlatformAppLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -24,18 +25,22 @@ export default function AppLayout({
           sessionUser={null}
           displayName={null}
           role={null}
+          league={null}
+          activeFranchise={null}
           search={search}
         >
           {children}
         </AppShell>
       }
     >
-      <AppLayoutWithSession search={search}>{children}</AppLayoutWithSession>
+      <PlatformLayoutWithSession search={search}>
+        {children}
+      </PlatformLayoutWithSession>
     </Suspense>
   );
 }
 
-async function AppLayoutWithSession({
+async function PlatformLayoutWithSession({
   children,
   search,
 }: {
@@ -51,6 +56,8 @@ async function AppLayoutWithSession({
       sessionUser={sessionUser}
       displayName={profile?.display_name ?? null}
       role={profile?.role ?? null}
+      league={null}
+      activeFranchise={null}
       search={search}
     >
       {children}

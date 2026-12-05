@@ -1,0 +1,79 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { connection } from "next/server";
+
+import { AppShell } from "@/components/layout/app-shell";
+import { GlobalSearchFallback } from "@/components/search/global-search";
+import { GlobalSearchLoader } from "@/components/search/global-search-loader";
+import { getActiveFranchise } from "@/lib/league/active-franchise";
+import { getLeagueBySlug } from "@/lib/league/leagues";
+import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
+
+export default function LeagueLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const search = (
+    <Suspense fallback={<GlobalSearchFallback />}>
+      <GlobalSearchLoader />
+    </Suspense>
+  );
+
+  return (
+    <Suspense
+      fallback={
+        <AppShell
+          sessionUser={null}
+          displayName={null}
+          role={null}
+          league={null}
+          activeFranchise={null}
+          search={search}
+        >
+          {children}
+        </AppShell>
+      }
+    >
+      <LeagueLayoutWithSession params={params} search={search}>
+        {children}
+      </LeagueLayoutWithSession>
+    </Suspense>
+  );
+}
+
+async function LeagueLayoutWithSession({
+  children,
+  params,
+  search,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ leagueSlug: string }>;
+  search: React.ReactNode;
+}) {
+  await connection();
+  const { leagueSlug } = await params;
+  const league = await getLeagueBySlug(leagueSlug);
+  if (!league) notFound();
+
+  const sessionUser = await getSessionUser();
+  const profile = sessionUser ? await getCurrentProfile() : null;
+  const activeFranchise = await getActiveFranchise();
+  const franchiseForLeague =
+    activeFranchise?.leagueSlug === league.slug ? activeFranchise : null;
+
+  return (
+    <AppShell
+      sessionUser={sessionUser}
+      displayName={profile?.display_name ?? null}
+      role={profile?.role ?? null}
+      league={league}
+      activeFranchise={franchiseForLeague}
+      search={search}
+    >
+      {children}
+    </AppShell>
+  );
+}

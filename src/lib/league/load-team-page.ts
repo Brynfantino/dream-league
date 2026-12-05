@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import { deriveStandings } from "@/lib/league/standings";
 import {
@@ -85,6 +87,7 @@ export type TeamPageResult =
  */
 export async function loadTeamPage(
   teamId: string | null,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
 ): Promise<TeamPageResult> {
   await connection();
 
@@ -93,20 +96,23 @@ export async function loadTeamPage(
     return { status: "unconfigured" };
   }
 
-  const { data: season, error: seasonError } = await supabase
-    .from("seasons")
-    .select("id, name, starts_on")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (seasonError) {
-    return { status: "error", message: seasonError.message };
-  }
-  if (!season) {
+  const seasonBase = await loadActiveSeasonForLeagueSlug(supabase, leagueSlug);
+  if (!seasonBase) {
     return { status: "no_active_season" };
   }
 
-  const activeSeason = season as Pick<Season, "id" | "name" | "starts_on">;
+  const { data: seasonExtra } = await supabase
+    .from("seasons")
+    .select("starts_on")
+    .eq("id", seasonBase.id)
+    .maybeSingle();
+
+  const activeSeason = {
+    id: seasonBase.id,
+    name: seasonBase.name,
+    starts_on:
+      (seasonExtra as { starts_on: string | null } | null)?.starts_on ?? null,
+  } satisfies Pick<Season, "id" | "name" | "starts_on">;
 
   const { data: teams, error: teamsError } = await supabase
     .from("teams")

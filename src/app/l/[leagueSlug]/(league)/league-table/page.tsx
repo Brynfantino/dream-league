@@ -4,7 +4,11 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { LeagueTable } from "@/components/league/league-table";
 import { loadLeagueTable } from "@/lib/league/load-league-table";
 
-export default function LeagueTablePage() {
+export default function LeagueTablePage({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -23,14 +27,19 @@ export default function LeagueTablePage() {
           <p className="text-sm text-pitch-700">Loading standings…</p>
         }
       >
-        <LeagueTableContent />
+        <LeagueTableContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function LeagueTableContent() {
-  const result = await loadLeagueTable();
+async function LeagueTableContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadLeagueTable(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

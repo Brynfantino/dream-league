@@ -1,8 +1,15 @@
 import { resolveFranchiseId } from "@/lib/league/franchise-map";
+import { DEFAULT_LEAGUE_SLUG, leaguePath } from "@/lib/league/paths";
 
-/** Team Page deep link (active-season team id). */
-export function teamPageHref(teamId: string): string {
-  return `/team-page?team=${encodeURIComponent(teamId)}`;
+/** Team Page deep link (active-season team id) inside a league site. */
+export function teamPageHref(
+  teamId: string,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): string {
+  return leaguePath(
+    leagueSlug,
+    `/team-page?team=${encodeURIComponent(teamId)}`,
+  );
 }
 
 /**

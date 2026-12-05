@@ -10,6 +10,8 @@ type TopNavProps = {
   search?: React.ReactNode;
   sessionUser?: SessionUser | null;
   displayName?: string | null;
+  leagueName?: string | null;
+  hasActiveFranchise?: boolean;
 };
 
 export function TopNav({
@@ -17,6 +19,8 @@ export function TopNav({
   search,
   sessionUser = null,
   displayName = null,
+  leagueName = null,
+  hasActiveFranchise = false,
 }: TopNavProps) {
   const label =
     displayName?.trim() ||
@@ -47,10 +51,12 @@ export function TopNav({
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className="hidden min-w-0 shrink-0 sm:block sm:max-w-[9.5rem] md:max-w-[12rem]">
           <p className="truncate text-sm font-semibold text-pitch-950">
-            Dream League
+            {leagueName ?? "Dream League"}
           </p>
           <p className="hidden truncate text-xs text-pitch-600 md:block">
-            Fantasy football foundation
+            {hasActiveFranchise
+              ? "Your franchise league site"
+              : "Fantasy football foundation"}
           </p>
         </div>
 
@@ -63,6 +69,12 @@ export function TopNav({
         <div className="flex shrink-0 items-center gap-2 text-sm sm:gap-3">
           {sessionUser ? (
             <>
+              <Link
+                href="/select-franchise"
+                className="hidden rounded-md px-2 py-1.5 text-pitch-700 hover:bg-pitch-100 sm:inline"
+              >
+                Switch franchise
+              </Link>
               <Link
                 href="/account-settings"
                 className="hidden max-w-[10rem] truncate rounded-md px-3 py-1.5 text-pitch-800 hover:bg-pitch-100 sm:inline"

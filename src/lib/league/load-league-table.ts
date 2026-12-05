@@ -1,5 +1,7 @@
 import { connection } from "next/server";
 
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { deriveStandings, type LeagueTableRow } from "@/lib/league/standings";
 import { createClient } from "@/lib/supabase/server";
 import type { GoalEvent, Season, Team } from "@/types/database";
@@ -18,7 +20,9 @@ export type LeagueTableResult =
  * Load active-season standings derived from goal_events (read-only).
  * Runs at request time so env / DB state are not baked into a static shell.
  */
-export async function loadLeagueTable(): Promise<LeagueTableResult> {
+export async function loadLeagueTable(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<LeagueTableResult> {
   await connection();
 
   const supabase = await createClient();
@@ -26,20 +30,15 @@ export async function loadLeagueTable(): Promise<LeagueTableResult> {
     return { status: "unconfigured" };
   }
 
-  const { data: season, error: seasonError } = await supabase
-    .from("seasons")
-    .select("id, name")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (seasonError) {
-    return { status: "error", message: seasonError.message };
-  }
+  const season = await loadActiveSeasonForLeagueSlug(supabase, leagueSlug);
   if (!season) {
     return { status: "no_active_season" };
   }
 
-  const activeSeason = season as Pick<Season, "id" | "name">;
+  const activeSeason = {
+    id: season.id,
+    name: season.name,
+  } satisfies Pick<Season, "id" | "name">;
 
   const { data: teams, error: teamsError } = await supabase
     .from("teams")

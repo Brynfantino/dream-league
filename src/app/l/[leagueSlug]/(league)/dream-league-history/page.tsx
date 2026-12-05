@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { historyNav } from "@/config/navigation";
+import { historyNavPaths, leagueNav } from "@/config/navigation";
 
 const HISTORY_BLURBS: Record<string, string> = {
   "Trophy Room":
@@ -17,10 +17,17 @@ const HISTORY_BLURBS: Record<string, string> = {
     "Look back at any franchise in a chosen season — squad, transfers, finish, and trophies.",
 };
 
-export default function DreamLeagueHistoryPage() {
+export default async function DreamLeagueHistoryPage({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const items = leagueNav(leagueSlug, historyNavPaths);
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {historyNav.map((item) => (
+      {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}

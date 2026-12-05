@@ -1,4 +1,4 @@
-const DEFAULT_NEXT = "/account-settings";
+const DEFAULT_NEXT = "/select-franchise";
 
 /**
  * Only same-origin relative paths. Rejects protocol-relative (`//…`),

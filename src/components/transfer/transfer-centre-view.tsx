@@ -6,6 +6,7 @@ import type {
   DerivedOutfieldTransfer,
 } from "@/lib/league/derive-transfers";
 import type { TransferCentreTeamCount } from "@/lib/league/load-transfer-centre";
+import { teamPageHref } from "@/lib/league/team-links";
 import type { PlayerPosition } from "@/types/database";
 
 const POSITION_LABEL: Record<PlayerPosition, string> = {
@@ -103,7 +104,7 @@ export function TransferCentreView({
                 >
                   <td className="px-3 py-3 font-medium">
                     <Link
-                      href={`/team-page?team=${row.team_id}`}
+                      href={teamPageHref(row.team_id)}
                       className="underline-offset-4 hover:underline"
                     >
                       {row.team_name}
@@ -188,7 +189,7 @@ export function TransferCentreView({
                     </td>
                     <td className="px-3 py-3 font-medium">
                       <Link
-                        href={`/team-page?team=${row.team_id}`}
+                        href={teamPageHref(row.team_id)}
                         className="underline-offset-4 hover:underline"
                       >
                         {row.team_name}
@@ -276,7 +277,7 @@ export function TransferCentreView({
                     </td>
                     <td className="px-3 py-3 font-medium">
                       <Link
-                        href={`/team-page?team=${row.team_id}`}
+                        href={teamPageHref(row.team_id)}
                         className="underline-offset-4 hover:underline"
                       >
                         {row.team_name}

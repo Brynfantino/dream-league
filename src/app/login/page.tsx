@@ -16,14 +16,17 @@ export default function LoginPage({
     <div className="flex min-h-full flex-1 flex-col">
       <header className="border-b border-pitch-700 bg-pitch-900 px-4 py-4 text-pitch-50 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <Link href="/dashboard" className="font-display text-xl tracking-wide">
+          <Link
+            href="/l/dream-league/dashboard"
+            className="font-display text-xl tracking-wide"
+          >
             Dream League
           </Link>
           <Link
-            href="/dashboard"
+            href="/l/dream-league/dashboard"
             className="text-sm text-pitch-200 hover:text-white"
           >
-            Back to app
+            Back to league
           </Link>
         </div>
       </header>
@@ -33,8 +36,9 @@ export default function LoginPage({
             Sign in
           </h1>
           <p className="max-w-xl text-base text-pitch-800">
-            Sign in to manage your profile. League tables and Matchday stay
-            public. A commissioner links managers to franchises after signup.
+            Sign in to select your franchise and enter its league site. League
+            pages stay public to browse. A League Owner links managers to
+            franchises after signup.
           </p>
         </div>
         <Suspense
@@ -58,7 +62,7 @@ async function LoginPageContent({
 
   const session = await getSessionUser();
   if (session) {
-    redirect("/account-settings");
+    redirect("/select-franchise");
   }
 
   const params = await searchParams;

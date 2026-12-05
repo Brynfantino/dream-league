@@ -144,3 +144,11 @@ Avoid introducing manual approval or judgement wherever an objective rule can be
 | Platform Administrator | `platform_admin` | Cup weekends, official draw, platform settings |
 
 Phase 3 should move League Owner authority onto league memberships while keeping Platform Administrator global. Do not add new commissioner approval workflows; prefer automated rules.
+
+### Multi-league entry (implemented foundation)
+
+- Table `leagues` (+ `league_owners`); `seasons.league_id` with one active season **per league**
+- Existing competition seeded as slug `dream-league`
+- Post-login flow: **select franchise** → enter `/l/{leagueSlug}/…` league site
+- Active franchise stored in `dl_active_franchise` cookie
+- Platform Administration and Account Settings remain global (not under a league slug)

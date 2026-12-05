@@ -1,9 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffectEvent } from "react";
 
 import type { TeamListItem } from "@/lib/league/load-team-page";
+import {
+  DEFAULT_LEAGUE_SLUG,
+  leaguePath,
+  leagueSlugFromPathname,
+} from "@/lib/league/paths";
 
 export function TeamPicker({
   teams,
@@ -13,13 +18,17 @@ export function TeamPicker({
   selectedId: string | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const leagueSlug = leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
 
   const onTeamChange = useEffectEvent((teamId: string) => {
     if (!teamId) {
-      router.replace("/team-page");
+      router.replace(leaguePath(leagueSlug, "/team-page"));
       return;
     }
-    router.replace(`/team-page?team=${teamId}`);
+    router.replace(
+      leaguePath(leagueSlug, `/team-page?team=${encodeURIComponent(teamId)}`),
+    );
   });
 
   if (teams.length === 0) {

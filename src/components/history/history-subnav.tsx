@@ -3,17 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { historyNav } from "@/config/navigation";
+import { historyNavPaths, leagueNav } from "@/config/navigation";
+import {
+  DEFAULT_LEAGUE_SLUG,
+  leagueSlugFromPathname,
+} from "@/lib/league/paths";
 
 export function HistorySubnav() {
   const pathname = usePathname();
+  const slug = leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
+  const items = leagueNav(slug, historyNavPaths);
 
   return (
     <nav
       aria-label="Dream League History sections"
       className="flex flex-wrap gap-2 border-b border-pitch-300 pb-3"
     >
-      {historyNav.map((item) => {
+      {items.map((item) => {
         const active =
           pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
