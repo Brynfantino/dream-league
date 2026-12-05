@@ -14,11 +14,14 @@ import pg from "pg";
  * Republishing can still leave Postgres empty until new webhooks arrive —
  * that wipe is expected; mid-session vanish/reappear is not.
  *
+ * Read DATABASE_URL on each call (not at module load). Grok Build injects the
+ * app Postgres URL at runtime; a build-time empty capture would lock Matchday
+ * into memory mode and fail when PGlite is unavailable on the host.
+ *
  * PGlite is loaded only for memory mode (dynamic import) so Matchday pages
  * can compile/run with DATABASE_URL even if `@electric-sql/pglite` is not
  * present in node_modules yet.
  */
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 
 type MatchdayLocalDb = {
   query: <T>(
@@ -42,9 +45,14 @@ function store(): GlobalMatchdayDb {
   return globalStore.__dreamLeagueMatchdayDb;
 }
 
+/** Runtime Postgres URL for Matchday (empty → memory / PGlite). */
+export function matchdayDatabaseUrl(): string {
+  return process.env.DATABASE_URL?.trim() ?? "";
+}
+
 /** `postgres` when DATABASE_URL is set; otherwise ephemeral in-process memory. */
 export function matchdayStorageMode(): "postgres" | "memory" {
-  return databaseUrl !== "" ? "postgres" : "memory";
+  return matchdayDatabaseUrl() !== "" ? "postgres" : "memory";
 }
 
 /** True when Matchday writes survive across instances/reloads. */
@@ -56,6 +64,7 @@ export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
+  const databaseUrl = matchdayDatabaseUrl();
   if (databaseUrl !== "") {
     const g = store();
     g.pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });

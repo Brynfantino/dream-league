@@ -61,8 +61,9 @@ async function MatchdayCentreContent({
     return (
       <div className="space-y-3 border-l-4 border-pitch-600 py-2 pl-4 text-sm text-pitch-800">
         <p>
-          Gameweek Tracker could not start its local matchday store. This is
-          usually a local/dev data issue, not your league selection.
+          Gameweek Tracker could not start its matchday store. On the published
+          app this usually means Postgres was unavailable; locally it often
+          means a missing install or DATABASE_URL.
         </p>
         <p className="font-mono text-xs text-pitch-600">{message}</p>
       </div>
