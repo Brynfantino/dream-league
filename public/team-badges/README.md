@@ -24,6 +24,20 @@ Not every franchise has a badge yet — former / one-season sides may be missing
 | `tiki-taka.jpg` | TIKI TAKA FC | NOTT |
 | `weetabix-2-long.jpg` | WEETABIX 2 LONG FC | Weetabix? No... Wee-ta-bix |
 | `wenger-boys.jpg` | WENGER BOYS | WENGER BOYS |
+| `founders-alternative-ulstermen.jpg` | ALTERNATIVE ULSTERMEN | THE ALTERNATIVE ULSTERMEN |
+| `founders-creme-dadvocaat.jpg` | CRÈME D'ADVOCAAT | CRÈME D'ADVOCAAT |
+| `founders-edinburgh-stealers.jpg` | EDINBURGH STEALERS | EDINBURGH STEALERS FC |
+| `founders-glens.jpg` | GLENS | GLENS |
+| `founders-holyfk.jpg` | #HOLYF**K | HOLY F*K FC |
+| `founders-kings-xi.jpg` | KING'S XI | KING'S XI |
+| `founders-munters-united.jpg` | MUNTERS UNITED | MUNTERS UNITED |
+| `founders-newquay-hornets.jpg` | NEWQUAY HORNETS | NEWQUAY HORNETS |
+| `founders-phoenix-flyers.jpg` | PHOENIX FLYERS | PHOENIX FLYERS |
+| `founders-surreal-madrid.jpg` | SURREAL MADRID | SURREAL MADRID |
+| `founders-wooden-spoon-army.jpg` | WOODEN SPOON ARMY | WOODEN SPOON ARMY |
+| `founders-woodhall-spa-whites.jpg` | WOODHALL SPA WHITES | WOODHALL SPA WHITES AFC |
+| *(asset)* `durham-dynamo.jpg` | DYNAMO DURHAM (Founders) | same crest as Durham Dynamo |
 
 Source: uploaded by Bryn 2026-11-27 for future Team Page / table crest UI.
 Weetabix crest added 2026-12-05.
+Founders crests added 2026-12-05 (Dynamo Durham shares `durham-dynamo.jpg`).

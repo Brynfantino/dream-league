@@ -2,7 +2,7 @@
   "version": 1,
   "pathPrefix": "/team-badges",
   "extension": ".jpg",
-  "note": "Owner-created crests keyed by franchise-map id. Missing id = no badge yet.",
+  "note": "Owner-created crests keyed by franchise-map id. Missing id = no badge yet. founders-dynamo-durham reuses durham-dynamo.jpg.",
   "badges": {
     "atletico-dec": {
       "file": "atletico-dec.jpg",
@@ -28,6 +28,72 @@
       "file": "erimus.jpg",
       "badgeLabel": "ERIMUS FC",
       "franchiseCanonicalName": "ERIMUS"
+    },
+    "founders-alternative-ulstermen": {
+      "file": "founders-alternative-ulstermen.jpg",
+      "badgeLabel": "THE ALTERNATIVE ULSTERMEN",
+      "franchiseCanonicalName": "ALTERNATIVE ULSTERMEN"
+    },
+    "founders-creme-dadvocaat": {
+      "file": "founders-creme-dadvocaat.jpg",
+      "badgeLabel": "CRÈME D'ADVOCAAT",
+      "franchiseCanonicalName": "CRÈME D'ADVOCAAT"
+    },
+    "founders-dynamo-durham": {
+      "file": "durham-dynamo.jpg",
+      "badgeLabel": "DURHAM DYNAMO",
+      "franchiseCanonicalName": "DYNAMO DURHAM",
+      "note": "Shares crest asset with durham-dynamo"
+    },
+    "founders-edinburgh-stealers": {
+      "file": "founders-edinburgh-stealers.jpg",
+      "badgeLabel": "EDINBURGH STEALERS FC",
+      "franchiseCanonicalName": "EDINBURGH STEALERS"
+    },
+    "founders-glens": {
+      "file": "founders-glens.jpg",
+      "badgeLabel": "GLENS",
+      "franchiseCanonicalName": "GLENS"
+    },
+    "founders-holyfk": {
+      "file": "founders-holyfk.jpg",
+      "badgeLabel": "HOLY F*K FC",
+      "franchiseCanonicalName": "#HOLYF**K"
+    },
+    "founders-kings-xi": {
+      "file": "founders-kings-xi.jpg",
+      "badgeLabel": "KING'S XI",
+      "franchiseCanonicalName": "KING'S XI"
+    },
+    "founders-munters-united": {
+      "file": "founders-munters-united.jpg",
+      "badgeLabel": "MUNTERS UNITED",
+      "franchiseCanonicalName": "MUNTERS UNITED"
+    },
+    "founders-newquay-hornets": {
+      "file": "founders-newquay-hornets.jpg",
+      "badgeLabel": "NEWQUAY HORNETS",
+      "franchiseCanonicalName": "NEWQUAY HORNETS"
+    },
+    "founders-phoenix-flyers": {
+      "file": "founders-phoenix-flyers.jpg",
+      "badgeLabel": "PHOENIX FLYERS",
+      "franchiseCanonicalName": "PHOENIX FLYERS"
+    },
+    "founders-surreal-madrid": {
+      "file": "founders-surreal-madrid.jpg",
+      "badgeLabel": "SURREAL MADRID",
+      "franchiseCanonicalName": "SURREAL MADRID"
+    },
+    "founders-wooden-spoon-army": {
+      "file": "founders-wooden-spoon-army.jpg",
+      "badgeLabel": "WOODEN SPOON ARMY",
+      "franchiseCanonicalName": "WOODEN SPOON ARMY"
+    },
+    "founders-woodhall-spa-whites": {
+      "file": "founders-woodhall-spa-whites.jpg",
+      "badgeLabel": "WOODHALL SPA WHITES AFC",
+      "franchiseCanonicalName": "WOODHALL SPA WHITES"
     },
     "le-harpre": {
       "file": "le-harpre.jpg",
