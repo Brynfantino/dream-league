@@ -456,6 +456,68 @@ def seed_released_date(mem: dict, season_end: str) -> str | None:
   return None
 
 
+def build_undated_transfers(squad_blocks: list[dict], season: str) -> dict:
+  """Pair adjacent Stats rows: SOLD then TRANSFER within the same position.
+
+  Used when the workbook has no Transfers / Effective Dates. Franchise History
+  lists these as completed moves with transferred_on null.
+  """
+  outfield: list[dict] = []
+  goalkeeper: list[dict] = []
+
+  for block in squad_blocks:
+    players = block["players"]
+    for i, sold in enumerate(players):
+      if not sold["sold"]:
+        continue
+      if i + 1 >= len(players):
+        continue
+      incoming = players[i + 1]
+      if incoming["position"] != sold["position"]:
+        continue
+      if incoming["acquired_how"] != "transfer":
+        continue
+      if sold["position"] == "GK":
+        goalkeeper.append(
+          {
+            "team": block["team"],
+            "club_out_name": sold["club"],
+            "club_in_name": incoming["club"],
+            "out_source_row": sold["source_row"],
+            "in_source_row": incoming["source_row"],
+            "transferred_on": None,
+            "pairing_ambiguous": False,
+          }
+        )
+      else:
+        outfield.append(
+          {
+            "team": block["team"],
+            "position": sold["position"],
+            "player_out_name": sold["player_name"],
+            "player_out_club": sold["club"],
+            "player_in_name": incoming["player_name"],
+            "player_in_club": incoming["club"],
+            "out_source_row": sold["source_row"],
+            "in_source_row": incoming["source_row"],
+            "transferred_on": None,
+            "pairing_ambiguous": False,
+          }
+        )
+
+  return {
+    "season": season,
+    "league_slug": LEAGUE_SLUG,
+    "note": (
+      "Undated mid-season moves from Stats adjacent SOLD→TRANSFER rows. "
+      "No Transfers sheet — show as completed with date unknown in "
+      "Franchise History."
+    ),
+    "outfield": outfield,
+    "goalkeeper": goalkeeper,
+  }
+
+
 def build_and_write(spec: SeasonSpec) -> None:
   data = ROOT / spec.data_dir
   seed_names = {
@@ -702,6 +764,24 @@ def build_and_write(spec: SeasonSpec) -> None:
     }
   write_json("cup_dream_league.json", cup_payload)
   write_json("honours.json", {"season": spec.season, "honours": honours})
+
+  # 2019/20 (and any cup_void / no-dates season): recover mid-season moves
+  # for Franchise History the same way as Founders 2018/19.
+  if spec.cup_void:
+    undated = build_undated_transfers(squad_blocks, spec.season)
+    write_json("undated_transfers.json", undated)
+    write_json(
+      "approved_transfer_pairings.json",
+      {
+        "season": spec.season,
+        "league_slug": LEAGUE_SLUG,
+        "note": (
+          "Transfer dates unavailable in 2019/20 workbook (COVID / no "
+          "Transfers sheet). No dated multi-swap approvals."
+        ),
+        "pairings": [],
+      },
+    )
 
   generate_seed(
     spec=spec,

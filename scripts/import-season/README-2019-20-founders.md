@@ -14,6 +14,7 @@ Inactive season for community **Dream League Founders** (`dream-league-founders`
 
 - Cup sheet marks semis as `NULL AND VOID - COVID-19`; Winner blank.
 - No Transfers sheet / Effective Dates — sold stints closed at `ends_on` in seed SQL.
+- Mid-season SOLD→TRANSFER adjacency is captured in `undated_transfers.json` for Franchise History (date unknown).
 - Stats↔Table GF/GA reconcile exact (13/13).
 - Franchise names match later Founders continuity (QUEEN'S, ROBSON, #shagcity, PERFIDIOUS, DYNAMO DURHAM, etc.).
 
