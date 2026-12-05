@@ -6,6 +6,8 @@ Fantasy football web app replacing the long-running Dream League spreadsheet.
 
 **Rules source of truth:** Dream League PRD (`Dream-League_PRD.md` in the project docs store). Do not invent game rules; ask if unclear.
 
+**Platform governance:** [`docs/platform-governance.md`](docs/platform-governance.md) guides architecture decisions (roles, automated rules over approvals, platform vs league ownership).
+
 ## Current status
 
 - Responsive app shell with **left navigation** and **top navigation**
