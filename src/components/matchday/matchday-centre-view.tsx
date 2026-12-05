@@ -1,28 +1,23 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useEffectEvent } from "react";
 
+import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
+import {
+  eventLondonDateKey,
+  formatFeedDayHeading,
+} from "@/lib/matchday/gameweek";
 import type {
   EventConsequence,
   FranchiseDaySummary,
   LiveStandingRow,
   PublicEnrichedMatchdayEvent,
 } from "@/lib/matchday/live-standings";
-import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
+import type { GameweekTrackerPayload } from "@/lib/matchday/load-gameweek-tracker";
 
-type FeedResponse = {
-  ok: boolean;
-  seasonLabel: string;
-  ownership: { outfield: number; goalkeepers: number };
-  counts: { total: number; goals: number; conceded: number };
-  live: boolean;
-  baselineSource: "official" | "seed_snapshot";
-  events: PublicEnrichedMatchdayEvent[];
-  standings: LiveStandingRow[];
-  franchiseDays: FranchiseDaySummary[];
-  topMovers: FranchiseDaySummary[];
-};
+type FeedResponse = GameweekTrackerPayload;
 
 function eventTone(type: PublicEnrichedMatchdayEvent["event_type"]): string {
   switch (type) {
@@ -76,6 +71,80 @@ function pointsDeltaLabel(delta: number): string {
   return "0";
 }
 
+function groupFeedByLondonDay(
+  events: PublicEnrichedMatchdayEvent[],
+): { dateKey: string; heading: string; events: PublicEnrichedMatchdayEvent[] }[] {
+  const sections: {
+    dateKey: string;
+    heading: string;
+    events: PublicEnrichedMatchdayEvent[];
+  }[] = [];
+
+  for (const event of events) {
+    const dateKey = eventLondonDateKey(event.occurred_at);
+    const last = sections[sections.length - 1];
+    if (last && last.dateKey === dateKey) {
+      last.events.push(event);
+      continue;
+    }
+    sections.push({
+      dateKey,
+      heading: formatFeedDayHeading(event.occurred_at),
+      events: [event],
+    });
+  }
+
+  return sections;
+}
+
+function GameweekNav({
+  label,
+  isCurrent,
+  olderId,
+  newerId,
+  onNavigate,
+}: {
+  label: string;
+  isCurrent: boolean;
+  olderId: string | null;
+  newerId: string | null;
+  onNavigate: (id: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 pt-1">
+      <button
+        type="button"
+        disabled={!olderId}
+        onClick={() => olderId && onNavigate(olderId)}
+        className="border border-pitch-500/80 px-2.5 py-1 text-xs uppercase tracking-wide text-pitch-100 transition hover:border-[#f3e2c0] disabled:opacity-40"
+      >
+        Older
+      </button>
+      <p className="text-sm text-[#f3e2c0]">
+        {label}
+        {isCurrent ? " · current" : ""}
+      </p>
+      <button
+        type="button"
+        disabled={!newerId}
+        onClick={() => newerId && onNavigate(newerId)}
+        className="border border-pitch-500/80 px-2.5 py-1 text-xs uppercase tracking-wide text-pitch-100 transition hover:border-[#f3e2c0] disabled:opacity-40"
+      >
+        Newer
+      </button>
+      {!isCurrent ? (
+        <button
+          type="button"
+          onClick={() => onNavigate("")}
+          className="text-xs uppercase tracking-wide text-pitch-200 underline-offset-2 hover:text-white hover:underline"
+        >
+          Jump to current
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function MatchdayCentreView({
   initial,
   allowSimulate = false,
@@ -83,15 +152,24 @@ export function MatchdayCentreView({
   initial: FeedResponse;
   allowSimulate?: boolean;
 }) {
+  const router = useRouter();
   const [data, setData] = useState(initial);
   const [status, setStatus] = useState<"idle" | "refreshing" | "error">("idle");
   const [simulateBusy, setSimulateBusy] = useState(false);
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
 
+  useEffect(() => {
+    setData(initial);
+  }, [initial]);
+
   const refresh = useEffectEvent(async () => {
     setStatus("refreshing");
     try {
-      const res = await fetch("/api/matchday/events", { cache: "no-store" });
+      const gw = data.gameweek?.id;
+      const qs = gw ? `?gw=${encodeURIComponent(gw)}` : "";
+      const res = await fetch(`/api/matchday/events${qs}`, {
+        cache: "no-store",
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as FeedResponse;
       setData(json);
@@ -122,6 +200,13 @@ export function MatchdayCentreView({
     }
   }
 
+  function goToGameweek(id: string) {
+    const href = id
+      ? `/matchday-centre?gw=${encodeURIComponent(id)}`
+      : "/matchday-centre";
+    router.replace(href);
+  }
+
   const standings = data.standings ?? [];
   const events = data.events ?? [];
   const franchiseDays = data.franchiseDays ?? [];
@@ -132,6 +217,11 @@ export function MatchdayCentreView({
       : (franchiseDays.find(
           (f) => f.teamName.toUpperCase() === selectedTeam.toUpperCase(),
         ) ?? null);
+  const feedSections = groupFeedByLondonDay(events);
+  const nearby = data.nearbyGameweeks ?? [];
+  const currentIndex = nearby.findIndex((week) => week.id === data.gameweek.id);
+  const older = currentIndex >= 0 ? nearby[currentIndex - 1] : null;
+  const newer = currentIndex >= 0 ? nearby[currentIndex + 1] : null;
 
   return (
     <div className="space-y-6">
@@ -162,14 +252,22 @@ export function MatchdayCentreView({
                       : "bg-pitch-500"
                   }`}
                 />
-                {data.live ? "LIVE" : "WAITING"}
+                {data.live ? "LIVE" : data.gameweek.isCurrent ? "WAITING" : "ARCHIVE"}
               </span>
               <span className="text-sm text-pitch-200">{data.seasonLabel}</span>
             </div>
             <p className="max-w-xl text-sm leading-relaxed text-pitch-100">
-              The hit of seeing your player score — then instantly what it means
-              for the franchise, table, and cup.
+              Gameweek totals and provisional table for{" "}
+              {data.gameweek.rangeLabel}. New week every Tuesday — older weeks
+              stay available to browse.
             </p>
+            <GameweekNav
+              label={data.gameweek.rangeLabel}
+              isCurrent={data.gameweek.isCurrent}
+              olderId={older?.id ?? null}
+              newerId={newer?.id ?? null}
+              onNavigate={goToGameweek}
+            />
           </div>
 
           <div className="grid w-full max-w-xl grid-cols-2 gap-4 sm:grid-cols-[auto_auto_minmax(0,1fr)] sm:gap-5">
@@ -202,7 +300,7 @@ export function MatchdayCentreView({
               : " · updates each minute"}
           {data.baselineSource === "seed_snapshot"
             ? " · provisional table from season snapshot"
-            : " · provisional on official standings"}
+            : " · this week on official standings"}
         </p>
       </section>
 
@@ -218,10 +316,11 @@ export function MatchdayCentreView({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl tracking-wide text-pitch-950">
-                Live feed
+                Gameweek feed
               </h2>
               <p className="mt-1 text-sm text-pitch-700">
-                Events first. Consequences explain them.
+                Football days grouped clearly. Consequences sit under each
+                moment.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -257,26 +356,36 @@ export function MatchdayCentreView({
 
           {events.length === 0 ? (
             <p className="border-l-4 border-pitch-300 py-3 pl-4 text-sm text-pitch-700">
-              Waiting for the next Dream League goal. When one of your players
-              scores, their name lands here first.
+              {data.gameweek.isCurrent
+                ? "Waiting for the next Dream League goal this gameweek. When one of your players scores, their name lands here first."
+                : "No Dream League events were recorded in this gameweek."}
             </p>
           ) : (
-            <ol className="divide-y divide-pitch-200/80 border-y border-pitch-200/80">
-              {events.map((event, index) => (
-                <FeedItem key={event.id} event={event} index={index} />
+            <div className="space-y-6">
+              {feedSections.map((section) => (
+                <section key={section.dateKey} className="space-y-2">
+                  <h3 className="border-b border-pitch-300 pb-1 font-display text-lg tracking-wide text-pitch-800">
+                    {section.heading}
+                  </h3>
+                  <ol className="divide-y divide-pitch-200/80">
+                    {section.events.map((event, index) => (
+                      <FeedItem key={event.id} event={event} index={index} />
+                    ))}
+                  </ol>
+                </section>
               ))}
-            </ol>
+            </div>
           )}
         </section>
 
         <aside className="space-y-3 lg:sticky lg:top-6">
           <div>
             <h2 className="font-display text-2xl tracking-wide text-pitch-950">
-              Live standings
+              Gameweek standings
             </h2>
             <p className="mt-1 text-sm text-pitch-700">
-              The table those moments are moving — provisional until the
-              official ledger catches up.
+              Official table plus this gameweek&apos;s moments — resets when the
+              next Tuesday opens.
             </p>
           </div>
           <LiveStandingsTable
@@ -366,7 +475,7 @@ function FranchiseRondels({
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <p className="text-[0.65rem] uppercase tracking-[0.18em] text-pitch-300">
-            Game day pulse
+            Gameweek pulse
           </p>
           <p className="mt-1 text-sm text-pitch-200">
             Crests gaining and losing points right now.
@@ -817,7 +926,7 @@ function LiveStandingsTable({
     <div className="overflow-x-auto border-y border-pitch-200/80">
       <table className="w-full min-w-[20rem] border-collapse text-left text-sm">
         <caption className="sr-only">
-          Live provisional Dream League standings including today’s Matchday
+          Live provisional Dream League standings including this gameweek&apos;s
           events
         </caption>
         <thead>

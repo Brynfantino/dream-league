@@ -163,6 +163,24 @@ export async function listMatchdayEvents(limit = 80): Promise<MatchdayLiveEvent[
   return rows.map(rowToEvent);
 }
 
+/** Feed events in `[startsAt, endsAt)` ordered newest-first. */
+export async function listMatchdayEventsInRange(
+  startsAt: Date,
+  endsAt: Date,
+  limit = 500,
+): Promise<MatchdayLiveEvent[]> {
+  const rows = await sql(
+    `select * from matchday_live_events
+     where event_type not in ('match_started', 'match_finished')
+       and occurred_at >= $1
+       and occurred_at < $2
+     order by occurred_at desc, created_at desc
+     limit $3`,
+    [startsAt.toISOString(), endsAt.toISOString(), limit],
+  );
+  return rows.map(rowToEvent);
+}
+
 /** LIVE if a Dream League scoring/cup event landed in the last few hours. */
 export function isMatchdayLive(
   events: MatchdayLiveEvent[],
@@ -190,6 +208,32 @@ export async function matchdayEventCounts(): Promise<{
        count(*) filter (where event_type = 'outfield_goal')::text as goals,
        count(*) filter (where event_type = 'gk_conceded')::text as conceded
      from matchday_live_events`,
+  );
+  const row = rows[0] ?? { total: "0", goals: "0", conceded: "0" };
+  return {
+    total: Number(row.total),
+    goals: Number(row.goals),
+    conceded: Number(row.conceded),
+  };
+}
+
+export async function matchdayEventCountsInRange(
+  startsAt: Date,
+  endsAt: Date,
+): Promise<{
+  total: number;
+  goals: number;
+  conceded: number;
+}> {
+  const rows = await sql<{ total: string; goals: string; conceded: string }>(
+    `select
+       count(*)::text as total,
+       count(*) filter (where event_type = 'outfield_goal')::text as goals,
+       count(*) filter (where event_type = 'gk_conceded')::text as conceded
+     from matchday_live_events
+     where occurred_at >= $1
+       and occurred_at < $2`,
+    [startsAt.toISOString(), endsAt.toISOString()],
   );
   const row = rows[0] ?? { total: "0", goals: "0", conceded: "0" };
   return {
