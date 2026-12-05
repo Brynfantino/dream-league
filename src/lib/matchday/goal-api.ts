@@ -209,6 +209,71 @@ export function validGoalMomentIds(
   return ids;
 }
 
+export type GoalMomentParts = {
+  fixtureId: string;
+  side: "home" | "away";
+  minute: string;
+  scorer: string;
+};
+
+/** Parse `goal:fixture:side:minute:scorer` (ignores trailing :outfield/:conceded/…). */
+export function parseGoalMomentParts(
+  momentId: string | null | undefined,
+): GoalMomentParts | null {
+  if (!momentId) return null;
+  const parts = momentId.split(":");
+  if (parts.length < 5 || parts[0] !== "goal") return null;
+  const fixtureId = parts[1] ?? "";
+  const side = parts[2];
+  const minute = parts[3] ?? "";
+  const scorer = normalizeMomentScorer(parts[4] ?? "");
+  if (side !== "home" && side !== "away") return null;
+  if (!fixtureId || !scorer) return null;
+  return { fixtureId, side, minute, scorer };
+}
+
+const MINUTE_DRIFT_TOLERANCE = 3;
+
+/**
+ * Goal API often revises a goal's minute (8' → 10') without removing it.
+ * Treat same fixture + side + scorer within a few minutes as the same moment
+ * so we neither false-overturn nor insert a duplicate card.
+ */
+export function goalMomentsMatch(
+  a: string | null | undefined,
+  b: string | null | undefined,
+  driftTolerance = MINUTE_DRIFT_TOLERANCE,
+): boolean {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const left = parseGoalMomentParts(a);
+  const right = parseGoalMomentParts(b);
+  if (!left || !right) return false;
+  if (
+    left.fixtureId !== right.fixtureId ||
+    left.side !== right.side ||
+    left.scorer !== right.scorer
+  ) {
+    return false;
+  }
+  if (left.minute === right.minute) return true;
+  if (left.minute === "" || right.minute === "") return true;
+  const dm = Math.abs(Number(left.minute) - Number(right.minute));
+  return Number.isFinite(dm) && dm <= driftTolerance;
+}
+
+/** True when `storedMoment` still corresponds to some live Goal API moment. */
+export function momentStillValid(
+  storedMoment: string,
+  validMoments: Set<string>,
+): boolean {
+  if (validMoments.has(storedMoment)) return true;
+  for (const live of validMoments) {
+    if (goalMomentsMatch(storedMoment, live)) return true;
+  }
+  return false;
+}
+
 /**
  * Extract the stable goal moment key from a Matchday provider id.
  * Examples:

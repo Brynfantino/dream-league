@@ -1,5 +1,6 @@
 import {
   momentKeyFromProviderEventId,
+  momentStillValid,
   validGoalMomentIds,
   type GoalApiEventRow,
 } from "./goal-api";
@@ -58,7 +59,9 @@ export function selectOverturnedMatchdayEvents(args: {
     if (alreadyDisallowed.has(event.id)) return false;
     const moment = momentKeyFromProviderEventId(event.provider_event_id);
     if (!moment) return false;
-    return !validMoments.has(moment);
+    // Exact miss is not enough — Goal API minute rewrites (8'→10') must not
+    // look like a VAR overturn of the earlier card.
+    return !momentStillValid(moment, validMoments);
   });
 
   if (scoring.length === 0) return { scoring: [], cups: [] };

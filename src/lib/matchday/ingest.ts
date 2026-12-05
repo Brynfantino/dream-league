@@ -1,3 +1,4 @@
+import { matchdayStorageIsDurable, matchdayStorageMode } from "./db";
 import { emitCupUpdatesForEvent } from "./emit-cup-updates";
 import {
   eventMinute,
@@ -5,7 +6,9 @@ import {
   eventSide,
   eventLooksLikeGoal,
   fetchFixtureEvents,
+  goalMomentsMatch,
   goalRowFromWebhookData,
+  momentKeyFromProviderEventId,
   pickGoalForWebhook,
   stableGoalMomentId,
   type GoalApiEventRow,
@@ -13,7 +16,10 @@ import {
 import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
 import { loadMatchdayOwnership, type MatchdayOwnership } from "./ownership";
 import { reconcileFixtureMatchdayEvents } from "./reconcile-fixture";
-import { insertMatchdayEvent } from "./store";
+import {
+  insertMatchdayEvent,
+  listMatchdayEventsForFixture,
+} from "./store";
 import type { MatchdayLiveEvent } from "./types";
 
 export type GoalApiWebhookPayload = {
@@ -37,7 +43,20 @@ export type IngestResult = {
   inserted: MatchdayLiveEvent[];
   removed: MatchdayLiveEvent[];
   ignoredReason?: string;
+  storageMode?: "postgres" | "memory";
 };
+
+function alreadyHasMoment(
+  existing: MatchdayLiveEvent[],
+  momentId: string,
+  eventType: "outfield_goal" | "gk_conceded",
+): boolean {
+  return existing.some((event) => {
+    if (event.event_type !== eventType) return false;
+    const key = momentKeyFromProviderEventId(event.provider_event_id);
+    return key != null && goalMomentsMatch(key, momentId);
+  });
+}
 
 async function insertDreamLeagueGoalMoment(args: {
   goalRow: GoalApiEventRow;
@@ -65,31 +84,39 @@ async function insertDreamLeagueGoalMoment(args: {
     side,
   });
 
+  // Skip minute-drift duplicates (e.g. already stored as 8', API now says 10').
+  const existingForFixture = await listMatchdayEventsForFixture(args.fixtureId);
+
   const outfield = scorerName
     ? matchOutfieldScorer(scorerName, scorerTeam, args.ownership)
     : null;
   if (outfield) {
-    const result = await insertMatchdayEvent({
-      providerEventId: `${momentId}:outfield`,
-      eventType: "outfield_goal",
-      occurredOn: args.occurredOn,
-      minute,
-      headline: `${outfield.player.name} scores for ${outfield.player.team}`,
-      detail: `${scorerName} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
-      playerName: outfield.player.name,
-      playerClub: outfield.player.club,
-      dreamLeagueTeam: outfield.player.team,
-      fixtureLabel: args.fixtureLabel,
-      leagueName: args.leagueName,
-      matchQuality: outfield.matchQuality,
-      sourceFixtureId: args.fixtureId,
-      rawJson: { webhook: args.webhook, goalRow: args.goalRow },
-    });
-    if (result.inserted) {
-      inserted.push(result.event);
-      inserted.push(
-        ...(await emitCupUpdatesForEvent({ trigger: result.event })),
-      );
+    if (
+      !alreadyHasMoment(existingForFixture, momentId, "outfield_goal")
+    ) {
+      const result = await insertMatchdayEvent({
+        providerEventId: `${momentId}:outfield`,
+        eventType: "outfield_goal",
+        occurredOn: args.occurredOn,
+        minute,
+        headline: `${outfield.player.name} scores for ${outfield.player.team}`,
+        detail: `${scorerName} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
+        playerName: outfield.player.name,
+        playerClub: outfield.player.club,
+        dreamLeagueTeam: outfield.player.team,
+        fixtureLabel: args.fixtureLabel,
+        leagueName: args.leagueName,
+        matchQuality: outfield.matchQuality,
+        sourceFixtureId: args.fixtureId,
+        rawJson: { webhook: args.webhook, goalRow: args.goalRow },
+      });
+      if (result.inserted) {
+        inserted.push(result.event);
+        existingForFixture.push(result.event);
+        inserted.push(
+          ...(await emitCupUpdatesForEvent({ trigger: result.event })),
+        );
+      }
     }
   }
 
@@ -97,26 +124,29 @@ async function insertDreamLeagueGoalMoment(args: {
     ? matchGkConcession(concededBy, args.ownership)
     : null;
   if (conceded) {
-    const result = await insertMatchdayEvent({
-      providerEventId: `${momentId}:conceded`,
-      eventType: "gk_conceded",
-      occurredOn: args.occurredOn,
-      minute,
-      headline: `${conceded.gk.club} concede — ${conceded.gk.team} −1`,
-      detail: `Goal by ${scorerName || "unknown"} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
-      goalkeeperClub: conceded.gk.club,
-      dreamLeagueTeam: conceded.gk.team,
-      fixtureLabel: args.fixtureLabel,
-      leagueName: args.leagueName,
-      matchQuality: conceded.matchQuality,
-      sourceFixtureId: args.fixtureId,
-      rawJson: { webhook: args.webhook, goalRow: args.goalRow },
-    });
-    if (result.inserted) {
-      inserted.push(result.event);
-      inserted.push(
-        ...(await emitCupUpdatesForEvent({ trigger: result.event })),
-      );
+    if (!alreadyHasMoment(existingForFixture, momentId, "gk_conceded")) {
+      const result = await insertMatchdayEvent({
+        providerEventId: `${momentId}:conceded`,
+        eventType: "gk_conceded",
+        occurredOn: args.occurredOn,
+        minute,
+        headline: `${conceded.gk.club} concede — ${conceded.gk.team} −1`,
+        detail: `Goal by ${scorerName || "unknown"} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
+        goalkeeperClub: conceded.gk.club,
+        dreamLeagueTeam: conceded.gk.team,
+        fixtureLabel: args.fixtureLabel,
+        leagueName: args.leagueName,
+        matchQuality: conceded.matchQuality,
+        sourceFixtureId: args.fixtureId,
+        rawJson: { webhook: args.webhook, goalRow: args.goalRow },
+      });
+      if (result.inserted) {
+        inserted.push(result.event);
+        existingForFixture.push(result.event);
+        inserted.push(
+          ...(await emitCupUpdatesForEvent({ trigger: result.event })),
+        );
+      }
     }
   }
 
@@ -131,6 +161,22 @@ export async function ingestGoalApiWebhook(
   payload: GoalApiWebhookPayload,
   opts: { apiKey?: string | null } = {},
 ): Promise<IngestResult> {
+  const storageMode = matchdayStorageMode();
+  // Production with in-memory PGlite splits the feed across instances —
+  // refuse writes so we do not pretend the tracker is durable.
+  if (
+    process.env.NODE_ENV === "production" &&
+    !matchdayStorageIsDurable()
+  ) {
+    return {
+      handled: String(payload.event ?? payload.type ?? "unknown"),
+      inserted: [],
+      removed: [],
+      ignoredReason: "matchday_storage_not_durable",
+      storageMode,
+    };
+  }
+
   const ownership = loadMatchdayOwnership();
   const eventName = String(payload.event ?? payload.type ?? "");
   const data = payload.data ?? {};
@@ -163,6 +209,7 @@ export async function ingestGoalApiWebhook(
       inserted,
       removed,
       ignoredReason: "match_boundary_not_shown",
+      storageMode,
     };
   }
 
@@ -174,6 +221,7 @@ export async function ingestGoalApiWebhook(
         inserted,
         removed,
         ignoredReason: "missing_fixture_id",
+        storageMode,
       };
     }
     const apiKey = opts.apiKey;
@@ -183,6 +231,7 @@ export async function ingestGoalApiWebhook(
         inserted,
         removed,
         ignoredReason: "missing_goal_api_key_for_events_lookup",
+        storageMode,
       };
     }
     const events = await fetchFixtureEvents(fixtureId, apiKey);
@@ -218,6 +267,7 @@ export async function ingestGoalApiWebhook(
         inserted.length === 0 && removed.length === 0
           ? "no_matchday_rows_to_reverse"
           : undefined,
+      storageMode,
     };
   }
 
@@ -227,6 +277,7 @@ export async function ingestGoalApiWebhook(
       inserted,
       removed,
       ignoredReason: "unhandled_event",
+      storageMode,
     };
   }
 
@@ -236,6 +287,7 @@ export async function ingestGoalApiWebhook(
       inserted,
       removed,
       ignoredReason: "missing_fixture_id",
+      storageMode,
     };
   }
 
@@ -246,6 +298,7 @@ export async function ingestGoalApiWebhook(
       inserted,
       removed,
       ignoredReason: "missing_goal_api_key_for_events_lookup",
+      storageMode,
     };
   }
 
@@ -269,6 +322,7 @@ export async function ingestGoalApiWebhook(
       inserted,
       removed,
       ignoredReason: "no_goal_row_on_fixture",
+      storageMode,
     };
   }
 
@@ -326,8 +380,9 @@ export async function ingestGoalApiWebhook(
       inserted,
       removed,
       ignoredReason: "not_dream_league_relevant",
+      storageMode,
     };
   }
 
-  return { handled: eventName, inserted, removed };
+  return { handled: eventName, inserted, removed, storageMode };
 }

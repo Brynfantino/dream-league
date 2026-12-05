@@ -4,6 +4,17 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
+/**
+ * Matchday feed storage for the published app.
+ *
+ * Uses DATABASE_URL (app Postgres) when set; otherwise in-memory PGlite for
+ * local/dev only. In production, memory mode means each instance has its own
+ * feed — goals appear then "vanish" on reload when the request hits another
+ * isolate. Webhook ingest refuses memory mode in production.
+ *
+ * Republishing can still leave Postgres empty until new webhooks arrive —
+ * that wipe is expected; mid-session vanish/reappear is not.
+ */
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 
 type GlobalMatchdayDb = {
@@ -18,6 +29,16 @@ const globalStore = globalThis as typeof globalThis & {
 function store(): GlobalMatchdayDb {
   globalStore.__dreamLeagueMatchdayDb ??= {};
   return globalStore.__dreamLeagueMatchdayDb;
+}
+
+/** `postgres` when DATABASE_URL is set; otherwise ephemeral in-process memory. */
+export function matchdayStorageMode(): "postgres" | "memory" {
+  return databaseUrl !== "" ? "postgres" : "memory";
+}
+
+/** True when Matchday writes survive across instances/reloads. */
+export function matchdayStorageIsDurable(): boolean {
+  return matchdayStorageMode() === "postgres";
 }
 
 export async function sql<T = Record<string, unknown>>(
@@ -39,9 +60,9 @@ export async function sql<T = Record<string, unknown>>(
 }
 
 /**
- * Local Matchday uses PGlite with only the live-event migrations (001_…006_).
- * Platform/Supabase schema files also live under `migrations/` for publish
- * (`migrate.mjs`) and must not be applied here — they reference auth/profiles.
+ * Local Matchday uses PGlite with only the live-event migrations (001_…sql).
+ * Supabase/platform schema lives under `supabase/migrations/` and must not
+ * be applied here — those files reference auth/profiles.
  */
 export function isMatchdayLocalMigration(file: string): boolean {
   return /^\d{3}_.+\.sql$/.test(file);

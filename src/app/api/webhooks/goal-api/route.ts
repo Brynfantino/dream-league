@@ -45,12 +45,26 @@ export async function POST(request: Request) {
     const result = await ingestGoalApiWebhook(payload, {
       apiKey: goalApiKeyFromEnv(),
     });
+    if (result.ignoredReason === "matchday_storage_not_durable") {
+      console.error(
+        "matchday webhook refused: DATABASE_URL missing in production",
+      );
+      return Response.json(
+        {
+          ok: false,
+          error: "matchday_storage_not_durable",
+          storageMode: result.storageMode ?? "memory",
+        },
+        { status: 503 },
+      );
+    }
     return Response.json({
       ok: true,
       handled: result.handled,
       inserted: result.inserted.length,
       removed: result.removed.length,
       ignoredReason: result.ignoredReason ?? null,
+      storageMode: result.storageMode ?? null,
     });
   } catch (error) {
     console.error("matchday webhook ingest failed", error);
