@@ -199,3 +199,23 @@ test("Founders 2019/20 cup is null and void (COVID)", () => {
   assert.equal(page.competition_status_label, "Null & void (COVID)");
   assert.match(page.note ?? "", /null and void/i);
 });
+
+test("Founders 2014–18 cup archives are wired (gap 2016/17)", () => {
+  assert.equal(
+    archive("2014/2015", "dream-league-founders").winner,
+    "NEWQUAY HORNETS",
+  );
+  assert.equal(
+    archive("2015/2016", "dream-league-founders").winner,
+    "NEWQUAY HORNETS",
+  );
+  assert.equal(
+    archive("2017/2018", "dream-league-founders").winner,
+    "WOODEN SPOON ARMY",
+  );
+  const a17 = archive("2017/2018", "dream-league-founders");
+  assert.ok(
+    a17.ties.some((t) => t.home_name === "QUEEN'S XI" || t.away_name === "QUEEN'S XI"),
+    "2017/18 typo Queens's XI should normalize to QUEEN'S XI",
+  );
+});

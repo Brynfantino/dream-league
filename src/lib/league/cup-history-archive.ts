@@ -3,6 +3,9 @@
  * Source: scripts/import-season season extracts.
  */
 
+import cupFounders2014 from "../../../scripts/import-season/data-2014-15-founders/cup_dream_league.json";
+import cupFounders2015 from "../../../scripts/import-season/data-2015-16-founders/cup_dream_league.json";
+import cupFounders2017 from "../../../scripts/import-season/data-2017-18-founders/cup_dream_league.json";
 import cupFounders2018 from "../../../scripts/import-season/data-2018-19-founders/cup_dream_league.json";
 import cupFounders2019 from "../../../scripts/import-season/data-2019-20-founders/cup_dream_league.json";
 import cupFounders2020 from "../../../scripts/import-season/data-2020-21-founders/cup_dream_league.json";
@@ -84,6 +87,9 @@ export const FOUNDERS_CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
   cupFounders2020,
   cupFounders2019,
   cupFounders2018,
+  cupFounders2017,
+  cupFounders2015,
+  cupFounders2014,
 ] as CupHistoryArchiveSeason[];
 
 export function cupHistoryArchivesForLeague(

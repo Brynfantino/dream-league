@@ -22,12 +22,24 @@ assert.equal(
   resolveFranchiseId("#HOLYF**K"),
 );
 assert.equal(
+  resolveFranchiseId("SHAG CITY"),
+  resolveFranchiseId("#HOLYF**K"),
+);
+assert.equal(
   resolveFranchiseId("PERFIDIOUS STIRLING ALBION"),
   resolveFranchiseId("EDINBURGH STEALERS"),
 );
 assert.equal(
   resolveFranchiseId("BETTER TOGETHER"),
   resolveFranchiseId("EDINBURGH STEALERS"),
+);
+assert.equal(
+  resolveFranchiseId("LISBON LIONS CELTIC"),
+  resolveFranchiseId("EDINBURGH STEALERS"),
+);
+assert.equal(
+  resolveFranchiseId("ARKANSAS WHITES"),
+  resolveFranchiseId("WOODHALL SPA WHITES"),
 );
 
 assert.equal(resolveFranchiseId("DYNAMO DURHAM"), "founders-dynamo-durham");

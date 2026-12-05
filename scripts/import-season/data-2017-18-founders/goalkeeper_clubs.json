@@ -1,0 +1,68 @@
+{
+  "season": "2017/2018",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BLACKBURN"
+    },
+    {
+      "name": "BRADFORD"
+    },
+    {
+      "name": "BURNLEY"
+    },
+    {
+      "name": "CARDIFF"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "COVENTRY"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "FLEETWOOD"
+    },
+    {
+      "name": "LEEDS"
+    },
+    {
+      "name": "LINCOLN"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "PRESTON"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WIGAN"
+    },
+    {
+      "name": "WOLVERHAMPTON"
+    }
+  ]
+}

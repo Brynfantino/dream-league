@@ -174,13 +174,13 @@ export const FRANCHISES: FranchiseDefinition[] = [
   {
     id: "founders-woodhall-spa-whites",
     canonicalName: "WOODHALL SPA WHITES",
-    aliases: ["WOODHALL SPA WHITES"],
+    aliases: ["ARKANSAS WHITES", "WOODHALL SPA WHITES"],
   },
   // Continuity: current (2026/27) name is canonical; older names are aliases.
   {
     id: "founders-kings-xi",
     canonicalName: "KING'S XI",
-    aliases: ["QUEEN'S XI", "KING'S XI"],
+    aliases: ["QUEEN'S XI", "QUEENS'S XI", "KING'S XI"],
   },
   {
     id: "founders-phoenix-flyers",
@@ -195,12 +195,13 @@ export const FRANCHISES: FranchiseDefinition[] = [
   {
     id: "founders-holyfk",
     canonicalName: "#HOLYF**K",
-    aliases: ["#SHAGCITY", "#HOLYF**K"],
+    aliases: ["SHAG CITY", "#SHAGCITY", "#HOLYF**K"],
   },
   {
     id: "founders-edinburgh-stealers",
     canonicalName: "EDINBURGH STEALERS",
     aliases: [
+      "LISBON LIONS CELTIC",
       "BETTER TOGETHER",
       "PERFIDIOUS STIRLING ALBION",
       "EDINBURGH STEALERS",

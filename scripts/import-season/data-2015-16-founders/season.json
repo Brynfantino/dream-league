@@ -1,0 +1,27 @@
+{
+  "name": "2015/2016",
+  "label": "Dream League Founders 15/16",
+  "league_slug": "dream-league-founders",
+  "league_name": "Dream League Founders",
+  "starts_on": "2015-08-01",
+  "ends_on": "2016-05-31",
+  "is_active": false,
+  "source_file": "DL15-16.xls",
+  "team_count_in_table": 13,
+  "champions": "CR\u00c8ME D'ADVOCAAT",
+  "cup_winners": "NEWQUAY HORNETS",
+  "cup_void": false,
+  "notes": [
+    "Community: Dream League Founders (slug dream-league-founders).",
+    "INACTIVE historical season.",
+    "Franchise DYNAMO DURHAM kept as workbook name (not DURHAM DYNAMO).",
+    "Cup scores from workbook x (y-z) cells.",
+    "Transfer Effective Dates when present; otherwise sold closed at ends_on.",
+    "Prior same-position stint closed on TRANSFER even if SOLD omitted."
+  ],
+  "verification": {
+    "all_table_rows_match_summed_membership_stats": true,
+    "ok": 13,
+    "bad": []
+  }
+}
