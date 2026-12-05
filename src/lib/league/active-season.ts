@@ -89,6 +89,13 @@ export async function listSeasonsForLeagueSlug(
     return data as ActiveSeasonRow[];
   }
 
+  // Unknown slug: do not fall back to every season (that mixes communities
+  // into Founders / other all-time tables). Pre-migration installs with no
+  // leagues row only apply for the default Dream League slug.
+  if (leagueSlug !== DEFAULT_LEAGUE_SLUG) {
+    return [];
+  }
+
   const { data, error } = await supabase
     .from("seasons")
     .select("id, name, league_id, starts_on, ends_on, is_active")

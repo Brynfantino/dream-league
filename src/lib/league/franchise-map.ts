@@ -135,6 +135,92 @@ export const FRANCHISES: FranchiseDefinition[] = [
     canonicalName: "MCTOMINATOR",
     aliases: ["MCTOMINATOR"],
   },
+  // Dream League Founders (distinct community — do not alias onto live DL names)
+  {
+    id: "founders-dynamo-durham",
+    canonicalName: "DYNAMO DURHAM",
+    aliases: ["DYNAMO DURHAM"],
+  },
+  {
+    id: "founders-glens",
+    canonicalName: "GLENS",
+    aliases: ["GLENS"],
+  },
+  {
+    id: "founders-alternative-ulstermen",
+    canonicalName: "ALTERNATIVE ULSTERMEN",
+    aliases: ["ALTERNATIVE ULSTERMEN"],
+  },
+  {
+    id: "founders-creme-dadvocaat",
+    canonicalName: "CRÈME D'ADVOCAAT",
+    aliases: ["CRÈME D'ADVOCAAT", "CREME D'ADVOCAAT"],
+  },
+  {
+    id: "founders-newquay-hornets",
+    canonicalName: "NEWQUAY HORNETS",
+    aliases: ["NEWQUAY HORNETS"],
+  },
+  {
+    id: "founders-surreal-madrid",
+    canonicalName: "SURREAL MADRID",
+    aliases: ["SURREAL MADRID"],
+  },
+  {
+    id: "founders-wooden-spoon-army",
+    canonicalName: "WOODEN SPOON ARMY",
+    aliases: ["WOODEN SPOON ARMY"],
+  },
+  {
+    id: "founders-woodhall-spa-whites",
+    canonicalName: "WOODHALL SPA WHITES",
+    aliases: ["WOODHALL SPA WHITES"],
+  },
+  {
+    id: "founders-kings-xi",
+    canonicalName: "KING'S XI",
+    aliases: ["QUEEN'S XI", "KING'S XI"],
+  },
+  {
+    id: "founders-robson-rovers",
+    canonicalName: "ROBSON ROVERS",
+    aliases: ["ROBSON ROVERS"],
+  },
+  {
+    id: "founders-shagcity",
+    canonicalName: "#SHAGCITY",
+    aliases: ["#SHAGCITY"],
+  },
+  {
+    id: "founders-chouilly-shufflers",
+    canonicalName: "CHOULLY SHUFFLERS",
+    aliases: ["CHOULLY SHUFFLERS"],
+  },
+  {
+    id: "founders-perfidious-stirling",
+    canonicalName: "PERFIDIOUS STIRLING ALBION",
+    aliases: ["PERFIDIOUS STIRLING ALBION"],
+  },
+  {
+    id: "founders-holyfk",
+    canonicalName: "#HOLYF**K",
+    aliases: ["#HOLYF**K"],
+  },
+  {
+    id: "founders-edinburgh-stealers",
+    canonicalName: "EDINBURGH STEALERS",
+    aliases: ["EDINBURGH STEALERS"],
+  },
+  {
+    id: "founders-munters-united",
+    canonicalName: "MUNTERS UNITED",
+    aliases: ["MUNTERS UNITED"],
+  },
+  {
+    id: "founders-phoenix-flyers",
+    canonicalName: "PHOENIX FLYERS",
+    aliases: ["PHOENIX FLYERS"],
+  },
 ];
 
 const aliasToFranchiseId = (() => {
