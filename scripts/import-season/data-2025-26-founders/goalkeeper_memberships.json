@@ -164,9 +164,9 @@
       "goalkeeper_player_name": "VIKTOR JOHANSSON",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2025-09-29",
-      "sold_date": null,
+      "sold_date": "2026-03-13",
       "goals_against_while_owned": 36,
       "source_row": 141
     },
