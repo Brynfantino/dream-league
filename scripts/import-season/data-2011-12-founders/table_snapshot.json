@@ -1,0 +1,109 @@
+{
+  "season": "2011/2012",
+  "standings": [
+    {
+      "position": 1,
+      "owner": "TED LINEHAN",
+      "team": "GLENS",
+      "points": 85,
+      "goals_for": 140,
+      "goals_against": 55
+    },
+    {
+      "position": 2,
+      "owner": "BRYN COOMBE",
+      "team": "EXCELLENT QUESTION",
+      "points": 82,
+      "goals_for": 136,
+      "goals_against": 54
+    },
+    {
+      "position": 3,
+      "owner": "ROBIN MARSHALL",
+      "team": "QUEEN'S XI",
+      "points": 63,
+      "goals_for": 113,
+      "goals_against": 50
+    },
+    {
+      "position": 4,
+      "owner": "MARK TYLDESLEY",
+      "team": "WOODEN SPOON ARMY",
+      "points": 54,
+      "goals_for": 117,
+      "goals_against": 63
+    },
+    {
+      "position": 5,
+      "owner": "TONY APPLETON",
+      "team": "ROBSON ROVERS",
+      "points": 52,
+      "goals_for": 106,
+      "goals_against": 54
+    },
+    {
+      "position": 6,
+      "owner": "CONAL HENRY",
+      "team": "SURREAL MADRID",
+      "points": 41,
+      "goals_for": 101,
+      "goals_against": 60
+    },
+    {
+      "position": 7,
+      "owner": "JULIAN SLADE",
+      "team": "NEWQUAY HORNETS",
+      "points": 38,
+      "goals_for": 94,
+      "goals_against": 56
+    },
+    {
+      "position": 8,
+      "owner": "GARETH HOSFORD",
+      "team": "SHAG CITY",
+      "points": 34,
+      "goals_for": 86,
+      "goals_against": 52
+    },
+    {
+      "position": 9,
+      "owner": "GORDON PETERSON",
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "points": 32,
+      "goals_for": 102,
+      "goals_against": 70
+    },
+    {
+      "position": 10,
+      "owner": "GARY COOMBE",
+      "team": "CHOULLY SHUFFLERS",
+      "points": 30,
+      "goals_for": 84,
+      "goals_against": 54
+    },
+    {
+      "position": 11,
+      "owner": "IAN RADCLIFFE",
+      "team": "ARKANSAS WHITES",
+      "points": 29,
+      "goals_for": 85,
+      "goals_against": 56
+    },
+    {
+      "position": 12,
+      "owner": "ROB MURRAY",
+      "team": "AINGARTH ATHLETIC",
+      "points": 23,
+      "goals_for": 85,
+      "goals_against": 62
+    },
+    {
+      "position": 13,
+      "owner": "ANDY PETERSON",
+      "team": "ALTERNATIVE ULSTERMEN",
+      "points": 21,
+      "goals_for": 79,
+      "goals_against": 58
+    }
+  ]
+}

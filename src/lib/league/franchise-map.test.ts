@@ -43,6 +43,14 @@ assert.equal(
 );
 
 assert.equal(resolveFranchiseId("DYNAMO DURHAM"), "founders-dynamo-durham");
+assert.equal(
+  resolveFranchiseId("EXCELLENT QUESTION"),
+  resolveFranchiseId("DYNAMO DURHAM"),
+);
+assert.equal(
+  resolveFranchiseId("AINGARTH ATHLETIC"),
+  "founders-aingarth-athletic",
+);
 assert.equal(resolveFranchiseId("DURHAM DYNAMO"), "durham-dynamo");
 assert.notEqual(
   resolveFranchiseId("DYNAMO DURHAM"),

@@ -1,0 +1,59 @@
+{
+  "season": "2013/2014",
+  "clubs": [
+    {
+      "name": "BOLTON"
+    },
+    {
+      "name": "BURNLEY"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "CHESTERFIELD"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "FLEETWOOD"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "NOTTINGHAM FOREST"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "PRESTON"
+    },
+    {
+      "name": "QPR"
+    },
+    {
+      "name": "READING"
+    },
+    {
+      "name": "SOUTHAMPTON"
+    },
+    {
+      "name": "SOUTHEND"
+    },
+    {
+      "name": "STOKE"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WOLVERHAMPTON"
+    }
+  ]
+}

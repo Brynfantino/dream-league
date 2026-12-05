@@ -5,6 +5,9 @@
  */
 
 import undated2019 from "../../../scripts/import-season/data-2019-20/undated_transfers.json";
+import undatedFounders2011 from "../../../scripts/import-season/data-2011-12-founders/undated_transfers.json";
+import undatedFounders2012 from "../../../scripts/import-season/data-2012-13-founders/undated_transfers.json";
+import undatedFounders2013 from "../../../scripts/import-season/data-2013-14-founders/undated_transfers.json";
 import undatedFounders2014 from "../../../scripts/import-season/data-2014-15-founders/undated_transfers.json";
 import undatedFounders2015 from "../../../scripts/import-season/data-2015-16-founders/undated_transfers.json";
 import undatedFounders2016 from "../../../scripts/import-season/data-2016-17-founders/undated_transfers.json";
@@ -48,6 +51,12 @@ type UndatedArchive = {
 /** leagueSlug::seasonName → extract archive */
 const UNDATED_ARCHIVES: Record<string, UndatedArchive> = {
   [`${DEFAULT_LEAGUE_SLUG}::2019/2020`]: undated2019 as UndatedArchive,
+  ["dream-league-founders::2011/2012"]:
+    undatedFounders2011 as UndatedArchive,
+  ["dream-league-founders::2012/2013"]:
+    undatedFounders2012 as UndatedArchive,
+  ["dream-league-founders::2013/2014"]:
+    undatedFounders2013 as UndatedArchive,
   ["dream-league-founders::2014/2015"]:
     undatedFounders2014 as UndatedArchive,
   ["dream-league-founders::2015/2016"]:

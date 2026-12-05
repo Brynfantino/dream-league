@@ -1,0 +1,57 @@
+{
+  "season": "2011/2012",
+  "managers": [
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "EXCELLENT QUESTION",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "QUEEN'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "ROBSON ROVERS",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    },
+    {
+      "team": "SHAG CITY",
+      "display_name": "GARETH HOSFORD"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "CHOULLY SHUFFLERS",
+      "display_name": "GARY COOMBE"
+    },
+    {
+      "team": "ARKANSAS WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "AINGARTH ATHLETIC",
+      "display_name": "ROB MURRAY"
+    },
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    }
+  ]
+}

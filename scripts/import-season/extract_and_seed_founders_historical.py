@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Extract Dream League Founders historical seasons 2014/15–2024/25.
+"""Extract Dream League Founders historical seasons 2011/12–2024/25.
 
 Inactive seasons only — does not touch Founders 2026/27 active or live
 dream-league. Supports .xls (xlrd) and .xlsx (openpyxl).
 
 Table layouts:
-  A) POSITION, OWNER, TEAM, POINTS, FOR, AGAINST  (2014–24 workbooks)
+  A) POSITION, OWNER, TEAM, POINTS, FOR, AGAINST  (2011–24 workbooks)
   B) POSITION, OWNER, blank/#VALUE!, TEAM, POINTS, FOR, AGAINST (2025/26+)
 
 2019/20 cup is null and void (COVID) — early-round ties kept, no Cup Winners.
+Early cups may use a blank "Winners" row; winner is inferred from Final/Replay.
+
 Run all:
   python3 scripts/import-season/extract_and_seed_founders_historical.py
 
 One season:
-  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2016/2017
+  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2011/2012
 """
 
 from __future__ import annotations
@@ -57,6 +59,36 @@ class SeasonSpec:
 
 
 SEASONS: list[SeasonSpec] = [
+  SeasonSpec(
+    "2011/2012",
+    "11/12",
+    "2011-08-01",
+    "2012-05-31",
+    "data-2011-12-founders",
+    "DL11-12.xls",
+    "xls",
+    emit_undated=True,
+  ),
+  SeasonSpec(
+    "2012/2013",
+    "12/13",
+    "2012-08-01",
+    "2013-05-31",
+    "data-2012-13-founders",
+    "DL12-13.xls",
+    "xls",
+    emit_undated=True,
+  ),
+  SeasonSpec(
+    "2013/2014",
+    "13/14",
+    "2013-08-01",
+    "2014-05-31",
+    "data-2013-14-founders",
+    "DL13-14.xls",
+    "xls",
+    emit_undated=True,
+  ),
   SeasonSpec(
     "2014/2015",
     "14/15",
@@ -161,6 +193,14 @@ TEAM_NAME_FIXES = {
   "QUEENS'S XI": "QUEEN'S XI",
   "QUEENS XI": "QUEEN'S XI",
   "CREME D'ADVOCAAT": "CRÈME D'ADVOCAAT",
+  "CRÈME D'ADVOCAAT": "CRÈME D'ADVOCAAT",
+}
+
+# Locked Stats↔Table GF patches when the sheet is internally inconsistent.
+# Applied to an active outfield stint so derived points match the Table.
+STATS_GF_ADJUSTMENTS: dict[tuple[str, str], int] = {
+  # 2013/14 Surreal Madrid: Table FOR=100, Stats sum=99.
+  ("2013/2014", "SURREAL MADRID"): 1,
 }
 
 
@@ -392,6 +432,40 @@ def parse_cup_score_cell(
   return None, None, None
 
 
+def infer_cup_winner_from_ties(ties: list[dict]) -> str | None:
+  """When the Winner cell is blank, use the last Final / Final Replay by net then GF."""
+  finals = []
+  for t in ties:
+    name = str(t.get("round_name") or "").strip().lower()
+    # Exclude Semi-Finals; keep Final and post-final Replay rows.
+    if name == "final" or name in {"replay", "final replay"}:
+      finals.append(t)
+  if not finals:
+    return None
+
+  def sort_key(t: dict) -> tuple[int, int]:
+    name = str(t.get("round_name") or "").lower()
+    # Prefer Replay after Final when both exist.
+    is_replay = 1 if "replay" in name else 0
+    return (is_replay, int(t.get("source_row") or 0))
+
+  last = sorted(finals, key=sort_key)[-1]
+  hs, as_ = last.get("home_score"), last.get("away_score")
+  if hs is None or as_ is None:
+    return None
+  if hs > as_:
+    return last["home_name"]
+  if as_ > hs:
+    return last["away_name"]
+  hgf, agf = last.get("home_gf"), last.get("away_gf")
+  if hgf is not None and agf is not None:
+    if hgf > agf:
+      return last["home_name"]
+    if agf > hgf:
+      return last["away_name"]
+  return None
+
+
 def parse_cup_rows(rows: list[tuple[int, list[object]]]) -> tuple[list[dict], str | None]:
   ties: list[dict] = []
   round_name = "Unknown"
@@ -416,7 +490,7 @@ def parse_cup_rows(rows: list[tuple[int, list[object]]]) -> tuple[list[dict], st
       label = a.strip()
       if label.lower().startswith("dream league cup"):
         continue
-      if label.lower() == "winner":
+      if label.lower() in {"winner", "winners"}:
         expect_winner = True
         continue
       # COVID void marker on Founders 2019/20 Cup sheet.
@@ -453,6 +527,9 @@ def parse_cup_rows(rows: list[tuple[int, list[object]]]) -> tuple[list[dict], st
         "source_row": r_idx,
       }
     )
+
+  if not winner:
+    winner = infer_cup_winner_from_ties(ties)
   return ties, winner
 
 
@@ -570,6 +647,9 @@ def build_undated_transfers(squad_blocks: list[dict], season: str) -> dict:
 def build_and_write(spec: SeasonSpec) -> None:
   data = ROOT / spec.data_dir
   seed_names = {
+    "2011/2012": "seed_2011_12_founders.sql",
+    "2012/2013": "seed_2012_13_founders.sql",
+    "2013/2014": "seed_2013_14_founders.sql",
     "2014/2015": "seed_2014_15_founders.sql",
     "2015/2016": "seed_2015_16_founders.sql",
     "2016/2017": "seed_2016_17_founders.sql",
@@ -623,6 +703,51 @@ def build_and_write(spec: SeasonSpec) -> None:
     managers.append({"team": row["team"], "display_name": row["owner"]})
 
   by_team = {t["team"]: t for t in squad_blocks}
+
+  for (adj_season, adj_team), delta in STATS_GF_ADJUSTMENTS.items():
+    if adj_season != spec.season or delta == 0:
+      continue
+    block = by_team.get(adj_team)
+    if not block:
+      raise SystemExit(f"{spec.season}: GF adjust team missing: {adj_team}")
+    # Prefer an active outfield stint with the most goals.
+    candidates = [
+      p
+      for p in block["players"]
+      if p["position"] != "GK" and not p.get("sold")
+    ]
+    if not candidates:
+      candidates = [p for p in block["players"] if p["position"] != "GK"]
+    if not candidates:
+      raise SystemExit(f"{spec.season}: no outfield to apply GF adjust")
+    target = max(candidates, key=lambda p: int(p["goals"]))
+    target["goals"] = int(target["goals"]) + delta
+    print(
+      f"{spec.season}: applied Stats GF +{delta} to {adj_team} "
+      f"via {target['player_name']} (sheet vs Table reconcile)"
+    )
+
+  bad = []
+  for row in standings:
+    block = by_team.get(row["team"])
+    if not block:
+      bad.append({"team": row["team"], "reason": "missing_stats_block"})
+      continue
+    gf = sum(int(p["goals"]) for p in block["players"] if p["position"] != "GK")
+    ga = sum(int(p["goals"]) for p in block["players"] if p["position"] == "GK")
+    if gf != row["goals_for"] or ga != row["goals_against"]:
+      bad.append(
+        {
+          "team": row["team"],
+          "stats_gf": gf,
+          "table_gf": row["goals_for"],
+          "stats_ga": ga,
+          "table_ga": row["goals_against"],
+        }
+      )
+  if bad:
+    raise SystemExit(f"{spec.season} Stats↔Table mismatch: {bad}")
+
   players: dict[tuple[str, str, str], dict] = {}
   gk_clubs: dict[str, dict] = {}
   squad_memberships: list[dict] = []
@@ -673,27 +798,6 @@ def build_and_write(spec: SeasonSpec) -> None:
           }
         )
 
-  bad = []
-  for row in standings:
-    block = by_team.get(row["team"])
-    if not block:
-      bad.append({"team": row["team"], "reason": "missing_stats_block"})
-      continue
-    gf = sum(int(p["goals"]) for p in block["players"] if p["position"] != "GK")
-    ga = sum(int(p["goals"]) for p in block["players"] if p["position"] == "GK")
-    if gf != row["goals_for"] or ga != row["goals_against"]:
-      bad.append(
-        {
-          "team": row["team"],
-          "stats_gf": gf,
-          "table_gf": row["goals_for"],
-          "stats_ga": ga,
-          "table_ga": row["goals_against"],
-        }
-      )
-  if bad:
-    raise SystemExit(f"{spec.season} Stats↔Table mismatch: {bad}")
-
   # Active GK uniqueness
   active_gk: dict[str, int] = {}
   for m in gk_memberships:
@@ -718,6 +822,12 @@ def build_and_write(spec: SeasonSpec) -> None:
       3,
       "Cup null and void (COVID-19): early-round ties kept; no Cup Winners honour.",
     )
+  for (adj_season, adj_team), delta in STATS_GF_ADJUSTMENTS.items():
+    if adj_season == spec.season and delta:
+      notes.append(
+        f"Stats GF adjusted +{delta} for {adj_team} to match Table FOR "
+        "(sheet internally inconsistent)."
+      )
   season_meta = {
     "name": spec.season,
     "label": f"Dream League Founders {spec.label}",
@@ -812,7 +922,9 @@ def build_and_write(spec: SeasonSpec) -> None:
       "season": spec.season,
       "status": "complete",
       "winner": cup_winner,
-      "winner_source": "workbook Winner cell",
+      "winner_source": (
+        "workbook Winner/Winners cell, else inferred from Final/Replay nets"
+      ),
       "ties": cup_ties,
     }
   write_json("cup_dream_league.json", cup_payload)

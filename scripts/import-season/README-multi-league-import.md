@@ -61,7 +61,7 @@ Use the matching `data-*` / season script for each Founders season file you uplo
 
 **Founders active season (2026/27):** see [`README-2026-27-founders.md`](./README-2026-27-founders.md) — run `seed_2026_27_founders.sql` in the SQL Editor (`is_active = true`, links Bryn → **DYNAMO DURHAM**).
 
-**Founders history (2014/15–2024/25 inactive):** see [`README-founders-historical.md`](./README-founders-historical.md). Early batch: [`README-2014-18-founders.md`](./README-2014-18-founders.md) (`seed_2014_15` … `seed_2017_18`). **2019/20 cup is null & void (COVID)** — [`README-2019-20-founders.md`](./README-2019-20-founders.md).
+**Founders history (2011/12–2024/25 inactive):** see [`README-founders-historical.md`](./README-founders-historical.md). Earliest batch: [`README-2011-14-founders.md`](./README-2011-14-founders.md). Early batch: [`README-2014-18-founders.md`](./README-2014-18-founders.md). **2019/20 cup is null & void (COVID)** — [`README-2019-20-founders.md`](./README-2019-20-founders.md).
 
 **Founders history (2025/26 inactive / final):** see [`README-2025-26-founders.md`](./README-2025-26-founders.md) — run `seed_2025_26_founders.sql`. Champions **CRÈME D'ADVOCAAT**; cup **WOODEN SPOON ARMY**. Includes **BETTER TOGETHER**.
 

@@ -1,0 +1,101 @@
+{
+  "season": "2012/2013",
+  "standings": [
+    {
+      "position": 1,
+      "owner": "GORDON PETERSON",
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "points": 81,
+      "goals_for": 135,
+      "goals_against": 54
+    },
+    {
+      "position": 2,
+      "owner": "MARK TYLDESLEY",
+      "team": "WOODEN SPOON ARMY",
+      "points": 72,
+      "goals_for": 122,
+      "goals_against": 50
+    },
+    {
+      "position": 3,
+      "owner": "ANDY PETERSON",
+      "team": "ALTERNATIVE ULSTERMEN",
+      "points": 68,
+      "goals_for": 122,
+      "goals_against": 54
+    },
+    {
+      "position": 4,
+      "owner": "TONY APPLETON",
+      "team": "ROBSON ROVERS",
+      "points": 58,
+      "goals_for": 119,
+      "goals_against": 61
+    },
+    {
+      "position": 5,
+      "owner": "ROBIN MARSHALL",
+      "team": "QUEEN'S XI",
+      "points": 57,
+      "goals_for": 110,
+      "goals_against": 53
+    },
+    {
+      "position": 6,
+      "owner": "GARY COOMBE",
+      "team": "CHOULLY SHUFFLERS",
+      "points": 50,
+      "goals_for": 96,
+      "goals_against": 46
+    },
+    {
+      "position": 7,
+      "owner": "GARETH HOSFORD",
+      "team": "SHAG CITY",
+      "points": 47,
+      "goals_for": 107,
+      "goals_against": 60
+    },
+    {
+      "position": 8,
+      "owner": "CONAL HENRY",
+      "team": "SURREAL MADRID",
+      "points": 45,
+      "goals_for": 108,
+      "goals_against": 63
+    },
+    {
+      "position": 9,
+      "owner": "BRYN COOMBE",
+      "team": "DYNAMO DURHAM",
+      "points": 39,
+      "goals_for": 105,
+      "goals_against": 66
+    },
+    {
+      "position": 10,
+      "owner": "TED LINEHAN",
+      "team": "GLENS",
+      "points": 34,
+      "goals_for": 94,
+      "goals_against": 60
+    },
+    {
+      "position": 11,
+      "owner": "IAN RADCLIFFE",
+      "team": "ARKANSAS WHITES",
+      "points": 31,
+      "goals_for": 93,
+      "goals_against": 62
+    },
+    {
+      "position": 12,
+      "owner": "JULIAN SLADE",
+      "team": "NEWQUAY HORNETS",
+      "points": 30,
+      "goals_for": 92,
+      "goals_against": 62
+    }
+  ]
+}

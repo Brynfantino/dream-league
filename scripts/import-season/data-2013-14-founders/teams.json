@@ -1,0 +1,113 @@
+{
+  "season": "2013/2014",
+  "teams": [
+    {
+      "team": "WOODEN SPOON ARMY",
+      "manager": "MARK TYLDESLEY",
+      "managers": [
+        "MARK TYLDESLEY"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "GLENS",
+      "manager": "TED LINEHAN",
+      "managers": [
+        "TED LINEHAN"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "ARKANSAS WHITES",
+      "manager": "IAN RADCLIFFE",
+      "managers": [
+        "IAN RADCLIFFE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "SHAG CITY",
+      "manager": "GARETH HOSFORD",
+      "managers": [
+        "GARETH HOSFORD"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "manager": "ANDY PETERSON",
+      "managers": [
+        "ANDY PETERSON"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "manager": "JULIAN SLADE",
+      "managers": [
+        "JULIAN SLADE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "ROBSON ROVERS",
+      "manager": "TONY APPLETON",
+      "managers": [
+        "TONY APPLETON"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "manager": "GORDON PETERSON",
+      "managers": [
+        "GORDON PETERSON"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "manager": "BRYN COOMBE",
+      "managers": [
+        "BRYN COOMBE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "QUEEN'S XI",
+      "manager": "ROBIN MARSHALL",
+      "managers": [
+        "ROBIN MARSHALL"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "CHOULLY SHUFFLERS",
+      "manager": "GARY COOMBE",
+      "managers": [
+        "GARY COOMBE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "SURREAL MADRID",
+      "manager": "CONAL HENRY",
+      "managers": [
+        "CONAL HENRY"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    }
+  ]
+}

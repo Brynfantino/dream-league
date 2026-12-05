@@ -3,6 +3,9 @@
  * Source: scripts/import-season season extracts.
  */
 
+import cupFounders2011 from "../../../scripts/import-season/data-2011-12-founders/cup_dream_league.json";
+import cupFounders2012 from "../../../scripts/import-season/data-2012-13-founders/cup_dream_league.json";
+import cupFounders2013 from "../../../scripts/import-season/data-2013-14-founders/cup_dream_league.json";
 import cupFounders2014 from "../../../scripts/import-season/data-2014-15-founders/cup_dream_league.json";
 import cupFounders2015 from "../../../scripts/import-season/data-2015-16-founders/cup_dream_league.json";
 import cupFounders2016 from "../../../scripts/import-season/data-2016-17-founders/cup_dream_league.json";
@@ -92,6 +95,9 @@ export const FOUNDERS_CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
   cupFounders2016,
   cupFounders2015,
   cupFounders2014,
+  cupFounders2013,
+  cupFounders2012,
+  cupFounders2011,
 ] as CupHistoryArchiveSeason[];
 
 export function cupHistoryArchivesForLeague(
