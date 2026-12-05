@@ -4,6 +4,7 @@
  */
 
 import cupFounders2018 from "../../../scripts/import-season/data-2018-19-founders/cup_dream_league.json";
+import cupFounders2025 from "../../../scripts/import-season/data-2025-26-founders/cup_dream_league.json";
 import cup2019 from "../../../scripts/import-season/data-2019-20/cup_dream_league.json";
 import cup2020 from "../../../scripts/import-season/data-2020-21/cup_dream_league.json";
 import cup2021 from "../../../scripts/import-season/data-2021-22/cup_dream_league.json";
@@ -69,6 +70,7 @@ export const CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
 
 /** Dream League Founders community cup archives (newest first). */
 export const FOUNDERS_CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
+  cupFounders2025,
   cupFounders2018,
 ] as CupHistoryArchiveSeason[];
 
