@@ -152,3 +152,23 @@ test("Founders 2018/19 cup archive parses x (y-z) nets and GF–GA", () => {
   assert.equal(finalReplay.winner_side, "away");
   assert.equal(finalReplay.away?.name, "PERFIDIOUS STIRLING ALBION");
 });
+
+test("Founders 2025/26 cup archive is complete with workbook winner", () => {
+  const a = archive("2025/2026", "dream-league-founders");
+  assert.equal(a.winner, "WOODEN SPOON ARMY");
+  assert.equal(a.ties.length, 12);
+  const final = a.ties.find((t) => t.round_name === "Final");
+  assert.ok(final);
+  assert.equal(final!.home_name, "NEWQUAY HORNETS");
+  assert.equal(final!.away_name, "WOODEN SPOON ARMY");
+  assert.equal(final!.home_score, 1);
+  assert.equal(final!.away_score, 1);
+  assert.equal(final!.home_gf, 2);
+  assert.equal(final!.home_ga, 1);
+  assert.equal(final!.away_gf, 3);
+  assert.equal(final!.away_ga, 2);
+
+  const page = buildCupHistoryPageData(a);
+  assert.equal(page.season.name, "2025/2026");
+  assert.equal(page.competition_status, "complete");
+});

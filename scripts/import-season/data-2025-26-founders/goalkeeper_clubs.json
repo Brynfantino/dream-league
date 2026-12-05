@@ -1,0 +1,92 @@
+{
+  "season": "2025/2026",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "BIRMINGHAM"
+    },
+    {
+      "name": "BOLTON"
+    },
+    {
+      "name": "BOURNEMOUTH"
+    },
+    {
+      "name": "CAMBRIDGE"
+    },
+    {
+      "name": "CARDIFF"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "CHESTERFIELD"
+    },
+    {
+      "name": "COLCHESTER"
+    },
+    {
+      "name": "COVENTRY"
+    },
+    {
+      "name": "CRYSTAL PALACE"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "GRIMSBY"
+    },
+    {
+      "name": "IPSWICH"
+    },
+    {
+      "name": "LINCOLN"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "MILTON KEYNES"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NORWICH"
+    },
+    {
+      "name": "OLDHAM"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "STEVENAGE"
+    },
+    {
+      "name": "STOKE"
+    },
+    {
+      "name": "WALSALL"
+    },
+    {
+      "name": "WEST BROMWICH"
+    },
+    {
+      "name": "WIGAN"
+    }
+  ]
+}
