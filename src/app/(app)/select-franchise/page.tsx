@@ -16,7 +16,8 @@ export default function SelectFranchisePage() {
           Select franchise
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Choose which franchise to enter. That opens its league site.
+          Choose a franchise and enter its league site. You can switch later
+          from My Franchises.
         </p>
       </header>
 
@@ -65,10 +66,7 @@ async function SelectFranchiseContent() {
     );
   }
 
-  if (seats.length === 1) {
-    const seat = seats[0]!;
-    redirect(`/api/franchise/enter?teamId=${encodeURIComponent(seat.teamId)}`);
-  }
-
+  // Always show the picker (even for a single seat) so entry is an explicit
+  // choice — do not auto-bounce to an empty dashboard.
   return <SelectFranchiseForm seats={seats} />;
 }
