@@ -35,11 +35,21 @@ POS_MAP = {
   "FORWARD": "FWD",
 }
 
+# Same person as historical "SAMMIE SZMODICS" rows (live league uses Sammie).
+PLAYER_NAME_ALIASES = {
+  "SAM SZMODICS": "SAMMIE SZMODICS",
+}
+
 
 def norm_name(value: object) -> str:
   text = str(value or "").strip().upper()
   text = re.sub(r"\s+", " ", text)
   return text
+
+
+def norm_player_name(value: object) -> str:
+  text = norm_name(value)
+  return PLAYER_NAME_ALIASES.get(text, text)
 
 
 def sql_str(value: str | None) -> str:
@@ -134,7 +144,7 @@ def parse_stats(ws) -> list[dict]:
 
     if not current or pos_raw not in POS_MAP:
       continue
-    player = norm_name(vals[2] if len(vals) > 2 else None)
+    player = norm_player_name(vals[2] if len(vals) > 2 else None)
     if not player:
       continue
 
@@ -175,24 +185,40 @@ def parse_stats(ws) -> list[dict]:
 
 
 def apply_transfer_sold_dates(squad_blocks: list[dict]) -> None:
-  """When a SOLD row is followed by a same-position TRANSFER, treat the
-  transfer acquired_date as the sold_date of the outgoing stint."""
+  """Close the previous same-position stint when a TRANSFER arrives.
+
+  Prefer an explicitly SOLD prior row; if the workbook omitted SOLD (e.g.
+  Edinburgh Stealers Jamie Reid → Jamie Donley), still close the most recent
+  open stint so Current Squad never shows an illegal sixth forward.
+  """
   for block in squad_blocks:
     players = block["players"]
-    for i, sold in enumerate(players):
-      if not sold["sold"]:
-        continue
-      if i + 1 >= len(players):
-        continue
-      incoming = players[i + 1]
-      if incoming["position"] != sold["position"]:
-        continue
+    for i, incoming in enumerate(players):
       if incoming["acquired_how"] != "transfer":
         continue
-      if incoming.get("acquired_date"):
-        sold["sold_date"] = incoming["acquired_date"]
+      sold_date = incoming.get("acquired_date")
+      if not sold_date:
+        continue
+
+      outgoing = None
+      for j in range(i - 1, -1, -1):
+        prior = players[j]
+        if prior["position"] != incoming["position"]:
+          continue
+        if prior.get("sold_date"):
+          break
+        outgoing = prior
+        break
+
+      if outgoing is None:
+        continue
+
+      outgoing_start = outgoing.get("acquired_date") or SEASON_START
+      if sold_date >= outgoing_start:
+        outgoing["sold_date"] = sold_date
+        outgoing["sold"] = True
       else:
-        sold["sold_date"] = None
+        outgoing["sold_date"] = None
 
 
 def build_extracts(ws_table, ws_stats) -> dict:
@@ -416,6 +442,7 @@ def generate_seed(payload: dict) -> None:
   a("-- Does not touch live dream-league 2026/2027.")
   a("-- goal_events expanded from spreadsheet FOR/AGAINST (not match-dated).")
   a("-- Player joins use LIMIT 1 against spelling-merge peer ids.")
+  a("-- SAM SZMODICS renamed to SAMMIE SZMODICS (workbook vs historical).")
   a("")
   a("begin;")
   a("")
@@ -440,6 +467,27 @@ def generate_seed(payload: dict) -> None:
   )
   a("from public.leagues")
   a(f"where slug = {sql_str(LEAGUE_SLUG)};")
+  a("")
+  a("-- Fold workbook 'Sam' into historical 'Sammie' (Derby MID).")
+  a("update public.players")
+  a("set name = 'SAMMIE SZMODICS'")
+  a("where name = 'SAM SZMODICS'")
+  a("  and club = 'DERBY'")
+  a("  and position = 'MID'::public.player_position")
+  a("  and not exists (")
+  a("    select 1 from public.players p2")
+  a("    where p2.name = 'SAMMIE SZMODICS'")
+  a("      and p2.club is not distinct from 'DERBY'")
+  a("      and p2.position = 'MID'::public.player_position")
+  a("  );")
+  a("delete from public.players")
+  a("where name = 'SAM SZMODICS'")
+  a("  and club = 'DERBY'")
+  a("  and position = 'MID'::public.player_position")
+  a("  and not exists (")
+  a("    select 1 from public.squad_memberships sm")
+  a("    where sm.player_id = players.id")
+  a("  );")
   a("")
 
   a("insert into public.teams (season_id, name)")
