@@ -1,0 +1,68 @@
+{
+  "season": "2024/2025",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BIRMINGHAM"
+    },
+    {
+      "name": "BRADFORD"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "BURNLEY"
+    },
+    {
+      "name": "CRYSTAL PALACE"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "GILLINGHAM"
+    },
+    {
+      "name": "LEEDS"
+    },
+    {
+      "name": "LINCOLN"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "NEWCASTLE"
+    },
+    {
+      "name": "NOTTINGHAM FOREST"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "WALSALL"
+    },
+    {
+      "name": "WEST BROMWICH"
+    },
+    {
+      "name": "WIMBLEDON"
+    }
+  ]
+}

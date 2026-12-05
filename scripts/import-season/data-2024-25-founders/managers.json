@@ -1,0 +1,57 @@
+{
+  "season": "2024/2025",
+  "managers": [
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    },
+    {
+      "team": "WOODHALL SPA WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "KING'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "BETTER TOGETHER",
+      "display_name": "AUSTIN LALLY"
+    },
+    {
+      "team": "MUNTERS UNITED",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    },
+    {
+      "team": "#HOLYF**K",
+      "display_name": "GARETH HOSFORD"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "PHOENIX FLYERS",
+      "display_name": "GARY COOMBE"
+    }
+  ]
+}

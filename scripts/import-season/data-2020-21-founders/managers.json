@@ -1,0 +1,57 @@
+{
+  "season": "2020/2021",
+  "managers": [
+    {
+      "team": "WOODHALL SPA WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "ROBSON ROVERS",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "QUEEN'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    },
+    {
+      "team": "PERFIDIOUS STIRLING ALBION",
+      "display_name": "AUSTIN LALLY"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "#SHAGCITY",
+      "display_name": "GARETH HOSFORD"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    },
+    {
+      "team": "PHOENIX FLYERS",
+      "display_name": "GARY COOMBE"
+    }
+  ]
+}

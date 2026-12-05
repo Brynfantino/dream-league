@@ -1,0 +1,109 @@
+{
+  "season": "2023/2024",
+  "standings": [
+    {
+      "position": 1,
+      "owner": "ANDY PETERSON",
+      "team": "ALTERNATIVE ULSTERMEN",
+      "points": 93,
+      "goals_for": 153,
+      "goals_against": 60
+    },
+    {
+      "position": 2,
+      "owner": "IAN RADCLIFFE",
+      "team": "WOODHALL SPA WHITES",
+      "points": 88,
+      "goals_for": 143,
+      "goals_against": 55
+    },
+    {
+      "position": 3,
+      "owner": "GORDON PETERSON",
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "points": 88,
+      "goals_for": 133,
+      "goals_against": 45
+    },
+    {
+      "position": 4,
+      "owner": "ROBIN MARSHALL",
+      "team": "KING'S XI",
+      "points": 88,
+      "goals_for": 131,
+      "goals_against": 43
+    },
+    {
+      "position": 5,
+      "owner": "TED LINEHAN",
+      "team": "GLENS",
+      "points": 72,
+      "goals_for": 123,
+      "goals_against": 51
+    },
+    {
+      "position": 6,
+      "owner": "MARK TYLDESLEY",
+      "team": "WOODEN SPOON ARMY",
+      "points": 69,
+      "goals_for": 136,
+      "goals_against": 67
+    },
+    {
+      "position": 7,
+      "owner": "GARETH HOSFORD",
+      "team": "#HOLYF**K",
+      "points": 54,
+      "goals_for": 105,
+      "goals_against": 51
+    },
+    {
+      "position": 8,
+      "owner": "BRYN COOMBE",
+      "team": "DYNAMO DURHAM",
+      "points": 44,
+      "goals_for": 93,
+      "goals_against": 49
+    },
+    {
+      "position": 9,
+      "owner": "GARY COOMBE",
+      "team": "PHOENIX FLYERS",
+      "points": 40,
+      "goals_for": 98,
+      "goals_against": 58
+    },
+    {
+      "position": 10,
+      "owner": "TONY APPLETON",
+      "team": "ROBSON ROVERS",
+      "points": 27,
+      "goals_for": 91,
+      "goals_against": 64
+    },
+    {
+      "position": 11,
+      "owner": "AUSTIN LALLY",
+      "team": "PERFIDIOUS STIRLING ALBION",
+      "points": 21,
+      "goals_for": 75,
+      "goals_against": 54
+    },
+    {
+      "position": 12,
+      "owner": "JULIAN SLADE",
+      "team": "NEWQUAY HORNETS",
+      "points": 10,
+      "goals_for": 96,
+      "goals_against": 86
+    },
+    {
+      "position": 13,
+      "owner": "CONAL HENRY",
+      "team": "SURREAL MADRID",
+      "points": -1,
+      "goals_for": 89,
+      "goals_against": 90
+    }
+  ]
+}

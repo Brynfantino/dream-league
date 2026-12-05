@@ -1,0 +1,86 @@
+{
+  "season": "2021/2022",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BLACKBURN"
+    },
+    {
+      "name": "BOURNEMOUTH"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "COVENTRY"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "FOREST GREEN"
+    },
+    {
+      "name": "FULHAM"
+    },
+    {
+      "name": "IPSWICH"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "ROTHERHAM"
+    },
+    {
+      "name": "SALFORD"
+    },
+    {
+      "name": "SHEFFIELD WEDNESDAY"
+    },
+    {
+      "name": "STEVENAGE"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "SWANSEA"
+    },
+    {
+      "name": "TRANMERE"
+    },
+    {
+      "name": "WEST BROMWICH"
+    },
+    {
+      "name": "WEST HAM"
+    },
+    {
+      "name": "WIGAN"
+    },
+    {
+      "name": "WOLVES"
+    }
+  ]
+}

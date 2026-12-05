@@ -1,0 +1,1025 @@
+{
+  "season": "2023/2024",
+  "players": [
+    {
+      "name": "AARON HAYDEN",
+      "club": "WREXHAM",
+      "position": "DEF"
+    },
+    {
+      "name": "ADAM CHICKSEN",
+      "club": "NOTTS COUNTY",
+      "position": "DEF"
+    },
+    {
+      "name": "ANDY LYONS",
+      "club": "BLACKPOOL",
+      "position": "DEF"
+    },
+    {
+      "name": "ANEL AHMEDHOVIC",
+      "club": "SHEFFIELD UNITED",
+      "position": "DEF"
+    },
+    {
+      "name": "BALI MUMBA",
+      "club": "PLYMOUTH",
+      "position": "DEF"
+    },
+    {
+      "name": "BEN CHILWELL",
+      "club": "CHELSEA",
+      "position": "DEF"
+    },
+    {
+      "name": "BEN MEE",
+      "club": "BRENTFORD",
+      "position": "DEF"
+    },
+    {
+      "name": "BEN WHITFIELD",
+      "club": "BARROW",
+      "position": "DEF"
+    },
+    {
+      "name": "CALLUM PATERSON",
+      "club": "SHEFFIELD WEDNESDAY",
+      "position": "DEF"
+    },
+    {
+      "name": "CHEY DUNKLEY",
+      "club": "SHREWSBURY",
+      "position": "DEF"
+    },
+    {
+      "name": "CONNOR ROBERTS",
+      "club": "LEEDS",
+      "position": "DEF"
+    },
+    {
+      "name": "CONOR BRADLEY",
+      "club": "LIVERPOOL",
+      "position": "DEF"
+    },
+    {
+      "name": "GREG LEIGH",
+      "club": "OXFORD",
+      "position": "DEF"
+    },
+    {
+      "name": "JOE LOW",
+      "club": "WYCOMBE",
+      "position": "DEF"
+    },
+    {
+      "name": "JOE WARD",
+      "club": "DERBY",
+      "position": "DEF"
+    },
+    {
+      "name": "JON MELLISH",
+      "club": "CARLISLE",
+      "position": "DEF"
+    },
+    {
+      "name": "LUKE LEAHY",
+      "club": "WYCOMBE",
+      "position": "DEF"
+    },
+    {
+      "name": "LUKE MOLYNEUX",
+      "club": "DONCASTER",
+      "position": "DEF"
+    },
+    {
+      "name": "MICHAL HELIK",
+      "club": "HUDDERSFIELD",
+      "position": "DEF"
+    },
+    {
+      "name": "MICKEY DEMETRIOU",
+      "club": "CREWE",
+      "position": "DEF"
+    },
+    {
+      "name": "NATHAN AKE",
+      "club": "MANCHESTER CITY",
+      "position": "DEF"
+    },
+    {
+      "name": "PASCAL GROSS",
+      "club": "BRIGHTON",
+      "position": "DEF"
+    },
+    {
+      "name": "PRIESTLY FARQUHARSON",
+      "club": "WALSALL",
+      "position": "DEF"
+    },
+    {
+      "name": "RASMUS KRISTENSEN",
+      "club": "LEEDS",
+      "position": "DEF"
+    },
+    {
+      "name": "RICHARD WOOD",
+      "club": "DONCASTER",
+      "position": "DEF"
+    },
+    {
+      "name": "ROMAIN PERRAUD",
+      "club": "SOUTHAMPTON",
+      "position": "DEF"
+    },
+    {
+      "name": "RYAN MANNING",
+      "club": "SOUTHAMPTON",
+      "position": "DEF"
+    },
+    {
+      "name": "TRENT ALEXANDER-ARNOLD",
+      "club": "LIVERPOOL",
+      "position": "DEF"
+    },
+    {
+      "name": "VIRGIL VAN DIJK",
+      "club": "LIVERPOOL",
+      "position": "DEF"
+    },
+    {
+      "name": "AARON COLLINS",
+      "club": "BRISTOL ROVERS",
+      "position": "FWD"
+    },
+    {
+      "name": "ADAM ARMSTRONG",
+      "club": "SOUTHAMPTON",
+      "position": "FWD"
+    },
+    {
+      "name": "ALEXANDER ISAK",
+      "club": "NEWCASTLE",
+      "position": "FWD"
+    },
+    {
+      "name": "ALFIE MAY",
+      "club": "CHARLTON",
+      "position": "FWD"
+    },
+    {
+      "name": "ALI AL-HAMADI",
+      "club": "IPSWICH",
+      "position": "FWD"
+    },
+    {
+      "name": "ANDY CARROLL",
+      "club": "READING",
+      "position": "FWD"
+    },
+    {
+      "name": "ANDY COOK",
+      "club": "BRADFORD",
+      "position": "FWD"
+    },
+    {
+      "name": "BEN BRERETON-DIAZ",
+      "club": "BLACKBURN",
+      "position": "FWD"
+    },
+    {
+      "name": "BEN HOUSE",
+      "club": "LINCOLN",
+      "position": "FWD"
+    },
+    {
+      "name": "CALLUM WILSON",
+      "club": "NEWCASTLE",
+      "position": "FWD"
+    },
+    {
+      "name": "CARLTON MORRIS",
+      "club": "LUTON",
+      "position": "FWD"
+    },
+    {
+      "name": "CHARLIE AUSTIN",
+      "club": "SWINDON",
+      "position": "FWD"
+    },
+    {
+      "name": "CHARLIE WYKE",
+      "club": "WIGAN",
+      "position": "FWD"
+    },
+    {
+      "name": "CHE ADAMS",
+      "club": "SOUTHAMPTON",
+      "position": "FWD"
+    },
+    {
+      "name": "CHRIS MARTIN",
+      "club": "BRISTOL ROVERS",
+      "position": "FWD"
+    },
+    {
+      "name": "COLBY BISHOP",
+      "club": "PORTSMOUTH",
+      "position": "FWD"
+    },
+    {
+      "name": "COLE STOCKTON",
+      "club": "BARROW",
+      "position": "FWD"
+    },
+    {
+      "name": "CONNOR JENNINGS",
+      "club": "TRANMERE",
+      "position": "FWD"
+    },
+    {
+      "name": "DAN AGYEI",
+      "club": "LEYTON ORIENT",
+      "position": "FWD"
+    },
+    {
+      "name": "DANILO ORSI",
+      "club": "CRAWLEY",
+      "position": "FWD"
+    },
+    {
+      "name": "DANNY JOHNSON",
+      "club": "WALSALL",
+      "position": "FWD"
+    },
+    {
+      "name": "DARWIN NUNEZ",
+      "club": "LIVERPOOL",
+      "position": "FWD"
+    },
+    {
+      "name": "DAVID MCGOLDRICK",
+      "club": "NOTTS COUNTY",
+      "position": "FWD"
+    },
+    {
+      "name": "DEVANTE COLE",
+      "club": "BARNSLEY",
+      "position": "FWD"
+    },
+    {
+      "name": "DIOGO JOTA",
+      "club": "LIVERPOOL",
+      "position": "FWD"
+    },
+    {
+      "name": "DION CHARLES",
+      "club": "BOLTON",
+      "position": "FWD"
+    },
+    {
+      "name": "DOM TELFORD",
+      "club": "CRAWLEY",
+      "position": "FWD"
+    },
+    {
+      "name": "DOMINIC SOLANKE",
+      "club": "BOURNEMOUTH",
+      "position": "FWD"
+    },
+    {
+      "name": "EDDIE NKETIAH",
+      "club": "ARSENAL",
+      "position": "FWD"
+    },
+    {
+      "name": "ELLIOTT NEVITT",
+      "club": "CREWE",
+      "position": "FWD"
+    },
+    {
+      "name": "ELLIS SIMMS",
+      "club": "COVENTRY",
+      "position": "FWD"
+    },
+    {
+      "name": "ERLING HAALAND",
+      "club": "MANCHESTER CITY",
+      "position": "FWD"
+    },
+    {
+      "name": "EVAN FERGUSON",
+      "club": "BRIGHTON",
+      "position": "FWD"
+    },
+    {
+      "name": "FREDDIE DRAPER",
+      "club": "LINCOLN",
+      "position": "FWD"
+    },
+    {
+      "name": "FREDDIE LADAPO",
+      "club": "CHARLTON",
+      "position": "FWD"
+    },
+    {
+      "name": "GABRIEL JESUS",
+      "club": "ARSENAL",
+      "position": "FWD"
+    },
+    {
+      "name": "HAJI WRIGHT",
+      "club": "COVENTRY",
+      "position": "FWD"
+    },
+    {
+      "name": "HARRY KANE",
+      "club": "TOTTENHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "HARRY LEONARD",
+      "club": "BLACKBURN",
+      "position": "FWD"
+    },
+    {
+      "name": "HARRY SMITH",
+      "club": "SUTTON",
+      "position": "FWD"
+    },
+    {
+      "name": "HEUNG-MIN SON",
+      "club": "TOTTENHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "ISAAC OLAOFE",
+      "club": "STOCKPORT",
+      "position": "FWD"
+    },
+    {
+      "name": "IVAN TONEY",
+      "club": "BRENTFORD",
+      "position": "FWD"
+    },
+    {
+      "name": "JACK MARRIOTT",
+      "club": "FLEETWOOD",
+      "position": "FWD"
+    },
+    {
+      "name": "JAKE YOUNG",
+      "club": "BRADFORD",
+      "position": "FWD"
+    },
+    {
+      "name": "JAMES COLLINS",
+      "club": "DERBY",
+      "position": "FWD"
+    },
+    {
+      "name": "JAMIE REID",
+      "club": "STEVENAGE",
+      "position": "FWD"
+    },
+    {
+      "name": "JAMIE VARDY",
+      "club": "LEICESTER",
+      "position": "FWD"
+    },
+    {
+      "name": "JERRY YATES",
+      "club": "SWANSEA",
+      "position": "FWD"
+    },
+    {
+      "name": "JOAO PEDRO",
+      "club": "BRIGHTON",
+      "position": "FWD"
+    },
+    {
+      "name": "JOE IRONSIDE",
+      "club": "DONCASTER",
+      "position": "FWD"
+    },
+    {
+      "name": "JOE TAYLOR",
+      "club": "LINCOLN",
+      "position": "FWD"
+    },
+    {
+      "name": "JOEL PIROE",
+      "club": "LEEDS",
+      "position": "FWD"
+    },
+    {
+      "name": "JONSON CLARKE-HARRIS",
+      "club": "PETERBOROUGH",
+      "position": "FWD"
+    },
+    {
+      "name": "JORDAN RHODES",
+      "club": "BLACKPOOL",
+      "position": "FWD"
+    },
+    {
+      "name": "JOSH SARGENT",
+      "club": "NORWICH",
+      "position": "FWD"
+    },
+    {
+      "name": "JULIAN ALVAREZ",
+      "club": "MANCHESTER CITY",
+      "position": "FWD"
+    },
+    {
+      "name": "KABANGO TSHIMANGA",
+      "club": "PETERBOROUGH",
+      "position": "FWD"
+    },
+    {
+      "name": "KELECHI IHEANACHO",
+      "club": "LEICESTER",
+      "position": "FWD"
+    },
+    {
+      "name": "KELVIN EHIBHATIONHAM",
+      "club": "READING",
+      "position": "FWD"
+    },
+    {
+      "name": "KEVIN NISBET",
+      "club": "MILLWALL",
+      "position": "FWD"
+    },
+    {
+      "name": "KRISTIAN DENNIS",
+      "club": "TRANMERE",
+      "position": "FWD"
+    },
+    {
+      "name": "KUSUNI YENGI",
+      "club": "PORTSMOUTH",
+      "position": "FWD"
+    },
+    {
+      "name": "KYLE WOOTTON",
+      "club": "STOCKPORT",
+      "position": "FWD"
+    },
+    {
+      "name": "KYLIAN MBAPPE",
+      "club": "WILD PUNT",
+      "position": "FWD"
+    },
+    {
+      "name": "LOUIE BARRY",
+      "club": "STOCKPORT",
+      "position": "FWD"
+    },
+    {
+      "name": "LUCAS AKINS",
+      "club": "MANSFIELD",
+      "position": "FWD"
+    },
+    {
+      "name": "LUKE ARMSTRONG",
+      "club": "HARROGATE",
+      "position": "FWD"
+    },
+    {
+      "name": "LUKE NORRIS",
+      "club": "TRANMERE",
+      "position": "FWD"
+    },
+    {
+      "name": "MACAULEY LANGSTAFF",
+      "club": "NOTTS COUNTY",
+      "position": "FWD"
+    },
+    {
+      "name": "MARCUS RASHFORD",
+      "club": "MANCHESTER UNITED",
+      "position": "FWD"
+    },
+    {
+      "name": "MARTYN WAGHORN",
+      "club": "DERBY",
+      "position": "FWD"
+    },
+    {
+      "name": "MATT GODDEN",
+      "club": "COVENTRY",
+      "position": "FWD"
+    },
+    {
+      "name": "MATT SMITH",
+      "club": "SALFORD",
+      "position": "FWD"
+    },
+    {
+      "name": "MATT STEVENS",
+      "club": "FOREST GREEN",
+      "position": "FWD"
+    },
+    {
+      "name": "MATTY TAYLOR",
+      "club": "FOREST GREEN",
+      "position": "FWD"
+    },
+    {
+      "name": "MICHAEL MELLON",
+      "club": "MORECAMBE",
+      "position": "FWD"
+    },
+    {
+      "name": "MICHAEL SMITH",
+      "club": "SHEFFIELD WEDNESDAY",
+      "position": "FWD"
+    },
+    {
+      "name": "MILETA RAJOVIC",
+      "club": "WATFORD",
+      "position": "FWD"
+    },
+    {
+      "name": "MO EISA",
+      "club": "MILTON KEYNES",
+      "position": "FWD"
+    },
+    {
+      "name": "MOUSSA DIABY",
+      "club": "ASTON VILLA",
+      "position": "FWD"
+    },
+    {
+      "name": "NAHKI WELLS",
+      "club": "BRISTOL CITY",
+      "position": "FWD"
+    },
+    {
+      "name": "NATHAN BROADHEAD",
+      "club": "IPSWICH",
+      "position": "FWD"
+    },
+    {
+      "name": "NICOLAS JACKSON",
+      "club": "CHELSEA",
+      "position": "FWD"
+    },
+    {
+      "name": "OLLIE PALMER",
+      "club": "WREXHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "OLLIE WATKINS",
+      "club": "ASTON VILLA",
+      "position": "FWD"
+    },
+    {
+      "name": "OMAR BOGLE",
+      "club": "NEWPORT",
+      "position": "FWD"
+    },
+    {
+      "name": "PATRICK BAMFORD",
+      "club": "LEEDS",
+      "position": "FWD"
+    },
+    {
+      "name": "PATSON DAKA",
+      "club": "LEICESTER",
+      "position": "FWD"
+    },
+    {
+      "name": "PAUL MULLIN",
+      "club": "WREXHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "RASMUS HOJLAND",
+      "club": "MANCHESTER UNITED",
+      "position": "FWD"
+    },
+    {
+      "name": "RICHARLISON",
+      "club": "TOTTENHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "RUBEN RODRIGUES",
+      "club": "OXFORD",
+      "position": "FWD"
+    },
+    {
+      "name": "RYAN HARDIE",
+      "club": "PLYMOUTH",
+      "position": "FWD"
+    },
+    {
+      "name": "SAM NOMBE",
+      "club": "ROTHERHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "SAM SMITH",
+      "club": "READING",
+      "position": "FWD"
+    },
+    {
+      "name": "SHAYNE LAVERY",
+      "club": "BLACKPOOL",
+      "position": "FWD"
+    },
+    {
+      "name": "STEVEN FLETCHER",
+      "club": "WREXHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "TIMO WERNER",
+      "club": "TOTTENHAM",
+      "position": "FWD"
+    },
+    {
+      "name": "TOM BRADSHAW",
+      "club": "MILLWALL",
+      "position": "FWD"
+    },
+    {
+      "name": "VICTOR ADEBOYEJO",
+      "club": "BOLTON",
+      "position": "FWD"
+    },
+    {
+      "name": "VIKTOR GYOKERES",
+      "club": "COVENTRY",
+      "position": "FWD"
+    },
+    {
+      "name": "WILL EVANS",
+      "club": "NEWPORT",
+      "position": "FWD"
+    },
+    {
+      "name": "WILL KEANE",
+      "club": "PRESTON",
+      "position": "FWD"
+    },
+    {
+      "name": "WILL SWAN",
+      "club": "MANSFIELD",
+      "position": "FWD"
+    },
+    {
+      "name": "ABO EISA",
+      "club": "GRIMSBY",
+      "position": "MID"
+    },
+    {
+      "name": "ADAM PHILLIPS",
+      "club": "BARNSLEY",
+      "position": "MID"
+    },
+    {
+      "name": "ALEXIS MAC ALLISTER",
+      "club": "LIVERPOOL",
+      "position": "MID"
+    },
+    {
+      "name": "ANASS ZAROURY",
+      "club": "BURNLEY",
+      "position": "MID"
+    },
+    {
+      "name": "ANDRE VIDIGAL",
+      "club": "STOKE",
+      "position": "MID"
+    },
+    {
+      "name": "ANIS MEHMETI",
+      "club": "BRISTOL CITY",
+      "position": "MID"
+    },
+    {
+      "name": "ANTHONY GORDON",
+      "club": "NEWCASTLE",
+      "position": "MID"
+    },
+    {
+      "name": "ARNOR SIGURDSSON",
+      "club": "BLACKBURN",
+      "position": "MID"
+    },
+    {
+      "name": "BRUNO FERNANDES",
+      "club": "MANCHESTER UNITED",
+      "position": "MID"
+    },
+    {
+      "name": "BRYAN MBEUMO",
+      "club": "BRENTFORD",
+      "position": "MID"
+    },
+    {
+      "name": "BUKAYO SAKA",
+      "club": "ARSENAL",
+      "position": "MID"
+    },
+    {
+      "name": "CHRISTOPHER NKUNKU",
+      "club": "CHELSEA",
+      "position": "MID"
+    },
+    {
+      "name": "CHUBA AKPOM",
+      "club": "MIDDLESBROUGH",
+      "position": "MID"
+    },
+    {
+      "name": "CODY GAKPO",
+      "club": "LIVERPOOL",
+      "position": "MID"
+    },
+    {
+      "name": "COLE PALMER",
+      "club": "CHELSEA",
+      "position": "MID"
+    },
+    {
+      "name": "CONOR CHAPLIN",
+      "club": "IPSWICH",
+      "position": "MID"
+    },
+    {
+      "name": "CONOR HOURIHANE",
+      "club": "DERBY",
+      "position": "MID"
+    },
+    {
+      "name": "CRYSENCIO SUMMERVILLE",
+      "club": "LEEDS",
+      "position": "MID"
+    },
+    {
+      "name": "DAN CROWLEY",
+      "club": "NOTTS COUNTY",
+      "position": "MID"
+    },
+    {
+      "name": "DAN JAMES",
+      "club": "LEEDS",
+      "position": "MID"
+    },
+    {
+      "name": "DAN KEMP",
+      "club": "MILTON KEYNES",
+      "position": "MID"
+    },
+    {
+      "name": "DAVIS KEILLOR-DUNN",
+      "club": "MANSFIELD",
+      "position": "MID"
+    },
+    {
+      "name": "DEVANTE RODNEY",
+      "club": "ROCHDALE",
+      "position": "MID"
+    },
+    {
+      "name": "EDSON ALVAREZ",
+      "club": "WEST HAM",
+      "position": "MID"
+    },
+    {
+      "name": "ELLIOT LEE",
+      "club": "WREXHAM",
+      "position": "MID"
+    },
+    {
+      "name": "GABRIEL MARTINELLI",
+      "club": "ARSENAL",
+      "position": "MID"
+    },
+    {
+      "name": "GABRIEL SARA",
+      "club": "NORWICH",
+      "position": "MID"
+    },
+    {
+      "name": "GEORGINIO RUTTER",
+      "club": "LEEDS",
+      "position": "MID"
+    },
+    {
+      "name": "HARVEY BARNES",
+      "club": "NEWCASTLE",
+      "position": "MID"
+    },
+    {
+      "name": "ILIMAN NDIAYE",
+      "club": "SHEFFIELD UNITED",
+      "position": "MID"
+    },
+    {
+      "name": "JACK CLARKE",
+      "club": "SUNDERLAND",
+      "position": "MID"
+    },
+    {
+      "name": "JACK NOLAN",
+      "club": "ACCRINGTON",
+      "position": "MID"
+    },
+    {
+      "name": "JAMES MADDISON",
+      "club": "TOTTENHAM",
+      "position": "MID"
+    },
+    {
+      "name": "JAMES TILLEY",
+      "club": "WIMBLEDON",
+      "position": "MID"
+    },
+    {
+      "name": "JARROD BOWEN",
+      "club": "WEST HAM",
+      "position": "MID"
+    },
+    {
+      "name": "JEREMY DOKU",
+      "club": "MANCHESTER CITY",
+      "position": "MID"
+    },
+    {
+      "name": "JESURUN RAK-SAKYI",
+      "club": "CRYSTAL PALACE",
+      "position": "MID"
+    },
+    {
+      "name": "JON ROWE",
+      "club": "NORWICH",
+      "position": "MID"
+    },
+    {
+      "name": "JONATHAN LEKO",
+      "club": "MILTON KEYNES",
+      "position": "MID"
+    },
+    {
+      "name": "JORDAN ROBERTS",
+      "club": "STEVENAGE",
+      "position": "MID"
+    },
+    {
+      "name": "JOSH WINDASS",
+      "club": "SHEFFIELD WEDNESDAY",
+      "position": "MID"
+    },
+    {
+      "name": "KAI HAVERTZ",
+      "club": "ARSENAL",
+      "position": "MID"
+    },
+    {
+      "name": "KEVIN DE BRUYNE",
+      "club": "MANCHESTER CITY",
+      "position": "MID"
+    },
+    {
+      "name": "KIERNAN DEWSBURY-HALL",
+      "club": "LEICESTER",
+      "position": "MID"
+    },
+    {
+      "name": "KWAME POKU",
+      "club": "PETERBOROUGH",
+      "position": "MID"
+    },
+    {
+      "name": "LEANDRO TROSSARD",
+      "club": "ARSENAL",
+      "position": "MID"
+    },
+    {
+      "name": "LEON BAILEY",
+      "club": "ASTON VILLA",
+      "position": "MID"
+    },
+    {
+      "name": "MANUEL BENSON",
+      "club": "BURNLEY",
+      "position": "MID"
+    },
+    {
+      "name": "MARTIN ODEGAARD",
+      "club": "ARSENAL",
+      "position": "MID"
+    },
+    {
+      "name": "MASON MOUNT",
+      "club": "MANCHESTER UNITED",
+      "position": "MID"
+    },
+    {
+      "name": "MOHAMED SALAH",
+      "club": "LIVERPOOL",
+      "position": "MID"
+    },
+    {
+      "name": "MOHAMMED KUDUS",
+      "club": "WEST HAM",
+      "position": "MID"
+    },
+    {
+      "name": "MORGAN WHITTAKER",
+      "club": "PLYMOUTH",
+      "position": "MID"
+    },
+    {
+      "name": "NATHAN TELLA",
+      "club": "SOUTHAMPTON",
+      "position": "MID"
+    },
+    {
+      "name": "NICK POWELL",
+      "club": "STOCKPORT",
+      "position": "MID"
+    },
+    {
+      "name": "OMARI PATRICK",
+      "club": "SUTTON",
+      "position": "MID"
+    },
+    {
+      "name": "OZAN TUFAN",
+      "club": "HULL",
+      "position": "MID"
+    },
+    {
+      "name": "PADDY LANE",
+      "club": "PORTSMOUTH",
+      "position": "MID"
+    },
+    {
+      "name": "PHIL FODEN",
+      "club": "MANCHESTER CITY",
+      "position": "MID"
+    },
+    {
+      "name": "RAHEEM STERLING",
+      "club": "CHELSEA",
+      "position": "MID"
+    },
+    {
+      "name": "RHYS OATES",
+      "club": "MANSFIELD",
+      "position": "MID"
+    },
+    {
+      "name": "RIYAD MAHREZ",
+      "club": "MANCHESTER CITY",
+      "position": "MID"
+    },
+    {
+      "name": "SAM HOSKINS",
+      "club": "NORTHAMPTON",
+      "position": "MID"
+    },
+    {
+      "name": "SAMMIE SZMODICS",
+      "club": "BLACKBURN",
+      "position": "MID"
+    },
+    {
+      "name": "STEPHEN HUMPHRYS",
+      "club": "WIGAN",
+      "position": "MID"
+    },
+    {
+      "name": "STEPHY MAVIDIDI",
+      "club": "LEICESTER",
+      "position": "MID"
+    },
+    {
+      "name": "TYLER GOODRHAM",
+      "club": "OXFORD",
+      "position": "MID"
+    },
+    {
+      "name": "WILL COLLAR",
+      "club": "STOCKPORT",
+      "position": "MID"
+    },
+    {
+      "name": "YOANE WISSA",
+      "club": "BRENTFORD",
+      "position": "MID"
+    },
+    {
+      "name": "ZIAN FLEMMING",
+      "club": "MILLWALL",
+      "position": "MID"
+    }
+  ]
+}

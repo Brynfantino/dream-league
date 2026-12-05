@@ -1,0 +1,57 @@
+{
+  "season": "2023/2024",
+  "managers": [
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "display_name": "ANDY PETERSON"
+    },
+    {
+      "team": "WOODHALL SPA WHITES",
+      "display_name": "IAN RADCLIFFE"
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "display_name": "GORDON PETERSON"
+    },
+    {
+      "team": "KING'S XI",
+      "display_name": "ROBIN MARSHALL"
+    },
+    {
+      "team": "GLENS",
+      "display_name": "TED LINEHAN"
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "display_name": "MARK TYLDESLEY"
+    },
+    {
+      "team": "#HOLYF**K",
+      "display_name": "GARETH HOSFORD"
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "display_name": "BRYN COOMBE"
+    },
+    {
+      "team": "PHOENIX FLYERS",
+      "display_name": "GARY COOMBE"
+    },
+    {
+      "team": "ROBSON ROVERS",
+      "display_name": "TONY APPLETON"
+    },
+    {
+      "team": "PERFIDIOUS STIRLING ALBION",
+      "display_name": "AUSTIN LALLY"
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "display_name": "JULIAN SLADE"
+    },
+    {
+      "team": "SURREAL MADRID",
+      "display_name": "CONAL HENRY"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "season": "2024/2025",
+  "teams": [
+    {
+      "team": "ALTERNATIVE ULSTERMEN",
+      "manager": "ANDY PETERSON",
+      "managers": [
+        "ANDY PETERSON"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "WOODHALL SPA WHITES",
+      "manager": "IAN RADCLIFFE",
+      "managers": [
+        "IAN RADCLIFFE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "NEWQUAY HORNETS",
+      "manager": "JULIAN SLADE",
+      "managers": [
+        "JULIAN SLADE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "WOODEN SPOON ARMY",
+      "manager": "MARK TYLDESLEY",
+      "managers": [
+        "MARK TYLDESLEY"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "DYNAMO DURHAM",
+      "manager": "BRYN COOMBE",
+      "managers": [
+        "BRYN COOMBE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "GLENS",
+      "manager": "TED LINEHAN",
+      "managers": [
+        "TED LINEHAN"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "KING'S XI",
+      "manager": "ROBIN MARSHALL",
+      "managers": [
+        "ROBIN MARSHALL"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "BETTER TOGETHER",
+      "manager": "AUSTIN LALLY",
+      "managers": [
+        "AUSTIN LALLY"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "MUNTERS UNITED",
+      "manager": "TONY APPLETON",
+      "managers": [
+        "TONY APPLETON"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "SURREAL MADRID",
+      "manager": "CONAL HENRY",
+      "managers": [
+        "CONAL HENRY"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "#HOLYF**K",
+      "manager": "GARETH HOSFORD",
+      "managers": [
+        "GARETH HOSFORD"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "manager": "GORDON PETERSON",
+      "managers": [
+        "GORDON PETERSON"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "PHOENIX FLYERS",
+      "manager": "GARY COOMBE",
+      "managers": [
+        "GARY COOMBE"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    }
+  ]
+}

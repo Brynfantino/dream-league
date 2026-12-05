@@ -1,0 +1,71 @@
+{
+  "season": "2020/2021",
+  "clubs": [
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BOURNEMOUTH"
+    },
+    {
+      "name": "BRENTFORD"
+    },
+    {
+      "name": "CAMBRIDGE"
+    },
+    {
+      "name": "CHELTENHAM"
+    },
+    {
+      "name": "DONCASTER"
+    },
+    {
+      "name": "HULL"
+    },
+    {
+      "name": "IPSWICH"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "LINCOLN"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "NORWICH"
+    },
+    {
+      "name": "PETERBOROUGH"
+    },
+    {
+      "name": "PORTSMOUTH"
+    },
+    {
+      "name": "READING"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "SWANSEA"
+    },
+    {
+      "name": "WATFORD"
+    },
+    {
+      "name": "WOLVES"
+    }
+  ]
+}
