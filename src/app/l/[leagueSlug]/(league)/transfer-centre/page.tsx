@@ -4,7 +4,13 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { TransferCentreView } from "@/components/transfer/transfer-centre-view";
 import { loadTransferCentre } from "@/lib/league/load-transfer-centre";
 
-export default function TransferCentrePage() {
+type TransferCentrePageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function TransferCentrePage({
+  params,
+}: TransferCentrePageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -22,14 +28,19 @@ export default function TransferCentrePage() {
           <p className="text-sm text-pitch-700">Loading transfer centre…</p>
         }
       >
-        <TransferCentreContent />
+        <TransferCentreContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function TransferCentreContent() {
-  const result = await loadTransferCentre();
+async function TransferCentreContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadTransferCentre(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

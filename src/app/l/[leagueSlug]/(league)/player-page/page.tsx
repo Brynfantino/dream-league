@@ -6,10 +6,11 @@ import { PlayerProfileView } from "@/components/player/player-profile-view";
 import { loadPlayerPage } from "@/lib/league/load-player-page";
 
 type PlayerPageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ player?: string | string[] }>;
 };
 
-export default function PlayerPage({ searchParams }: PlayerPageProps) {
+export default function PlayerPage({ params, searchParams }: PlayerPageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -32,22 +33,25 @@ export default function PlayerPage({ searchParams }: PlayerPageProps) {
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading player…</p>}
       >
-        <PlayerPageContent searchParams={searchParams} />
+        <PlayerPageContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function PlayerPageContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ player?: string | string[] }>;
 }) {
-  const params = await searchParams;
-  const raw = params.player;
+  const { leagueSlug } = await params;
+  const query = await searchParams;
+  const raw = query.player;
   const playerId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
 
-  const result = await loadPlayerPage(playerId);
+  const result = await loadPlayerPage(playerId, leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

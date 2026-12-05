@@ -5,10 +5,14 @@ import { FranchiseHistoryView } from "@/components/history/franchise-history-vie
 import { loadFranchiseHistory } from "@/lib/league/load-franchise-history";
 
 type PageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ franchise?: string; season?: string }>;
 };
 
-export default function FranchiseHistoryPage({ searchParams }: PageProps) {
+export default function FranchiseHistoryPage({
+  params,
+  searchParams,
+}: PageProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
@@ -26,21 +30,25 @@ export default function FranchiseHistoryPage({ searchParams }: PageProps) {
           <p className="text-sm text-pitch-700">Loading franchise history…</p>
         }
       >
-        <FranchiseHistoryContent searchParams={searchParams} />
+        <FranchiseHistoryContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function FranchiseHistoryContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ franchise?: string; season?: string }>;
 }) {
-  const params = await searchParams;
+  const { leagueSlug } = await params;
+  const query = await searchParams;
   const result = await loadFranchiseHistory(
-    params.franchise ?? null,
-    params.season ?? null,
+    query.franchise ?? null,
+    query.season ?? null,
+    leagueSlug,
   );
 
   if (result.status === "unconfigured") {

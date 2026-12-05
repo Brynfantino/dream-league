@@ -4,7 +4,11 @@ import { CupCentreView } from "@/components/cup/cup-centre-view";
 import { buildCupCentreEmptyShell } from "@/lib/league/cup-centre-demo";
 import { loadCupCentre } from "@/lib/league/load-cup-centre";
 
-export default function CupCentrePage() {
+type CupCentrePageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function CupCentrePage({ params }: CupCentrePageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -20,14 +24,19 @@ export default function CupCentrePage() {
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading cup…</p>}
       >
-        <CupCentreContent />
+        <CupCentreContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function CupCentreContent() {
-  const result = await loadCupCentre();
+async function CupCentreContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadCupCentre(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

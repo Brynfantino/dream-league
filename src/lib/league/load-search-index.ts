@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { listSeasonsForLeagueSlug } from "@/lib/league/active-season";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import {
   FRANCHISES,
   resolveFranchiseId,
@@ -66,7 +68,9 @@ function uniqueTerms(values: Iterable<string>): string[] {
  * Compact global search index for TopNav type-ahead.
  * Players (name-merged), franchises (with historical aliases), managers → team links.
  */
-export async function loadSearchIndex(): Promise<SearchIndexResult> {
+export async function loadSearchIndex(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<SearchIndexResult> {
   await connection();
 
   const supabase = await createClient();
@@ -74,7 +78,12 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
     return { status: "unconfigured" };
   }
 
-  const [playersRes, teamsRes, seasonsRes, membershipsRes, managersRes] =
+  const seasonsForLeague = await listSeasonsForLeagueSlug(supabase, leagueSlug);
+  const seasonIds = seasonsForLeague.map((s) => s.id);
+
+  const empty = <T>() => Promise.resolve({ data: [] as T[], error: null });
+
+  const [playersRes, teamsRes, membershipsRes, managersRes] =
     await Promise.all([
       fetchAllRows<PlayerRow>((from, to) =>
         supabase
@@ -83,20 +92,25 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
           .order("name")
           .range(from, to),
       ),
-      fetchAllRows<TeamRow>((from, to) =>
-        supabase
-          .from("teams")
-          .select("id, name, season_id")
-          .order("name")
-          .range(from, to),
-      ),
-      supabase.from("seasons").select("id, is_active, starts_on"),
-      fetchAllRows<MembershipRow>((from, to) =>
-        supabase
-          .from("squad_memberships")
-          .select("player_id, season_id, acquired_at, released_at")
-          .range(from, to),
-      ),
+      seasonIds.length === 0
+        ? empty<TeamRow>()
+        : fetchAllRows<TeamRow>((from, to) =>
+            supabase
+              .from("teams")
+              .select("id, name, season_id")
+              .in("season_id", seasonIds)
+              .order("name")
+              .range(from, to),
+          ),
+      seasonIds.length === 0
+        ? empty<MembershipRow>()
+        : fetchAllRows<MembershipRow>((from, to) =>
+            supabase
+              .from("squad_memberships")
+              .select("player_id, season_id, acquired_at, released_at")
+              .in("season_id", seasonIds)
+              .range(from, to),
+          ),
       fetchAllRows<ManagerRow>((from, to) =>
         supabase
           .from("team_managers")
@@ -112,9 +126,6 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
   if (teamsRes.error) {
     return { status: "error", message: teamsRes.error.message };
   }
-  if (seasonsRes.error) {
-    return { status: "error", message: seasonsRes.error.message };
-  }
   if (membershipsRes.error) {
     return { status: "error", message: membershipsRes.error.message };
   }
@@ -122,10 +133,11 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
     return { status: "error", message: managersRes.error.message };
   }
 
-  const seasons = (seasonsRes.data ?? []) as SeasonRow[];
+  const seasons = seasonsForLeague as SeasonRow[];
   const seasonsById = new Map(seasons.map((s) => [s.id, s]));
   const activeSeason = seasons.find((s) => s.is_active) ?? null;
   const teams = teamsRes.data ?? [];
+  const teamIds = new Set(teams.map((t) => t.id));
   const activeTeams = activeSeason
     ? teams.filter((t) => t.season_id === activeSeason.id)
     : [];
@@ -204,15 +216,17 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
     });
   }
 
-  // —— Teams / franchises ——
+  // —— Teams / franchises (only franchises that appear in this league) ——
   const namesByFranchise = new Map<string, Set<string>>();
-  for (const franchise of FRANCHISES) {
-    namesByFranchise.set(franchise.id, new Set(franchise.aliases));
-  }
   for (const team of teams) {
     const franchiseId = resolveFranchiseId(team.name);
     const set = namesByFranchise.get(franchiseId) ?? new Set<string>();
     set.add(team.name);
+    // Include known aliases only for franchises that exist in this league.
+    const known = FRANCHISES.find((f) => f.id === franchiseId);
+    if (known) {
+      for (const alias of known.aliases) set.add(alias);
+    }
     namesByFranchise.set(franchiseId, set);
   }
 
@@ -251,7 +265,7 @@ export async function loadSearchIndex(): Promise<SearchIndexResult> {
   for (const row of managersRes.data ?? []) {
     const team = unwrapOne(row.teams);
     const name = row.display_name?.trim();
-    if (!name || !team) continue;
+    if (!name || !team || !teamIds.has(team.id)) continue;
 
     const franchiseId = resolveFranchiseId(team.name);
     const dedupeKey = `${name.toLowerCase()}|${franchiseId}`;

@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { generateDraw, planRounds } from "@/lib/league/cup-engine";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import type { CupEntrantRef, CupWeekendInput } from "@/lib/league/cup-shared";
 import { requireRole } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -66,14 +68,12 @@ export async function savePlatformCupWeekendsAction(
   if (!auth.ok) return auth;
   const { supabase } = auth;
 
-  const { data: seasonRaw, error: seasonError } = await supabase
-    .from("seasons")
-    .select("id, name")
-    .eq("is_active", true)
-    .maybeSingle();
-  if (seasonError) return { ok: false, error: seasonError.message };
-  if (!seasonRaw) return { ok: false, error: "No active season found." };
-  const season = seasonRaw as { id: string; name: string };
+  const seasonRow = await loadActiveSeasonForLeagueSlug(
+    supabase,
+    DEFAULT_LEAGUE_SLUG,
+  );
+  if (!seasonRow) return { ok: false, error: "No active season found." };
+  const season = seasonRow as { id: string; name: string };
 
   await supabase
     .from("platform_cup_weekends")
@@ -130,14 +130,12 @@ export async function conductOfficialCupDrawAction(): Promise<OfficialCupDrawRes
   if (!auth.ok) return auth;
   const { supabase } = auth;
 
-  const { data: seasonRaw, error: seasonError } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .maybeSingle();
-  if (seasonError) return { ok: false, error: seasonError.message };
-  if (!seasonRaw) return { ok: false, error: "No active season found." };
-  const seasonId = (seasonRaw as { id: string }).id;
+  const activeSeason = await loadActiveSeasonForLeagueSlug(
+    supabase,
+    DEFAULT_LEAGUE_SLUG,
+  );
+  if (!activeSeason) return { ok: false, error: "No active season found." };
+  const seasonId = activeSeason.id;
 
   const { data: platformWeekends, error: platformError } = await supabase
     .from("platform_cup_weekends")

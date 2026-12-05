@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { listSeasonsForLeagueSlug } from "@/lib/league/active-season";
 import { assembleCupCentreViews } from "@/lib/league/cup-centre-bracket";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import type {
   CupCentrePageData,
   CupCentreSetup,
@@ -186,20 +188,16 @@ function toTieView(
  * Load Cup Centre for the **active season only**.
  * Historical cups / holders belong under Dream League History → Cup History.
  */
-export async function loadCupCentre(): Promise<CupCentreResult> {
+export async function loadCupCentre(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<CupCentreResult> {
   await connection();
 
   const supabase = await createClient();
   if (!supabase) return { status: "unconfigured" };
 
-  const { data: seasonsRaw, error: seasonsError } = await supabase
-    .from("seasons")
-    .select("id, name, is_active, starts_on")
-    .order("starts_on", { ascending: false });
-
-  if (seasonsError) return { status: "error", message: seasonsError.message };
-
-  const seasons = (seasonsRaw ?? []) as Pick<
+  const seasonsForLeague = await listSeasonsForLeagueSlug(supabase, leagueSlug);
+  const seasons = seasonsForLeague as Pick<
     Season,
     "id" | "name" | "is_active" | "starts_on"
   >[];

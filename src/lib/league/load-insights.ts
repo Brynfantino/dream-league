@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { listSeasonsForLeagueSlug } from "@/lib/league/active-season";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { resolveFranchiseId } from "@/lib/league/franchise-map";
 import type {
   InsightCard,
@@ -242,7 +244,9 @@ function cardFromRanked<T>(args: {
  * League-wide Insights — interesting facts, not pure “who was best” records.
  * Omits insights that need acquisition cost, RL league tiers, or unreliable tenure.
  */
-export async function loadInsights(): Promise<InsightsResult> {
+export async function loadInsights(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<InsightsResult> {
   await connection();
 
   const supabase = await createClient();
@@ -250,48 +254,66 @@ export async function loadInsights(): Promise<InsightsResult> {
     return { status: "unconfigured" };
   }
 
+  const seasons = (
+    await listSeasonsForLeagueSlug(supabase, leagueSlug)
+  ).sort((a, b) => {
+    const byStart = (a.starts_on ?? "").localeCompare(b.starts_on ?? "");
+    if (byStart !== 0) return byStart;
+    return a.name.localeCompare(b.name);
+  }) as SeasonRow[];
+  const seasonIds = seasons.map((s) => s.id);
+
+  const empty = <T>() => Promise.resolve({ data: [] as T[], error: null });
+
   const [
-    seasonsRes,
     teamsRes,
     playersRes,
     eventsRes,
     honoursRes,
     membershipsRes,
   ] = await Promise.all([
-    supabase
-      .from("seasons")
-      .select("id, name, starts_on, ends_on, is_active")
-      .order("starts_on", { ascending: true }),
-    fetchAllRows<TeamRow>((from, to) =>
-      supabase.from("teams").select("id, name, season_id").range(from, to),
-    ),
+    seasonIds.length === 0
+      ? empty<TeamRow>()
+      : fetchAllRows<TeamRow>((from, to) =>
+          supabase
+            .from("teams")
+            .select("id, name, season_id")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
     fetchAllRows<PlayerRow>((from, to) =>
       supabase
         .from("players")
         .select("id, name, club, position")
         .range(from, to),
     ),
-    fetchAllRows<EventRow>((from, to) =>
-      supabase
-        .from("goal_events")
-        .select("team_id, season_id, event_type, player_id")
-        .range(from, to),
-    ),
-    supabase
-      .from("honours")
-      .select("season_id, team_id, title")
-      .in("title", ["League Champions", "Cup Winners"]),
-    fetchAllRows<MembershipRow>((from, to) =>
-      supabase
-        .from("squad_memberships")
-        .select("season_id, team_id, player_id, acquired_at, released_at")
-        .range(from, to),
-    ),
+    seasonIds.length === 0
+      ? empty<EventRow>()
+      : fetchAllRows<EventRow>((from, to) =>
+          supabase
+            .from("goal_events")
+            .select("team_id, season_id, event_type, player_id")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
+    seasonIds.length === 0
+      ? Promise.resolve({ data: [] as HonourRow[], error: null })
+      : supabase
+          .from("honours")
+          .select("season_id, team_id, title")
+          .in("title", ["League Champions", "Cup Winners"])
+          .in("season_id", seasonIds),
+    seasonIds.length === 0
+      ? empty<MembershipRow>()
+      : fetchAllRows<MembershipRow>((from, to) =>
+          supabase
+            .from("squad_memberships")
+            .select("season_id, team_id, player_id, acquired_at, released_at")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
   ]);
 
-  if (seasonsRes.error) {
-    return { status: "error", message: seasonsRes.error.message };
-  }
   if (teamsRes.error) {
     return { status: "error", message: teamsRes.error.message };
   }
@@ -308,7 +330,6 @@ export async function loadInsights(): Promise<InsightsResult> {
     return { status: "error", message: membershipsRes.error.message };
   }
 
-  const seasons = (seasonsRes.data ?? []) as SeasonRow[];
   const teams = teamsRes.data ?? [];
   const players = playersRes.data ?? [];
   const events = eventsRes.data ?? [];

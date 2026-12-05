@@ -1,5 +1,10 @@
 import { connection } from "next/server";
 
+import {
+  loadActiveSeasonForLeagueSlug,
+  listSeasonsForLeagueSlug,
+} from "@/lib/league/active-season";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { deriveStandings } from "@/lib/league/standings";
 import {
   linkTeamIdForName,
@@ -76,6 +81,7 @@ export function pickDefaultSeasonId(seasons: SeasonArchiveOption[]): string | nu
  */
 export async function loadSeasonArchive(
   seasonId?: string | null,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
 ): Promise<SeasonArchiveResult> {
   await connection();
 
@@ -84,16 +90,8 @@ export async function loadSeasonArchive(
     return { status: "unconfigured" };
   }
 
-  const { data: seasonsRaw, error: seasonsError } = await supabase
-    .from("seasons")
-    .select("id, name, starts_on, is_active")
-    .order("starts_on", { ascending: false });
-
-  if (seasonsError) {
-    return { status: "error", message: seasonsError.message };
-  }
-
-  const seasons = ((seasonsRaw ?? []) as SeasonRow[]).map((s) => ({
+  const seasonsForLeague = await listSeasonsForLeagueSlug(supabase, leagueSlug);
+  const seasons = (seasonsForLeague as SeasonRow[]).map((s) => ({
     id: s.id,
     name: s.name,
     starts_on: s.starts_on,
@@ -158,15 +156,10 @@ export async function loadSeasonArchive(
     eventsRaw ?? [],
   );
 
-  const { data: activeSeason, error: activeSeasonError } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (activeSeasonError) {
-    return { status: "error", message: activeSeasonError.message };
-  }
+  const activeSeason = await loadActiveSeasonForLeagueSlug(
+    supabase,
+    leagueSlug,
+  );
 
   let activeByFranchise = new Map<string, string>();
   if (activeSeason) {

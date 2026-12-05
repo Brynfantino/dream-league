@@ -6,7 +6,9 @@ import {
   cupHistorySeasonSlug,
   findCupHistoryArchive,
 } from "@/lib/league/cup-history-archive";
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import type { CupCentrePageData } from "@/lib/league/cup-centre-shared";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
@@ -39,6 +41,7 @@ export type CupHistoryResult =
  */
 export async function loadCupHistory(
   seasonParam: string | null,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
 ): Promise<CupHistoryResult> {
   await connection();
 
@@ -55,11 +58,10 @@ export async function loadCupHistory(
   let activeByFranchise = new Map<string, string>();
   const supabase = await createClient();
   if (supabase) {
-    const { data: activeSeason } = await supabase
-      .from("seasons")
-      .select("id")
-      .eq("is_active", true)
-      .maybeSingle();
+    const activeSeason = await loadActiveSeasonForLeagueSlug(
+      supabase,
+      leagueSlug,
+    );
     if (activeSeason) {
       const { data: activeTeams } = await supabase
         .from("teams")

@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import type { PlayerDirectoryRow } from "@/lib/league/player-directory";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +50,9 @@ function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
  * Load Player Directory for the active season (read-only).
  * Rows = current outfield ownership; Goals = outfield_goal counts from goal_events.
  */
-export async function loadPlayerDirectory(): Promise<PlayerDirectoryResult> {
+export async function loadPlayerDirectory(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<PlayerDirectoryResult> {
   await connection();
 
   const supabase = await createClient();
@@ -56,15 +60,7 @@ export async function loadPlayerDirectory(): Promise<PlayerDirectoryResult> {
     return { status: "unconfigured" };
   }
 
-  const { data: season, error: seasonError } = await supabase
-    .from("seasons")
-    .select("id, name")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (seasonError) {
-    return { status: "error", message: seasonError.message };
-  }
+  const season = await loadActiveSeasonForLeagueSlug(supabase, leagueSlug);
   if (!season) {
     return { status: "no_active_season" };
   }

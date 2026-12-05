@@ -1,6 +1,11 @@
 import { connection } from "next/server";
 
+import {
+  loadActiveSeasonForLeagueSlug,
+  seasonIdsForLeagueSlug,
+} from "@/lib/league/active-season";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import {
   canonicalizePlayerName,
   playerNameVariants,
@@ -132,6 +137,7 @@ function sortPositions(positions: Iterable<PlayerPosition>): PlayerPosition[] {
  */
 export async function loadPlayerPage(
   playerId: string | null,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
 ): Promise<PlayerPageResult> {
   await connection();
 
@@ -177,40 +183,44 @@ export async function loadPlayerPage(
   const playerIds = peerPlayers.map((p) => p.id);
   const playerById = new Map(peerPlayers.map((p) => [p.id, p]));
 
-  const { data: activeSeasonRaw, error: activeSeasonError } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (activeSeasonError) {
-    return { status: "error", message: activeSeasonError.message };
-  }
-
-  const activeSeasonId = (activeSeasonRaw as { id: string } | null)?.id ?? null;
+  const leagueSeasonIds = await seasonIdsForLeagueSlug(supabase, leagueSlug);
+  const activeSeason = await loadActiveSeasonForLeagueSlug(supabase, leagueSlug);
+  const activeSeasonId = activeSeason?.id ?? null;
 
   const [membershipsRes, eventsRes, activeTeamsRes, honoursRes] =
     await Promise.all([
-      fetchAllRows<MembershipJoin>((from, to) =>
-        supabase
-          .from("squad_memberships")
-          .select(
-            "id, season_id, team_id, player_id, acquired_at, released_at, teams(id, name), seasons(id, name, starts_on, ends_on, is_active)",
-          )
-          .in("player_id", playerIds)
-          .order("acquired_at", { ascending: true })
-          .range(from, to),
-      ),
-      fetchAllRows<
-        Pick<GoalEvent, "player_id" | "team_id" | "season_id" | "event_type">
-      >((from, to) =>
-        supabase
-          .from("goal_events")
-          .select("player_id, team_id, season_id, event_type")
-          .in("player_id", playerIds)
-          .eq("event_type", "outfield_goal")
-          .range(from, to),
-      ),
+      leagueSeasonIds.length === 0
+        ? Promise.resolve({ data: [] as MembershipJoin[], error: null })
+        : fetchAllRows<MembershipJoin>((from, to) =>
+            supabase
+              .from("squad_memberships")
+              .select(
+                "id, season_id, team_id, player_id, acquired_at, released_at, teams(id, name), seasons(id, name, starts_on, ends_on, is_active)",
+              )
+              .in("player_id", playerIds)
+              .in("season_id", leagueSeasonIds)
+              .order("acquired_at", { ascending: true })
+              .range(from, to),
+          ),
+      leagueSeasonIds.length === 0
+        ? Promise.resolve({
+            data: [] as Pick<
+              GoalEvent,
+              "player_id" | "team_id" | "season_id" | "event_type"
+            >[],
+            error: null,
+          })
+        : fetchAllRows<
+            Pick<GoalEvent, "player_id" | "team_id" | "season_id" | "event_type">
+          >((from, to) =>
+            supabase
+              .from("goal_events")
+              .select("player_id, team_id, season_id, event_type")
+              .in("player_id", playerIds)
+              .in("season_id", leagueSeasonIds)
+              .eq("event_type", "outfield_goal")
+              .range(from, to),
+          ),
       activeSeasonId
         ? supabase
             .from("teams")
@@ -220,7 +230,12 @@ export async function loadPlayerPage(
             data: [] as { id: string; name: string }[],
             error: null,
           }),
-      supabase.from("honours").select("id, season_id, team_id, title"),
+      leagueSeasonIds.length === 0
+        ? Promise.resolve({ data: [] as HonourRow[], error: null })
+        : supabase
+            .from("honours")
+            .select("id, season_id, team_id, title")
+            .in("season_id", leagueSeasonIds),
     ]);
 
   if (activeTeamsRes.error) {
