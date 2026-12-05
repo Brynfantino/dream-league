@@ -122,6 +122,37 @@ export function hasUndatedTransferArchive(
   return archiveKey(leagueSlug, seasonName) in UNDATED_ARCHIVES;
 }
 
+export type UndatedOutfieldTransferIn = {
+  seasonName: string;
+  teamName: string;
+  playerInName: string;
+};
+
+/**
+ * Mid-season outfield transfer-ins recovered from Stats SOLD→TRANSFER adjacency
+ * for one league (`dream-league` 2019/20, `dream-league-founders` 2011–23).
+ * Use for Insights when memberships were seeded without dates (acquired_at falls
+ * on auction day and {@link isTransferIn} would miss them).
+ */
+export function listUndatedOutfieldTransferIns(
+  leagueSlug: string,
+): UndatedOutfieldTransferIn[] {
+  const out: UndatedOutfieldTransferIn[] = [];
+  const prefix = `${leagueSlug}::`;
+  for (const [key, archive] of Object.entries(UNDATED_ARCHIVES)) {
+    if (!key.startsWith(prefix)) continue;
+    const seasonName = key.slice(prefix.length);
+    for (const row of archive.outfield) {
+      out.push({
+        seasonName,
+        teamName: row.team,
+        playerInName: row.player_in_name,
+      });
+    }
+  }
+  return out;
+}
+
 /** Resolve undated Stats-adjacency pairs for one franchise team. */
 export function resolveUndatedTransfers(args: {
   leagueSlug: string;
