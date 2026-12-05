@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { generateDraw, planRounds } from "@/lib/league/cup-engine";
-import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
+import { DEFAULT_LEAGUE_SLUG, leaguePath } from "@/lib/league/paths";
 import type { CupEntrantRef, CupWeekendInput } from "@/lib/league/cup-shared";
 import { requireRole } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -111,7 +111,7 @@ export async function savePlatformCupWeekendsAction(
   await syncEligibleEntrants(supabase, season.id, competitionId);
 
   revalidatePath("/platform-administration");
-  revalidatePath("/cup-centre");
+  revalidatePath(leaguePath(DEFAULT_LEAGUE_SLUG, "/cup-centre"));
   return {
     ok: true,
     warnings: [],
@@ -540,7 +540,7 @@ async function persistOfficialDraw(
     };
   }
 
-  revalidatePath("/cup-centre");
+  revalidatePath(leaguePath(DEFAULT_LEAGUE_SLUG, "/cup-centre"));
   revalidatePath("/platform-administration");
 
   return {

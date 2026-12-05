@@ -10,6 +10,7 @@ import {
 } from "@/components/commissioner/manage-managers-panel";
 import { canAccessCommissionerConsole } from "@/lib/auth/roles";
 import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
+import { leaguePath } from "@/lib/league/paths";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -190,7 +191,7 @@ async function CommissionerConsoleContent({
             . Commissioners cannot configure weekends or conduct the draw.
           </p>
           <Link
-            href="/cup-centre"
+            href={leaguePath(leagueSlug, "/cup-centre")}
             className="mt-3 inline-block rounded-sm border border-pitch-800 bg-pitch-900 px-3 py-1.5 text-[#f3e2c0] hover:bg-pitch-800"
           >
             Open Cup Centre

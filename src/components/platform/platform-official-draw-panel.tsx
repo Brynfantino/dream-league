@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { conductOfficialCupDrawAction } from "@/lib/league/generate-cup-draw";
+import { DEFAULT_LEAGUE_SLUG, leaguePath } from "@/lib/league/paths";
 
 export type PlatformDrawPanelProps = {
   seasonName: string;
@@ -119,7 +120,7 @@ export function PlatformOfficialDrawPanel(props: PlatformDrawPanelProps) {
               : " · Conducted by Platform Administrator"}
           </p>
           <Link
-            href="/cup-centre"
+            href={leaguePath(DEFAULT_LEAGUE_SLUG, "/cup-centre")}
             className="mt-2 inline-block text-sm font-medium text-pitch-950 underline underline-offset-2"
           >
             Open Cup Centre

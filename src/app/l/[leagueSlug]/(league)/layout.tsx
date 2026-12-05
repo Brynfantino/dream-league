@@ -9,13 +9,17 @@ import { getActiveFranchise } from "@/lib/league/active-franchise";
 import { getLeagueBySlug } from "@/lib/league/leagues";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 
-export default function LeagueLayout({
+export default async function LeagueLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
   params: Promise<{ leagueSlug: string }>;
 }) {
+  // Resolve slug before Suspense so the fallback search / LeagueSlugProvider
+  // never default to dream-league while Founders (etc.) is streaming in.
+  const { leagueSlug } = await params;
+
   return (
     <Suspense
       fallback={
@@ -23,11 +27,11 @@ export default function LeagueLayout({
           sessionUser={null}
           displayName={null}
           role={null}
-          league={null}
+          league={{ id: "", slug: leagueSlug, name: leagueSlug }}
           activeFranchise={null}
           search={
             <Suspense fallback={<GlobalSearchFallback />}>
-              <GlobalSearchLoader />
+              <GlobalSearchLoader leagueSlug={leagueSlug} />
             </Suspense>
           }
         >
@@ -35,7 +39,7 @@ export default function LeagueLayout({
         </AppShell>
       }
     >
-      <LeagueLayoutWithSession params={params}>
+      <LeagueLayoutWithSession leagueSlug={leagueSlug}>
         {children}
       </LeagueLayoutWithSession>
     </Suspense>
@@ -44,13 +48,12 @@ export default function LeagueLayout({
 
 async function LeagueLayoutWithSession({
   children,
-  params,
+  leagueSlug,
 }: {
   children: React.ReactNode;
-  params: Promise<{ leagueSlug: string }>;
+  leagueSlug: string;
 }) {
   await connection();
-  const { leagueSlug } = await params;
   const league = await getLeagueBySlug(leagueSlug);
   if (!league) notFound();
 

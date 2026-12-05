@@ -59,6 +59,12 @@ export async function loadActiveSeasonForLeagueSlug(
     return (data as ActiveSeasonRow | null) ?? null;
   }
 
+  // Unknown slug: never borrow another community's active season.
+  // Pre-migration installs (no leagues row) only apply for Dream League.
+  if (leagueSlug !== DEFAULT_LEAGUE_SLUG) {
+    return null;
+  }
+
   // Pre-migration fallback: one global active season.
   const { data: fallback } = await supabase
     .from("seasons")

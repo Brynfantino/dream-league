@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 import { AccountSettingsForm } from "@/components/auth/account-settings-form";
 import { roleDisplayName } from "@/lib/auth/roles";
+import { listLinkedFranchiseSeats } from "@/lib/league/franchises";
 import { teamPageHref } from "@/lib/league/team-links";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
@@ -44,36 +45,7 @@ async function AccountSettingsContent() {
 
   const profile = await getCurrentProfile();
   const supabase = await createClient();
-
-  let linkedTeams: {
-    id: string;
-    display_name: string;
-    team_id: string;
-    team_name: string;
-  }[] = [];
-
-  if (supabase) {
-    const { data } = await supabase
-      .from("team_managers")
-      .select("id, display_name, team_id, teams(name)")
-      .eq("profile_id", session.id);
-
-    linkedTeams = (data ?? []).map((row) => {
-      const teams = row.teams as
-        | { name: string }
-        | { name: string }[]
-        | null;
-      const teamName = Array.isArray(teams)
-        ? (teams[0]?.name ?? "Unknown team")
-        : (teams?.name ?? "Unknown team");
-      return {
-        id: String(row.id),
-        display_name: String(row.display_name),
-        team_id: String(row.team_id),
-        team_name: teamName,
-      };
-    });
-  }
+  const linkedSeats = supabase ? await listLinkedFranchiseSeats() : [];
 
   return (
     <>
@@ -110,7 +82,7 @@ async function AccountSettingsContent() {
         <h2 className="font-display text-2xl tracking-wide text-pitch-950">
           Linked teams
         </h2>
-        {linkedTeams.length === 0 ? (
+        {linkedSeats.length === 0 ? (
           <p className="max-w-xl text-sm text-pitch-700">
             No franchise link yet. After you sign up, a League Owner links your
             profile to a franchise seat, or you can create a franchise when
@@ -119,22 +91,25 @@ async function AccountSettingsContent() {
           </p>
         ) : (
           <ul className="space-y-2">
-            {linkedTeams.map((row) => (
+            {linkedSeats.map((seat) => (
               <li
-                key={row.id}
+                key={seat.seatId}
                 className="flex flex-col gap-1 border-l-4 border-pitch-600 py-2 pl-3 text-sm text-pitch-900 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <Link
-                    href={teamPageHref(row.team_id)}
+                    href={teamPageHref(seat.teamId, seat.leagueSlug)}
                     className="font-medium underline-offset-2 hover:underline"
                   >
-                    {row.team_name}
+                    {seat.teamName}
                   </Link>
-                  <span className="text-pitch-600"> · {row.display_name}</span>
+                  <span className="text-pitch-600">
+                    {" "}
+                    · {seat.managerDisplayName} · {seat.leagueName}
+                  </span>
                 </div>
                 <Link
-                  href={`/api/franchise/enter?teamId=${encodeURIComponent(row.team_id)}`}
+                  href={`/api/franchise/enter?teamId=${encodeURIComponent(seat.teamId)}`}
                   className="text-sm font-medium text-pitch-800 underline hover:text-pitch-950"
                 >
                   Enter league
