@@ -16,6 +16,10 @@ import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
 } from "@/lib/league/team-links";
+import {
+  hasUndatedTransferArchive,
+  listUndatedOutfieldTransferIns,
+} from "@/lib/league/franchise-history-undated-transfers";
 import { isTransferIn, toDateOnly } from "@/lib/league/transfer-usage";
 import { fetchAllRows } from "@/lib/supabase/fetch-all-rows";
 import { createClient } from "@/lib/supabase/server";
@@ -340,6 +344,15 @@ export async function loadInsights(
   const teamsById = new Map(teams.map((t) => [t.id, t]));
   const playersById = new Map(players.map((p) => [p.id, p]));
   const completedSeasons = seasons.filter((s) => !s.is_active);
+  /** Seasons whose mid-season buys live in undated archives (DB dates are auction-day). */
+  const undatedSeasonNames = new Set(
+    seasons
+      .filter((s) => hasUndatedTransferArchive(leagueSlug, s.name))
+      .map((s) => s.name),
+  );
+  const undatedTransferIns = listUndatedOutfieldTransferIns(leagueSlug).filter(
+    (row) => undatedSeasonNames.has(row.seasonName),
+  );
 
   const activeSeason = seasons.find((s) => s.is_active) ?? null;
   const activeTeams = activeSeason
@@ -415,8 +428,15 @@ export async function loadInsights(
     const season = seasonsById.get(m.season_id);
     const player = playersById.get(m.player_id);
     if (!season || !player) continue;
+    // Undated archive seasons: memberships were seeded on auction day — counted below.
+    if (undatedSeasonNames.has(season.name)) continue;
     if (!isTransferIn(m.acquired_at, season.starts_on)) continue;
     const name = canonicalizePlayerName(player.name);
+    transferInsByPlayer.set(name, (transferInsByPlayer.get(name) ?? 0) + 1);
+  }
+  for (const row of undatedTransferIns) {
+    const name = canonicalizePlayerName(row.playerInName);
+    if (!name) continue;
     transferInsByPlayer.set(name, (transferInsByPlayer.get(name) ?? 0) + 1);
   }
   push(
@@ -424,7 +444,7 @@ export async function loadInsights(
       id: "player.most-traded",
       title: "Most Traded Player",
       blurb:
-        "Most mid-season transfer-ins (auction day ownership is excluded).",
+        "Most mid-season transfer-ins (auction day ownership is excluded; includes undated Stats transfers).",
       ranked: topRanked(
         [...transferInsByPlayer.entries()].map(([name, value]) => ({
           item: name,
@@ -729,8 +749,17 @@ export async function loadInsights(
     const season = seasonsById.get(m.season_id);
     const team = teamsById.get(m.team_id);
     if (!season || !team) continue;
+    // Undated archive seasons: memberships were seeded on auction day — counted below.
+    if (undatedSeasonNames.has(season.name)) continue;
     if (!isTransferIn(m.acquired_at, season.starts_on)) continue;
     const fid = resolveFranchiseId(team.name);
+    transferInsByFranchise.set(
+      fid,
+      (transferInsByFranchise.get(fid) ?? 0) + 1,
+    );
+  }
+  for (const row of undatedTransferIns) {
+    const fid = resolveFranchiseId(row.teamName);
     transferInsByFranchise.set(
       fid,
       (transferInsByFranchise.get(fid) ?? 0) + 1,
@@ -811,7 +840,8 @@ export async function loadInsights(
     cardFromRanked({
       id: "franchise.most-active",
       title: "Most Active Franchise",
-      blurb: "Highest mid-season outfield transfer-in count across history.",
+      blurb:
+        "Highest mid-season outfield transfer-in count across history (includes undated Stats transfers).",
       ranked: topRanked(
         [...transferInsByFranchise.entries()].map(([fid, value]) => ({
           item: fid,
@@ -833,7 +863,7 @@ export async function loadInsights(
       id: "franchise.least-active",
       title: "Least Active Franchise",
       blurb:
-        "Fewest mid-season outfield transfer-ins among franchises with at least one completed season.",
+        "Fewest mid-season outfield transfer-ins among franchises with at least one completed season (includes undated Stats transfers).",
       ranked: topRanked(
         [...transferInsByFranchise.entries()]
           .filter(([fid]) => franchiseAggs.has(fid))

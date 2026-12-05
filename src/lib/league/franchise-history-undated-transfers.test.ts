@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 
 import {
   hasUndatedTransferArchive,
+  listUndatedOutfieldTransferIns,
   resolveUndatedTransfers,
 } from "@/lib/league/franchise-history-undated-transfers";
 
@@ -20,6 +21,33 @@ assert.equal(
   hasUndatedTransferArchive("dream-league-founders", "2024/2025"),
   false,
 );
+
+const foundersUndated = listUndatedOutfieldTransferIns("dream-league-founders");
+assert.ok(
+  foundersUndated.length > 1000,
+  "Founders undated outfield transfer-ins should cover 2011–23",
+);
+assert.ok(
+  foundersUndated.every((r) => r.seasonName !== "2024/2025"),
+  "Dated 2024/25 must not appear in undated list",
+);
+assert.ok(
+  foundersUndated.some(
+    (r) => r.seasonName === "2020/2021" && r.teamName === "GLENS",
+  ),
+  "2020/21 GLENS undated transfer-ins should be listed",
+);
+
+const dreamLeagueUndated = listUndatedOutfieldTransferIns("dream-league");
+assert.ok(
+  dreamLeagueUndated.length > 0,
+  "Dream League 2019/20 undated transfer-ins should be listed",
+);
+assert.ok(
+  dreamLeagueUndated.every((r) => r.seasonName === "2019/2020"),
+  "Live Dream League undated archive is only 2019/20",
+);
+assert.equal(listUndatedOutfieldTransferIns("no-such-league").length, 0);
 
 const sample = resolveUndatedTransfers({
   leagueSlug: "dream-league-founders",
