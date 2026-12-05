@@ -5,6 +5,8 @@
 -- Transfer dates unknown — extracts keep null; sold stints
 -- closed at ends_on in SQL for GK unique-active constraints only.
 -- goal_events expanded from spreadsheet FOR/AGAINST (not match-dated).
+-- Player joins use LIMIT 1 — spelling-merge dupes in public.players
+-- must not multiply squad_memberships / goal_events.
 
 begin;
 
@@ -525,10 +527,16 @@ join (values
   ('PERFIDIOUS STIRLING ALBION', 'JAMES NORWOOD', 'TRANMERE', 'FWD', null, null)
 ) as v(team_name, player_name, club, position, acquired_date, sold_date)
   on v.team_name = t.name
-join public.players p
-  on p.name = v.player_name
- and p.position = v.position::public.player_position
- and p.club is not distinct from v.club;
+join lateral (
+  select p.id
+  from public.players p
+  where p.name = v.player_name
+    and p.position = v.position::public.player_position
+    and p.club is not distinct from v.club
+  order by p.created_at asc, p.id asc
+  limit 1
+) p on true
+;
 
 insert into public.goalkeeper_memberships (
   season_id, team_id, goalkeeper_club_id, acquired_at, released_at
@@ -2153,10 +2161,16 @@ join (values
   ('PERFIDIOUS STIRLING ALBION', 'JAMES NORWOOD', 'TRANMERE', 'FWD', null)
 ) as v(team_name, player_name, club, position, acquired_date)
   on v.team_name = t.name
-join public.players p
-  on p.name = v.player_name
- and p.position = v.position::public.player_position
- and p.club is not distinct from v.club;
+join lateral (
+  select p.id
+  from public.players p
+  where p.name = v.player_name
+    and p.position = v.position::public.player_position
+    and p.club is not distinct from v.club
+  order by p.created_at asc, p.id asc
+  limit 1
+) p on true
+;
 
 insert into public.goal_events (
   season_id, team_id, event_type, player_id, goalkeeper_club_id, occurred_on, notes

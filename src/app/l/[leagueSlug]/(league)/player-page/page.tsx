@@ -4,19 +4,26 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 import { PlayerProfileView } from "@/components/player/player-profile-view";
 import { loadPlayerPage } from "@/lib/league/load-player-page";
+import { leaguePath } from "@/lib/league/paths";
 
 type PlayerPageProps = {
   params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ player?: string | string[] }>;
 };
 
-export default function PlayerPage({ params, searchParams }: PlayerPageProps) {
+export default async function PlayerPage({
+  params,
+  searchParams,
+}: PlayerPageProps) {
+  const { leagueSlug } = await params;
+  const directoryHref = leaguePath(leagueSlug, "/player-directory");
+
   return (
     <div className="space-y-6">
       <header className="space-y-2">
         <p className="text-sm text-pitch-700">
           <Link
-            href="/player-directory"
+            href={directoryHref}
             className="underline-offset-4 hover:underline"
           >
             ← Player Directory
@@ -26,7 +33,8 @@ export default function PlayerPage({ params, searchParams }: PlayerPageProps) {
           Player Profile
         </h1>
         <p className="text-base text-pitch-800">
-          Ownership history and Dream League career by real-life club.
+          Ownership history and Dream League career for this community, by
+          real-life club.
         </p>
       </header>
 
@@ -74,7 +82,7 @@ async function PlayerPageContent({
       <p className="text-sm text-pitch-700">
         Player not found. Open a profile from the{" "}
         <Link
-          href="/player-directory"
+          href={leaguePath(leagueSlug, "/player-directory")}
           className="underline-offset-4 hover:underline"
         >
           Player Directory
