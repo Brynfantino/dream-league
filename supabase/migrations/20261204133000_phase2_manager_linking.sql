@@ -20,7 +20,8 @@ $$;
 
 grant update on table public.team_managers to authenticated;
 
--- Platform admins may change roles when linking managers / promoting.
+-- Role changes: platform admins (or SQL editor with no JWT) unrestricted;
+-- commissioners may manage league roles only — never platform_admin.
 create or replace function public.prevent_role_self_escalation()
 returns trigger
 language plpgsql
@@ -28,11 +29,28 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role
-     and not (public.is_commissioner() or public.is_platform_admin()) then
-    raise exception 'Only commissioners or platform admins can change roles';
+  if new.role is not distinct from old.role then
+    return new;
   end if;
-  return new;
+
+  if auth.uid() is null then
+    return new;
+  end if;
+
+  if public.is_platform_admin() then
+    return new;
+  end if;
+
+  if public.is_commissioner() then
+    if old.role::text = 'platform_admin'
+       or new.role::text = 'platform_admin' then
+      raise exception
+        'Only platform admins can assign or change the platform_admin role';
+    end if;
+    return new;
+  end if;
+
+  raise exception 'Only commissioners or platform admins can change roles';
 end;
 $$;
 

@@ -81,6 +81,8 @@ alter table public.profiles enable trigger profiles_prevent_role_self_escalation
 ```
 
 Promote a platform administrator the same way (`role = 'platform_admin'`).
+Commissioners can promote visitors to `manager` / `commissioner` in-app, but
+**cannot** assign `platform_admin` — that stays SQL-editor / platform-admin only.
 
 Prefer linking managers in **Commissioner Console → Manage managers** (profile picker or signup email). Manual SQL remains available in `scripts/import-season/MANAGER_LINK.md`.
 
