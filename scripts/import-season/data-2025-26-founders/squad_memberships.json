@@ -750,7 +750,7 @@
       "auction_cost": 16.0,
       "status": "sold",
       "acquired_date": null,
-      "sold_date": "2025-01-12",
+      "sold_date": "2026-01-12",
       "goals_for_while_owned": 1,
       "source_row": 74
     },
@@ -765,7 +765,7 @@
       "acquired_how": "transfer",
       "auction_cost": null,
       "status": "active",
-      "acquired_date": "2025-01-12",
+      "acquired_date": "2026-01-12",
       "sold_date": null,
       "goals_for_while_owned": 7,
       "source_row": 75

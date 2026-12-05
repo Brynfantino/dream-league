@@ -88,6 +88,27 @@ def excel_date(value: object) -> str | None:
   return None
 
 
+def normalize_season_date(value: str | None) -> str | None:
+  """Keep dates inside the season window.
+
+  Workbooks sometimes store Jan–May with the wrong calendar year
+  (e.g. 2025-01-12 during a 2025/26 season that starts 2025-08-01).
+  When year+1 lands in-season, prefer that correction.
+  """
+  if not value:
+    return None
+  if SEASON_START <= value <= SEASON_END:
+    return value
+  try:
+    year_s, month_s, day_s = value.split("-", 2)
+    bumped = f"{int(year_s) + 1:04d}-{month_s}-{day_s}"
+  except ValueError:
+    return None
+  if SEASON_START <= bumped <= SEASON_END:
+    return bumped
+  return None
+
+
 def parse_table(ws) -> list[dict]:
   rows: list[dict] = []
   for row in ws.iter_rows(values_only=True):
@@ -151,7 +172,9 @@ def parse_stats(ws) -> list[dict]:
     except (TypeError, ValueError):
       fa = 0.0
     sold = norm_name(vals[6] if len(vals) > 6 else None) == "SOLD"
-    acquired_date = excel_date(vals[7] if len(vals) > 7 else None)
+    acquired_date = normalize_season_date(
+      excel_date(vals[7] if len(vals) > 7 else None)
+    )
 
     auction_cost = None
     if not is_transfer:
@@ -194,8 +217,11 @@ def apply_transfer_sold_dates(squad_blocks: list[dict]) -> None:
         continue
       if incoming["acquired_how"] != "transfer":
         continue
-      if incoming.get("acquired_date"):
-        sold["sold_date"] = incoming["acquired_date"]
+      sold_date = normalize_season_date(incoming.get("acquired_date"))
+      # Incoming acquire must not precede the outgoing stint start.
+      outgoing_start = sold.get("acquired_date") or SEASON_START
+      if sold_date and sold_date >= outgoing_start:
+        sold["sold_date"] = sold_date
       else:
         sold["sold_date"] = None
 
