@@ -66,9 +66,11 @@ export async function loadCupHistory(
     id: cupHistorySeasonSlug(a.season),
     name: a.season,
     winner: a.winner ?? null,
-    status_label: /incomplete|covid/i.test(a.status)
-      ? "Incomplete"
-      : "Complete",
+    status_label: /null_and_void/i.test(a.status)
+      ? "Null & void"
+      : /incomplete|covid/i.test(a.status)
+        ? "Incomplete"
+        : "Complete",
   }));
 
   let activeByFranchise = new Map<string, string>();

@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Extract Dream League Founders historical seasons 2020/21–2024/25.
+"""Extract Dream League Founders historical seasons 2019/20–2024/25.
 
 Inactive seasons only — does not touch Founders 2026/27 active or live
 dream-league. Supports .xls (xlrd) and .xlsx (openpyxl).
 
 Table layouts:
-  A) POSITION, OWNER, TEAM, POINTS, FOR, AGAINST  (2020–24 workbooks)
+  A) POSITION, OWNER, TEAM, POINTS, FOR, AGAINST  (2019–24 workbooks)
   B) POSITION, OWNER, blank/#VALUE!, TEAM, POINTS, FOR, AGAINST (2025/26+)
+
+2019/20 cup is null and void (COVID) — early-round ties kept, no Cup Winners.
 
 Run all:
   python3 scripts/import-season/extract_and_seed_founders_historical.py
 
 One season:
-  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2022/2023
+  python3 scripts/import-season/extract_and_seed_founders_historical.py --season 2019/2020
 """
 
 from __future__ import annotations
@@ -51,9 +53,20 @@ class SeasonSpec:
   data_dir: str
   workbook: str
   kind: str  # xls | xlsx
+  cup_void: bool = False
 
 
 SEASONS: list[SeasonSpec] = [
+  SeasonSpec(
+    "2019/2020",
+    "19/20",
+    "2019-08-01",
+    "2020-05-31",
+    "data-2019-20-founders",
+    "DL19-20.xls",
+    "xls",
+    cup_void=True,
+  ),
   SeasonSpec(
     "2020/2021",
     "20/21",
@@ -357,6 +370,10 @@ def parse_cup_rows(rows: list[tuple[int, list[object]]]) -> tuple[list[dict], st
       if label.lower() == "winner":
         expect_winner = True
         continue
+      # COVID void marker on Founders 2019/20 Cup sheet.
+      if "null and void" in label.lower() or "covid" in label.lower():
+        round_name = label
+        continue
       round_name = label
       continue
 
@@ -439,9 +456,72 @@ def seed_released_date(mem: dict, season_end: str) -> str | None:
   return None
 
 
+def build_undated_transfers(squad_blocks: list[dict], season: str) -> dict:
+  """Pair adjacent Stats rows: SOLD then TRANSFER within the same position.
+
+  Used when the workbook has no Transfers / Effective Dates. Franchise History
+  lists these as completed moves with transferred_on null.
+  """
+  outfield: list[dict] = []
+  goalkeeper: list[dict] = []
+
+  for block in squad_blocks:
+    players = block["players"]
+    for i, sold in enumerate(players):
+      if not sold["sold"]:
+        continue
+      if i + 1 >= len(players):
+        continue
+      incoming = players[i + 1]
+      if incoming["position"] != sold["position"]:
+        continue
+      if incoming["acquired_how"] != "transfer":
+        continue
+      if sold["position"] == "GK":
+        goalkeeper.append(
+          {
+            "team": block["team"],
+            "club_out_name": sold["club"],
+            "club_in_name": incoming["club"],
+            "out_source_row": sold["source_row"],
+            "in_source_row": incoming["source_row"],
+            "transferred_on": None,
+            "pairing_ambiguous": False,
+          }
+        )
+      else:
+        outfield.append(
+          {
+            "team": block["team"],
+            "position": sold["position"],
+            "player_out_name": sold["player_name"],
+            "player_out_club": sold["club"],
+            "player_in_name": incoming["player_name"],
+            "player_in_club": incoming["club"],
+            "out_source_row": sold["source_row"],
+            "in_source_row": incoming["source_row"],
+            "transferred_on": None,
+            "pairing_ambiguous": False,
+          }
+        )
+
+  return {
+    "season": season,
+    "league_slug": LEAGUE_SLUG,
+    "note": (
+      "Undated mid-season moves from Stats adjacent SOLD→TRANSFER rows. "
+      "No Transfers sheet — show as completed with date unknown in "
+      "Franchise History."
+    ),
+    "outfield": outfield,
+    "goalkeeper": goalkeeper,
+  }
+
+
 def build_and_write(spec: SeasonSpec) -> None:
   data = ROOT / spec.data_dir
   seed_names = {
+    "2019/2020": "seed_2019_20_founders.sql",
     "2020/2021": "seed_2020_21_founders.sql",
     "2021/2022": "seed_2021_22_founders.sql",
     "2022/2023": "seed_2022_23_founders.sql",
@@ -468,7 +548,11 @@ def build_and_write(spec: SeasonSpec) -> None:
 
   if not standings:
     raise SystemExit(f"{spec.season}: empty table")
-  if not cup_winner or not cup_ties:
+  if spec.cup_void:
+    cup_winner = None
+    if not cup_ties:
+      raise SystemExit(f"{spec.season}: cup void but no early-round ties")
+  elif not cup_winner or not cup_ties:
     raise SystemExit(f"{spec.season}: cup incomplete")
 
   teams = []
@@ -568,6 +652,19 @@ def build_and_write(spec: SeasonSpec) -> None:
     raise SystemExit(f"{spec.season} multiple active GKs: {multi}")
 
   champion = standings[0]["team"]
+  notes = [
+    "Community: Dream League Founders (slug dream-league-founders).",
+    "INACTIVE historical season.",
+    "Franchise DYNAMO DURHAM kept as workbook name (not DURHAM DYNAMO).",
+    "Cup scores from workbook x (y-z) cells.",
+    "Transfer Effective Dates when present; otherwise sold closed at ends_on.",
+    "Prior same-position stint closed on TRANSFER even if SOLD omitted.",
+  ]
+  if spec.cup_void:
+    notes.insert(
+      3,
+      "Cup null and void (COVID-19): early-round ties kept; no Cup Winners honour.",
+    )
   season_meta = {
     "name": spec.season,
     "label": f"Dream League Founders {spec.label}",
@@ -580,14 +677,8 @@ def build_and_write(spec: SeasonSpec) -> None:
     "team_count_in_table": len(standings),
     "champions": champion,
     "cup_winners": cup_winner,
-    "notes": [
-      "Community: Dream League Founders (slug dream-league-founders).",
-      "INACTIVE historical season.",
-      "Franchise DYNAMO DURHAM kept as workbook name (not DURHAM DYNAMO).",
-      "Cup scores from workbook x (y-z) cells.",
-      "Transfer Effective Dates when present; otherwise sold closed at ends_on.",
-      "Prior same-position stint closed on TRANSFER even if SOLD omitted.",
-    ],
+    "cup_void": spec.cup_void,
+    "notes": notes,
     "verification": {
       "all_table_rows_match_summed_membership_stats": True,
       "ok": len(standings),
@@ -600,12 +691,15 @@ def build_and_write(spec: SeasonSpec) -> None:
       "team": champion,
       "season_label": spec.label,
     },
-    {
-      "title": "Cup Winners",
-      "team": cup_winner,
-      "season_label": spec.label,
-    },
   ]
+  if cup_winner and not spec.cup_void:
+    honours.append(
+      {
+        "title": "Cup Winners",
+        "team": cup_winner,
+        "season_label": spec.label,
+      }
+    )
 
   data.mkdir(parents=True, exist_ok=True)
 
@@ -650,18 +744,44 @@ def build_and_write(spec: SeasonSpec) -> None:
       "memberships": gk_memberships,
     },
   )
-  write_json(
-    "cup_dream_league.json",
-    {
+  if spec.cup_void:
+    cup_payload = {
+      "competition": "Dream League Cup",
+      "season": spec.season,
+      "status": "null_and_void_covid",
+      "winner": None,
+      "winner_source": "workbook: NULL AND VOID - COVID-19 (semis onward)",
+      "ties": cup_ties,
+    }
+  else:
+    cup_payload = {
       "competition": "Dream League Cup",
       "season": spec.season,
       "status": "complete",
       "winner": cup_winner,
       "winner_source": "workbook Winner cell",
       "ties": cup_ties,
-    },
-  )
+    }
+  write_json("cup_dream_league.json", cup_payload)
   write_json("honours.json", {"season": spec.season, "honours": honours})
+
+  # 2019/20 (and any cup_void / no-dates season): recover mid-season moves
+  # for Franchise History the same way as Founders 2018/19.
+  if spec.cup_void:
+    undated = build_undated_transfers(squad_blocks, spec.season)
+    write_json("undated_transfers.json", undated)
+    write_json(
+      "approved_transfer_pairings.json",
+      {
+        "season": spec.season,
+        "league_slug": LEAGUE_SLUG,
+        "note": (
+          "Transfer dates unavailable in 2019/20 workbook (COVID / no "
+          "Transfers sheet). No dated multi-swap approvals."
+        ),
+        "pairings": [],
+      },
+    )
 
   generate_seed(
     spec=spec,
@@ -924,62 +1044,67 @@ def generate_seed(
   a("join public.goalkeeper_clubs g on g.name = v.club_name;")
   a("")
 
-  a("insert into public.cup_ties (")
-  a(
-    "  season_id, competition, round_name, home_team_id, away_team_id, "
-    "home_name, away_name, home_score, away_score, "
-    "home_gf, home_ga, away_gf, away_ga, played_on"
-  )
-  a(")")
-  a("select s.id, v.competition, v.round_name,")
-  a("  ht.id, at.id, v.home_name, v.away_name,")
-  a("  v.home_score, v.away_score,")
-  a("  v.home_gf, v.home_ga, v.away_gf, v.away_ga,")
-  a("  v.played_on::date")
-  a("from public.seasons s")
-  a("join (values")
-  for i, tie in enumerate(cup):
-    comma = "," if i < len(cup) - 1 else ""
+  if cup:
+    a("insert into public.cup_ties (")
     a(
-      "  ("
-      f"{sql_str(tie['competition'])}, {sql_str(tie['round_name'])}, "
-      f"{sql_str(tie['home_team'])}, {sql_str(tie['away_team'])}, "
-      f"{sql_str(tie['home_name'])}, {sql_str(tie['away_name'])}, "
-      f"{tie['home_score'] if tie['home_score'] is not None else 'null'}, "
-      f"{tie['away_score'] if tie['away_score'] is not None else 'null'}, "
-      f"{tie['home_gf'] if tie['home_gf'] is not None else 'null'}, "
-      f"{tie['home_ga'] if tie['home_ga'] is not None else 'null'}, "
-      f"{tie['away_gf'] if tie['away_gf'] is not None else 'null'}, "
-      f"{tie['away_ga'] if tie['away_ga'] is not None else 'null'}, "
-      f"{sql_str(tie.get('played_on'))}"
-      f"){comma}"
+      "  season_id, competition, round_name, home_team_id, away_team_id, "
+      "home_name, away_name, home_score, away_score, "
+      "home_gf, home_ga, away_gf, away_ga, played_on"
     )
-  a(
-    ") as v(competition, round_name, home_team, away_team, "
-    "home_name, away_name, home_score, away_score, "
-    "home_gf, home_ga, away_gf, away_ga, played_on)"
-  )
-  a(f"  on s.name = {sql_str(season)} and s.league_id = {league_id_expr}")
-  a("left join public.teams ht")
-  a("  on ht.season_id = s.id and ht.name = v.home_team")
-  a("left join public.teams at")
-  a("  on at.season_id = s.id and at.name = v.away_team;")
-  a("")
+    a(")")
+    a("select s.id, v.competition, v.round_name,")
+    a("  ht.id, at.id, v.home_name, v.away_name,")
+    a("  v.home_score, v.away_score,")
+    a("  v.home_gf, v.home_ga, v.away_gf, v.away_ga,")
+    a("  v.played_on::date")
+    a("from public.seasons s")
+    a("join (values")
+    for i, tie in enumerate(cup):
+      comma = "," if i < len(cup) - 1 else ""
+      a(
+        "  ("
+        f"{sql_str(tie['competition'])}, {sql_str(tie['round_name'])}, "
+        f"{sql_str(tie['home_team'])}, {sql_str(tie['away_team'])}, "
+        f"{sql_str(tie['home_name'])}, {sql_str(tie['away_name'])}, "
+        f"{tie['home_score'] if tie['home_score'] is not None else 'null'}, "
+        f"{tie['away_score'] if tie['away_score'] is not None else 'null'}, "
+        f"{tie['home_gf'] if tie['home_gf'] is not None else 'null'}, "
+        f"{tie['home_ga'] if tie['home_ga'] is not None else 'null'}, "
+        f"{tie['away_gf'] if tie['away_gf'] is not None else 'null'}, "
+        f"{tie['away_ga'] if tie['away_ga'] is not None else 'null'}, "
+        f"{sql_str(tie.get('played_on'))}"
+        f"){comma}"
+      )
+    a(
+      ") as v(competition, round_name, home_team, away_team, "
+      "home_name, away_name, home_score, away_score, "
+      "home_gf, home_ga, away_gf, away_ga, played_on)"
+    )
+    a(f"  on s.name = {sql_str(season)} and s.league_id = {league_id_expr}")
+    a("left join public.teams ht")
+    a("  on ht.season_id = s.id and ht.name = v.home_team")
+    a("left join public.teams at")
+    a("  on at.season_id = s.id and at.name = v.away_team;")
+    a("")
+  elif spec.cup_void:
+    a("-- Cup null and void (COVID): no cup_ties rows.")
+    a("")
 
-  a("insert into public.honours (season_id, team_id, title, season_label)")
-  a("select s.id, t.id, v.title, v.season_label")
-  a("from public.seasons s")
-  a("join (values")
-  for i, honour in enumerate(honours):
-    comma = "," if i < len(honours) - 1 else ""
-    a(
-      f"  ({sql_str(honour['team'])}, {sql_str(honour['title'])}, "
-      f"{sql_str(honour['season_label'])}){comma}"
-    )
-  a(") as v(team_name, title, season_label)")
-  a(f"  on s.name = {sql_str(season)} and s.league_id = {league_id_expr}")
-  a("join public.teams t on t.season_id = s.id and t.name = v.team_name;")
-  a("")
+  if honours:
+    a("insert into public.honours (season_id, team_id, title, season_label)")
+    a("select s.id, t.id, v.title, v.season_label")
+    a("from public.seasons s")
+    a("join (values")
+    for i, honour in enumerate(honours):
+      comma = "," if i < len(honours) - 1 else ""
+      a(
+        f"  ({sql_str(honour['team'])}, {sql_str(honour['title'])}, "
+        f"{sql_str(honour['season_label'])}){comma}"
+      )
+    a(") as v(team_name, title, season_label)")
+    a(f"  on s.name = {sql_str(season)} and s.league_id = {league_id_expr}")
+    a("join public.teams t on t.season_id = s.id and t.name = v.team_name;")
+    a("")
 
   a("commit;")
   a("")
@@ -988,12 +1113,15 @@ def generate_seed(
     f"{len(gk_mems)} GK, {len(outfield_goal_rows)}+{len(gk_goal_rows)} events, "
     f"{len(cup)} cup ties, {len(honours)} honours. INACTIVE."
   )
+  if spec.cup_void:
+    a("-- Cup null and void (COVID-19): no Cup Winners honour.")
 
   out.write_text("\n".join(lines) + "\n")
+  cupw = next((h["team"] for h in honours if h["title"] == "Cup Winners"), None)
   print(
     f"{spec.season}: wrote {out.name} "
     f"(events={len(outfield_goal_rows) + len(gk_goal_rows)} cup={len(cup)} "
-    f"champ={honours[0]['team']} cupw={honours[1]['team']})"
+    f"champ={honours[0]['team']} cupw={cupw or ('VOID' if spec.cup_void else '?')})"
   )
 
 

@@ -4,6 +4,7 @@
  */
 
 import cupFounders2018 from "../../../scripts/import-season/data-2018-19-founders/cup_dream_league.json";
+import cupFounders2019 from "../../../scripts/import-season/data-2019-20-founders/cup_dream_league.json";
 import cupFounders2020 from "../../../scripts/import-season/data-2020-21-founders/cup_dream_league.json";
 import cupFounders2021 from "../../../scripts/import-season/data-2021-22-founders/cup_dream_league.json";
 import cupFounders2022 from "../../../scripts/import-season/data-2022-23-founders/cup_dream_league.json";
@@ -81,6 +82,7 @@ export const FOUNDERS_CUP_HISTORY_ARCHIVES: CupHistoryArchiveSeason[] = [
   cupFounders2022,
   cupFounders2021,
   cupFounders2020,
+  cupFounders2019,
   cupFounders2018,
 ] as CupHistoryArchiveSeason[];
 
@@ -247,14 +249,20 @@ export function buildCupHistoryPageData(
     if (t.away) names.add(t.away.name);
   }
 
-  const incomplete = /incomplete|covid/i.test(archive.status);
+  const incomplete = /incomplete|covid|null_and_void/i.test(archive.status);
+  const voided = /null_and_void/i.test(archive.status);
   const competition_status = incomplete ? "legacy" : "complete";
-  const competition_status_label = incomplete
-    ? "Incomplete (COVID)"
-    : "Complete";
+  const competition_status_label = voided
+    ? "Null & void (COVID)"
+    : incomplete
+      ? "Incomplete (COVID)"
+      : "Complete";
 
   let note: string | null = null;
-  if (incomplete) {
+  if (voided || (incomplete && !(archive.winner ?? "").trim())) {
+    note =
+      "This cup was declared null and void (COVID-19). Early-round results are kept for the record; there is no Cup Winner.";
+  } else if (incomplete) {
     note =
       "This cup was disrupted before the Final was played on the sheet. Winner recorded from league record.";
   }
