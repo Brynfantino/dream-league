@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import { TeamNameLink } from "@/components/league/team-name-link";
 import type {
@@ -32,12 +32,11 @@ export function SeasonArchiveView({
   rows,
 }: SeasonArchiveViewProps) {
   const router = useRouter();
-  const pathname = usePathname();
 
   function onSeasonChange(nextId: string) {
     const params = new URLSearchParams();
     params.set("season", nextId);
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(`?${params.toString()}`);
   }
 
   return (

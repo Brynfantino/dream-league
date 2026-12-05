@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import { historyNavPaths, leagueNav } from "@/config/navigation";
-import {
-  DEFAULT_LEAGUE_SLUG,
-  leagueSlugFromPathname,
-} from "@/lib/league/paths";
+import { useLeagueSlug } from "@/lib/league/league-slug-context";
 
-export function HistorySubnav() {
-  const pathname = usePathname();
-  const slug = leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
-  const items = leagueNav(slug, historyNavPaths);
-
+function HistorySubnavChrome({
+  items,
+  activeHref,
+}: {
+  items: { href: string; label: string }[];
+  activeHref: string | null;
+}) {
   return (
     <nav
       aria-label="Dream League History sections"
@@ -21,7 +21,8 @@ export function HistorySubnav() {
     >
       {items.map((item) => {
         const active =
-          pathname === item.href || pathname.startsWith(`${item.href}/`);
+          activeHref != null &&
+          (activeHref === item.href || activeHref.startsWith(`${item.href}/`));
         return (
           <Link
             key={item.href}
@@ -37,5 +38,25 @@ export function HistorySubnav() {
         );
       })}
     </nav>
+  );
+}
+
+function HistorySubnavActive({
+  items,
+}: {
+  items: { href: string; label: string }[];
+}) {
+  const pathname = usePathname();
+  return <HistorySubnavChrome items={items} activeHref={pathname} />;
+}
+
+export function HistorySubnav() {
+  const slug = useLeagueSlug();
+  const items = leagueNav(slug, historyNavPaths);
+
+  return (
+    <Suspense fallback={<HistorySubnavChrome items={items} activeHref={null} />}>
+      <HistorySubnavActive items={items} />
+    </Suspense>
   );
 }

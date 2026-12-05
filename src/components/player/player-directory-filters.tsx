@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useEffectEvent } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffectEvent } from "react";
 
 import type { PlayerDirectoryTeamOption } from "@/lib/league/load-player-directory";
 import type { PlayerPosition } from "@/types/database";
@@ -19,9 +19,48 @@ export function PlayerDirectoryFilters({
   clubs: string[];
   teams: PlayerDirectoryTeamOption[];
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
+  return (
+    <Suspense
+      fallback={
+        <PlayerDirectoryFiltersForm
+          clubs={clubs}
+          teams={teams}
+          searchParams={null}
+        />
+      }
+    >
+      <PlayerDirectoryFiltersLive clubs={clubs} teams={teams} />
+    </Suspense>
+  );
+}
+
+function PlayerDirectoryFiltersLive({
+  clubs,
+  teams,
+}: {
+  clubs: string[];
+  teams: PlayerDirectoryTeamOption[];
+}) {
   const searchParams = useSearchParams();
+  return (
+    <PlayerDirectoryFiltersForm
+      clubs={clubs}
+      teams={teams}
+      searchParams={searchParams}
+    />
+  );
+}
+
+function PlayerDirectoryFiltersForm({
+  clubs,
+  teams,
+  searchParams,
+}: {
+  clubs: string[];
+  teams: PlayerDirectoryTeamOption[];
+  searchParams: URLSearchParams | { get(name: string): string | null } | null;
+}) {
+  const router = useRouter();
 
   const updateParams = useEffectEvent((form: HTMLFormElement) => {
     const data = new FormData(form);
@@ -40,7 +79,7 @@ export function PlayerDirectoryFilters({
     if (sort && sort !== "name") next.set("sort", sort);
 
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname);
+    router.replace(qs ? `?${qs}` : "?");
   });
 
   return (
@@ -58,7 +97,7 @@ export function PlayerDirectoryFilters({
         Position
         <select
           name="position"
-          defaultValue={searchParams.get("position") ?? ""}
+          defaultValue={searchParams?.get("position") ?? ""}
           className="rounded border border-pitch-300 bg-white px-2 py-1.5 text-sm font-normal normal-case text-pitch-950"
         >
           <option value="">All</option>
@@ -74,7 +113,7 @@ export function PlayerDirectoryFilters({
         Club
         <select
           name="club"
-          defaultValue={searchParams.get("club") ?? ""}
+          defaultValue={searchParams?.get("club") ?? ""}
           className="rounded border border-pitch-300 bg-white px-2 py-1.5 text-sm font-normal normal-case text-pitch-950"
         >
           <option value="">All</option>
@@ -90,7 +129,7 @@ export function PlayerDirectoryFilters({
         Team
         <select
           name="team"
-          defaultValue={searchParams.get("team") ?? ""}
+          defaultValue={searchParams?.get("team") ?? ""}
           className="rounded border border-pitch-300 bg-white px-2 py-1.5 text-sm font-normal normal-case text-pitch-950"
         >
           <option value="">All</option>
@@ -110,7 +149,7 @@ export function PlayerDirectoryFilters({
           min={0}
           step={1}
           placeholder="Min"
-          defaultValue={searchParams.get("goals") ?? ""}
+          defaultValue={searchParams?.get("goals") ?? ""}
           className="rounded border border-pitch-300 bg-white px-2 py-1.5 text-sm font-normal normal-case text-pitch-950"
         />
       </label>
@@ -119,7 +158,7 @@ export function PlayerDirectoryFilters({
         Sorting
         <select
           name="sort"
-          defaultValue={searchParams.get("sort") ?? "name"}
+          defaultValue={searchParams?.get("sort") ?? "name"}
           className="rounded border border-pitch-300 bg-white px-2 py-1.5 text-sm font-normal normal-case text-pitch-950"
         >
           <option value="name">Alphabetical</option>

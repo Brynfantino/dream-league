@@ -2,28 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
-const TABS = [
-  { href: "/dream-league-history/records", label: "Records", exact: true },
+import { useLeagueSlug } from "@/lib/league/league-slug-context";
+import { leaguePath } from "@/lib/league/paths";
+
+const TAB_DEFS = [
+  { path: "/dream-league-history/records", label: "Records", exact: true },
   {
-    href: "/dream-league-history/records/insights",
+    path: "/dream-league-history/records/insights",
     label: "Insights",
     exact: false,
   },
 ] as const;
 
-export function RecordsInsightsSubnav() {
-  const pathname = usePathname();
-
+function RecordsInsightsSubnavChrome({
+  tabs,
+  pathname,
+}: {
+  tabs: { href: string; label: string; exact: boolean }[];
+  pathname: string | null;
+}) {
   return (
     <nav
       aria-label="Records and Insights"
       className="flex flex-wrap gap-2 border-b border-pitch-200 pb-3"
     >
-      {TABS.map((tab) => {
-        const active = tab.exact
-          ? pathname === tab.href
-          : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+      {tabs.map((tab) => {
+        const active =
+          pathname != null &&
+          (tab.exact
+            ? pathname === tab.href
+            : pathname === tab.href || pathname.startsWith(`${tab.href}/`));
         return (
           <Link
             key={tab.href}
@@ -39,5 +49,31 @@ export function RecordsInsightsSubnav() {
         );
       })}
     </nav>
+  );
+}
+
+function RecordsInsightsSubnavActive({
+  tabs,
+}: {
+  tabs: { href: string; label: string; exact: boolean }[];
+}) {
+  const pathname = usePathname();
+  return <RecordsInsightsSubnavChrome tabs={tabs} pathname={pathname} />;
+}
+
+export function RecordsInsightsSubnav() {
+  const slug = useLeagueSlug();
+  const tabs = TAB_DEFS.map((tab) => ({
+    href: leaguePath(slug, tab.path),
+    label: tab.label,
+    exact: tab.exact,
+  }));
+
+  return (
+    <Suspense
+      fallback={<RecordsInsightsSubnavChrome tabs={tabs} pathname={null} />}
+    >
+      <RecordsInsightsSubnavActive tabs={tabs} />
+    </Suspense>
   );
 }

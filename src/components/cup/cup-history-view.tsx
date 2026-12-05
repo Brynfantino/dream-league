@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CupBracket } from "@/components/cup/cup-bracket";
@@ -23,7 +23,6 @@ export function CupHistoryView({
   data: CupCentrePageData;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [selectedTieId, setSelectedTieId] = useState<string | null>(null);
 
   const selectedTie = selectedTieId
@@ -34,7 +33,7 @@ export function CupHistoryView({
     setSelectedTieId(null);
     const params = new URLSearchParams();
     params.set("season", nextId);
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(`?${params.toString()}`);
   }
 
   return (

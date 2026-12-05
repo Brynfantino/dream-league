@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { historyNavPaths, leagueNav } from "@/config/navigation";
 
@@ -17,7 +18,23 @@ const HISTORY_BLURBS: Record<string, string> = {
     "Look back at any franchise in a chosen season — squad, transfers, finish, and trophies.",
 };
 
-export default async function DreamLeagueHistoryPage({
+export default function DreamLeagueHistoryPage({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-sm text-pitch-700">Loading history sections…</p>
+      }
+    >
+      <HistoryIndex params={params} />
+    </Suspense>
+  );
+}
+
+async function HistoryIndex({
   params,
 }: {
   params: Promise<{ leagueSlug: string }>;

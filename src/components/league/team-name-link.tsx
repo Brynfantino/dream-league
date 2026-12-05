@@ -1,12 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-import {
-  DEFAULT_LEAGUE_SLUG,
-  leagueSlugFromPathname,
-} from "@/lib/league/paths";
+import { useLeagueSlug } from "@/lib/league/league-slug-context";
 import { teamPageHref } from "@/lib/league/team-links";
 
 type TeamNameLinkProps = {
@@ -14,7 +10,7 @@ type TeamNameLinkProps = {
   /** Active-season team id for Team Page. Null = no link (e.g. former franchise). */
   teamId: string | null | undefined;
   className?: string;
-  /** Defaults to the league site from the current pathname. */
+  /** Overrides the community from LeagueSlugProvider when set. */
   leagueSlug?: string;
 };
 
@@ -28,9 +24,8 @@ export function TeamNameLink({
   className,
   leagueSlug,
 }: TeamNameLinkProps) {
-  const pathname = usePathname();
-  const slug =
-    leagueSlug ?? leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
+  const ctxSlug = useLeagueSlug();
+  const slug = leagueSlug ?? ctxSlug;
   const base =
     className ?? "font-medium underline-offset-4 hover:underline";
 
