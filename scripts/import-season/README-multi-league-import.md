@@ -16,7 +16,7 @@ The platform brand is always Dream League. Communities are rows in `leagues`. Fo
 
 1. Always pass **`--league-slug`**. Deletes/inserts are scoped to that league only.
 2. Same season label (e.g. `2024/2025`) may exist in both leagues — that is intentional.
-3. Keep Founders seasons **`is_active = false`** until you deliberately go live for that community.
+3. Keep Founders **history** seasons **`is_active = false`**. The Founders **2026/27** seed is deliberately active (parallel live season for that community).
 4. Apply migrations first:
    - `20261205130000_multi_league_foundation.sql` (`leagues`, `seasons.league_id`)
    - `20261205140000_seasons_unique_per_league.sql` (`unique (league_id, name)`)
@@ -59,7 +59,9 @@ npx tsx scripts/import-season/import_season_2025_26.ts \
 
 Use the matching `data-*` / season script for each Founders season file you upload. Re-running with the same `--league-slug` + season name only replaces **that** community’s season.
 
-**First Founders test season (2018/19):** see [`README-2018-19-founders.md`](./README-2018-19-founders.md) — run `seed_2018_19_founders.sql` in the SQL Editor. Franchise **DYNAMO DURHAM** is intentional (distinct from live **DURHAM DYNAMO**).
+**Founders active season (2026/27):** see [`README-2026-27-founders.md`](./README-2026-27-founders.md) — run `seed_2026_27_founders.sql` in the SQL Editor (`is_active = true`, links Bryn → **DYNAMO DURHAM**).
+
+**Founders history (2018/19 inactive):** see [`README-2018-19-founders.md`](./README-2018-19-founders.md) — run `seed_2018_19_founders.sql`. Franchise **DYNAMO DURHAM** is intentional (distinct from live **DURHAM DYNAMO**).
 
 ## SQL Editor path (no service role in the agent)
 
@@ -84,9 +86,8 @@ Then run the **rewritten** file in the Supabase SQL Editor (not the original nam
 ## After import
 
 - Live community: `/l/dream-league/…`
-- Founders: `/l/dream-league-founders/…` (history once seasons are loaded; keep inactive until ready)
-- Link managers via Commissioner Console inside that league site
-- Do **not** set a Founders season `is_active = true` until you intend it to be that community’s live season
+- Founders: `/l/dream-league-founders/…` after selecting a Founders franchise (active 2026/27 + inactive history)
+- Link managers via Commissioner Console inside that league site (or the link step in `seed_2026_27_founders.sql` for Bryn)
 
 ## What is still shared (by design)
 

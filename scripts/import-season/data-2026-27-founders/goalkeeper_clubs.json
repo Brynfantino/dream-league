@@ -1,0 +1,74 @@
+{
+  "season": "2026/2027",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BRADFORD"
+    },
+    {
+      "name": "BRENTFORD"
+    },
+    {
+      "name": "BRIGHTON"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "COLCHESTER"
+    },
+    {
+      "name": "EVERTON"
+    },
+    {
+      "name": "EXETER"
+    },
+    {
+      "name": "FULHAM"
+    },
+    {
+      "name": "HUDDERSFIELD"
+    },
+    {
+      "name": "HULL"
+    },
+    {
+      "name": "LEEDS"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "NOTTINGHAM FOREST"
+    },
+    {
+      "name": "OLDHAM"
+    },
+    {
+      "name": "SOUTHAMPTON"
+    },
+    {
+      "name": "STEVENAGE"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WALSALL"
+    },
+    {
+      "name": "YORK"
+    }
+  ]
+}
