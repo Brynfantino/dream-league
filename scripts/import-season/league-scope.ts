@@ -1,9 +1,26 @@
 /**
  * League-aware helpers for historical season imports.
  * Seasons always belong to a league; deletes never wipe another league's season.
+ *
+ * Naming (product):
+ * - Platform brand: Dream League
+ * - Live community in the app: slug `dream-league`
+ * - Second community: slug `dream-league-founders` ("Dream League Founders")
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+/** Known communities for historical bootstrap (platform brand is not a league row). */
+export const KNOWN_LEAGUE_COMMUNITIES = {
+  live: {
+    slug: "dream-league",
+    name: "Dream League",
+  },
+  founders: {
+    slug: "dream-league-founders",
+    name: "Dream League Founders",
+  },
+} as const;
 
 export type ImportCliFlags = {
   apply: boolean;

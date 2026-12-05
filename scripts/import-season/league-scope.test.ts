@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 
-import { parseImportFlags, titleCaseSlug } from "./league-scope";
+import {
+  KNOWN_LEAGUE_COMMUNITIES,
+  parseImportFlags,
+  titleCaseSlug,
+} from "./league-scope";
 import { rewriteSeedSql } from "./rewrite-seed-sql";
 
 assert.equal(titleCaseSlug("dream-league"), "Dream League");
 assert.equal(titleCaseSlug("north-ridings"), "North Ridings");
+assert.equal(KNOWN_LEAGUE_COMMUNITIES.founders.slug, "dream-league-founders");
+assert.equal(
+  KNOWN_LEAGUE_COMMUNITIES.founders.name,
+  "Dream League Founders",
+);
 
 const flags = parseImportFlags([
   "--league-slug",

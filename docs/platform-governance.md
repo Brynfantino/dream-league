@@ -154,3 +154,4 @@ Phase 3 should move League Owner authority onto league memberships while keeping
 - Platform Administration and Account Settings remain global (not under a league slug)
 - League site loaders (table, team, directory, transfers, cups, history, search) resolve seasons **by `league_id` / slug**, not by a global active flag alone
 - Historical season import is league-scoped (`--league-slug`); see `scripts/import-season/README-multi-league-import.md`
+- **Naming:** platform brand = Dream League; communities include live `dream-league` and **Dream League Founders** (`dream-league-founders`)
