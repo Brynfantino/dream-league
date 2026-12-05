@@ -4,7 +4,11 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { RecordsView } from "@/components/history/records-view";
 import { loadRecords } from "@/lib/league/load-records";
 
-export default function RecordsTabPage() {
+type RecordsTabPageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function RecordsTabPage({ params }: RecordsTabPageProps) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-pitch-800">
@@ -15,14 +19,19 @@ export default function RecordsTabPage() {
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading records…</p>}
       >
-        <RecordsContent />
+        <RecordsContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function RecordsContent() {
-  const result = await loadRecords();
+async function RecordsContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadRecords(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

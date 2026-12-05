@@ -9,12 +9,19 @@ import {
   type ManagerSeatRow,
 } from "@/components/commissioner/manage-managers-panel";
 import { canAccessCommissionerConsole } from "@/lib/auth/roles";
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import type { UserRole } from "@/types/database";
 
-export default function CommissionerConsolePage() {
+type CommissionerConsolePageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function CommissionerConsolePage({
+  params,
+}: CommissionerConsolePageProps) {
   return (
     <div className="space-y-8">
       <header className="space-y-2">
@@ -33,14 +40,19 @@ export default function CommissionerConsolePage() {
           <p className="text-sm text-pitch-700">Loading commissioner tools…</p>
         }
       >
-        <CommissionerConsoleContent />
+        <CommissionerConsoleContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function CommissionerConsoleContent() {
+async function CommissionerConsoleContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
   await connection();
+  const { leagueSlug } = await params;
 
   const session = await getSessionUser();
   const profile = session ? await getCurrentProfile() : null;
@@ -59,12 +71,7 @@ async function CommissionerConsoleContent() {
     );
   }
 
-  const { data: seasonRaw } = await supabase
-    .from("seasons")
-    .select("id, name")
-    .eq("is_active", true)
-    .maybeSingle();
-  const season = seasonRaw as { id: string; name: string } | null;
+  const season = await loadActiveSeasonForLeagueSlug(supabase, leagueSlug);
 
   let seats: ManagerSeatRow[] = [];
   let profiles: LinkableProfile[] = [];

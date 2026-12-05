@@ -4,7 +4,11 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { TrophyRoomView } from "@/components/trophy/trophy-room-view";
 import { loadTrophyRoom } from "@/lib/league/load-trophy-room";
 
-export default function TrophyRoomPage() {
+type TrophyRoomPageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function TrophyRoomPage({ params }: TrophyRoomPageProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
@@ -19,14 +23,19 @@ export default function TrophyRoomPage() {
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading trophies…</p>}
       >
-        <TrophyRoomContent />
+        <TrophyRoomContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function TrophyRoomContent() {
-  const result = await loadTrophyRoom();
+async function TrophyRoomContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadTrophyRoom(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

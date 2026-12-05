@@ -5,10 +5,11 @@ import { SeasonArchiveView } from "@/components/history/season-archive-view";
 import { loadSeasonArchive } from "@/lib/league/load-season-archive";
 
 type PageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ season?: string }>;
 };
 
-export default function SeasonArchivePage({ searchParams }: PageProps) {
+export default function SeasonArchivePage({ params, searchParams }: PageProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
@@ -26,19 +27,22 @@ export default function SeasonArchivePage({ searchParams }: PageProps) {
           <p className="text-sm text-pitch-700">Loading season archive…</p>
         }
       >
-        <SeasonArchiveContent searchParams={searchParams} />
+        <SeasonArchiveContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function SeasonArchiveContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ season?: string }>;
 }) {
-  const params = await searchParams;
-  const result = await loadSeasonArchive(params.season ?? null);
+  const { leagueSlug } = await params;
+  const query = await searchParams;
+  const result = await loadSeasonArchive(query.season ?? null, leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

@@ -10,6 +10,7 @@ import {
 } from "@/lib/league/player-directory";
 
 type PlayerDirectoryPageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{
     position?: string | string[];
     club?: string | string[];
@@ -20,6 +21,7 @@ type PlayerDirectoryPageProps = {
 };
 
 export default function PlayerDirectoryPage({
+  params,
   searchParams,
 }: PlayerDirectoryPageProps) {
   return (
@@ -40,20 +42,23 @@ export default function PlayerDirectoryPage({
           <p className="text-sm text-pitch-700">Loading player directory…</p>
         }
       >
-        <PlayerDirectoryContent searchParams={searchParams} />
+        <PlayerDirectoryContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function PlayerDirectoryContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: PlayerDirectoryPageProps["searchParams"];
 }) {
-  const params = await searchParams;
-  const { filters, sort } = parsePlayerDirectorySearchParams(params);
-  const result = await loadPlayerDirectory();
+  const { leagueSlug } = await params;
+  const query = await searchParams;
+  const { filters, sort } = parsePlayerDirectorySearchParams(query);
+  const result = await loadPlayerDirectory(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

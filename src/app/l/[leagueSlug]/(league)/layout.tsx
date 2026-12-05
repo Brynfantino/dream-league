@@ -16,12 +16,6 @@ export default function LeagueLayout({
   children: React.ReactNode;
   params: Promise<{ leagueSlug: string }>;
 }) {
-  const search = (
-    <Suspense fallback={<GlobalSearchFallback />}>
-      <GlobalSearchLoader />
-    </Suspense>
-  );
-
   return (
     <Suspense
       fallback={
@@ -31,13 +25,17 @@ export default function LeagueLayout({
           role={null}
           league={null}
           activeFranchise={null}
-          search={search}
+          search={
+            <Suspense fallback={<GlobalSearchFallback />}>
+              <GlobalSearchLoader />
+            </Suspense>
+          }
         >
           {children}
         </AppShell>
       }
     >
-      <LeagueLayoutWithSession params={params} search={search}>
+      <LeagueLayoutWithSession params={params}>
         {children}
       </LeagueLayoutWithSession>
     </Suspense>
@@ -47,16 +45,20 @@ export default function LeagueLayout({
 async function LeagueLayoutWithSession({
   children,
   params,
-  search,
 }: {
   children: React.ReactNode;
   params: Promise<{ leagueSlug: string }>;
-  search: React.ReactNode;
 }) {
   await connection();
   const { leagueSlug } = await params;
   const league = await getLeagueBySlug(leagueSlug);
   if (!league) notFound();
+
+  const search = (
+    <Suspense fallback={<GlobalSearchFallback />}>
+      <GlobalSearchLoader leagueSlug={leagueSlug} />
+    </Suspense>
+  );
 
   const sessionUser = await getSessionUser();
   const profile = sessionUser ? await getCurrentProfile() : null;

@@ -1,6 +1,11 @@
 import { connection } from "next/server";
 
 import {
+  loadActiveSeasonForLeagueSlug,
+  seasonIdsForLeagueSlug,
+} from "@/lib/league/active-season";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
+import {
   linkTeamIdForName,
   mapActiveTeamIdsByFranchise,
 } from "@/lib/league/team-links";
@@ -39,7 +44,9 @@ const TITLES: HonourTitle[] = ["League Champions", "Cup Winners"];
  * Load League + Cup honours across all seasons (read-only Trophy Room).
  * BFL Challenge Winners intentionally excluded (Bryn scope).
  */
-export async function loadTrophyRoom(): Promise<TrophyRoomResult> {
+export async function loadTrophyRoom(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<TrophyRoomResult> {
   await connection();
 
   const supabase = await createClient();
@@ -47,10 +54,17 @@ export async function loadTrophyRoom(): Promise<TrophyRoomResult> {
     return { status: "unconfigured" };
   }
 
-  const { data: honours, error: honoursError } = await supabase
+  const leagueSeasonIds = await seasonIdsForLeagueSlug(supabase, leagueSlug);
+
+  let honoursQuery = supabase
     .from("honours")
     .select("id, title, season_label, season_id, team_id")
     .in("title", TITLES);
+  if (leagueSeasonIds.length > 0) {
+    honoursQuery = honoursQuery.in("season_id", leagueSeasonIds);
+  }
+
+  const { data: honours, error: honoursError } = await honoursQuery;
 
   if (honoursError) {
     return { status: "error", message: honoursError.message };
@@ -110,15 +124,10 @@ export async function loadTrophyRoom(): Promise<TrophyRoomResult> {
     }
   }
 
-  const { data: activeSeason, error: activeSeasonError } = await supabase
-    .from("seasons")
-    .select("id")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (activeSeasonError) {
-    return { status: "error", message: activeSeasonError.message };
-  }
+  const activeSeason = await loadActiveSeasonForLeagueSlug(
+    supabase,
+    leagueSlug,
+  );
 
   let activeByFranchise = new Map<string, string>();
   if (activeSeason) {

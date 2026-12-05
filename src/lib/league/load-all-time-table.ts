@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { listSeasonsForLeagueSlug } from "@/lib/league/active-season";
 import type { AllTimeTableRow } from "@/lib/league/all-time-shared";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { resolveFranchiseId } from "@/lib/league/franchise-map";
 import { mapActiveTeamIdsByFranchise } from "@/lib/league/team-links";
 import { fetchAllRows } from "@/lib/supabase/fetch-all-rows";
@@ -41,7 +43,9 @@ const CUP_TITLE = "Cup Winners";
  * Important: goal_events span many thousands of rows — must page past the
  * PostgREST 1000-row default or totals undercount (seen as tiny GA vs real GF).
  */
-export async function loadAllTimeTable(): Promise<AllTimeTableResult> {
+export async function loadAllTimeTable(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<AllTimeTableResult> {
   await connection();
 
   const supabase = await createClient();
@@ -49,16 +53,11 @@ export async function loadAllTimeTable(): Promise<AllTimeTableResult> {
     return { status: "unconfigured" };
   }
 
-  const { data: seasonsRaw, error: seasonsError } = await supabase
-    .from("seasons")
-    .select("id, name, starts_on, is_active")
-    .order("starts_on", { ascending: false });
-
-  if (seasonsError) {
-    return { status: "error", message: seasonsError.message };
-  }
-
-  const seasons = (seasonsRaw ?? []) as SeasonRow[];
+  const seasons = (await listSeasonsForLeagueSlug(
+    supabase,
+    leagueSlug,
+  )) as SeasonRow[];
+  const seasonIds = seasons.map((s) => s.id);
   if (seasons.length === 0) {
     return {
       status: "ok",
@@ -71,24 +70,36 @@ export async function loadAllTimeTable(): Promise<AllTimeTableResult> {
   const latestSeason = seasons[0]!;
   const seasonsById = new Map(seasons.map((s) => [s.id, s]));
 
-  const { data: teamsRaw, error: teamsError } = await fetchAllRows<TeamRow>(
-    (from, to) =>
-      supabase.from("teams").select("id, name, season_id").range(from, to),
-  );
+  const emptyTeams = { data: [] as TeamRow[], error: null };
+  const { data: teamsRaw, error: teamsError } =
+    seasonIds.length === 0
+      ? emptyTeams
+      : await fetchAllRows<TeamRow>((from, to) =>
+          supabase
+            .from("teams")
+            .select("id, name, season_id")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        );
 
   if (teamsError) {
     return { status: "error", message: teamsError.message };
   }
 
   const teams = teamsRaw ?? [];
+  const teamIds = new Set(teams.map((t) => t.id));
 
-  const { data: eventsRaw, error: eventsError } = await fetchAllRows<EventRow>(
-    (from, to) =>
-      supabase
-        .from("goal_events")
-        .select("team_id, event_type, season_id")
-        .range(from, to),
-  );
+  const emptyEvents = { data: [] as EventRow[], error: null };
+  const { data: eventsRaw, error: eventsError } =
+    seasonIds.length === 0
+      ? emptyEvents
+      : await fetchAllRows<EventRow>((from, to) =>
+          supabase
+            .from("goal_events")
+            .select("team_id, event_type, season_id")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        );
 
   if (eventsError) {
     return { status: "error", message: eventsError.message };
@@ -169,7 +180,7 @@ export async function loadAllTimeTable(): Promise<AllTimeTableResult> {
   }
 
   for (const honour of honours) {
-    if (!honour.team_id) continue;
+    if (!honour.team_id || !teamIds.has(honour.team_id)) continue;
     const franchiseId = teamToFranchise.get(honour.team_id);
     if (!franchiseId) continue;
     const agg = byFranchise.get(franchiseId);

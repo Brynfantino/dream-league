@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import {
   deriveGoalkeeperTransfers,
   deriveOutfieldTransfers,
@@ -13,6 +14,7 @@ import {
   deriveTransferUsage,
   type TransferUsage,
 } from "@/lib/league/transfer-usage";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { createClient } from "@/lib/supabase/server";
 import type {
   GoalkeeperClub,
@@ -45,7 +47,9 @@ export type TransferCentreResult =
  * Activity and counts are derived from ownership memberships — not the
  * unseeded `transfers` proposal table.
  */
-export async function loadTransferCentre(): Promise<TransferCentreResult> {
+export async function loadTransferCentre(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<TransferCentreResult> {
   await connection();
 
   const supabase = await createClient();
@@ -53,15 +57,7 @@ export async function loadTransferCentre(): Promise<TransferCentreResult> {
     return { status: "unconfigured" };
   }
 
-  const { data: season, error: seasonError } = await supabase
-    .from("seasons")
-    .select("id, name, starts_on")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (seasonError) {
-    return { status: "error", message: seasonError.message };
-  }
+  const season = await loadActiveSeasonForLeagueSlug(supabase, leagueSlug);
   if (!season) {
     return { status: "no_active_season" };
   }

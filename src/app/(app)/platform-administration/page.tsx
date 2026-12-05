@@ -5,7 +5,9 @@ import { AccessDenied } from "@/components/auth/access-denied";
 import { PlatformCupWeekendsPanel } from "@/components/platform/platform-cup-weekends-panel";
 import { PlatformOfficialDrawPanel } from "@/components/platform/platform-official-draw-panel";
 import { canAccessPlatformAdministration } from "@/lib/auth/roles";
+import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { planFirstRound, planRounds } from "@/lib/league/cup-engine";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -66,12 +68,10 @@ async function PlatformAdministrationContent() {
     loadNote =
       "Supabase is not connected. Add SUPABASE_URL and SUPABASE_ANON_KEY app secrets, then republish.";
   } else {
-    const { data: seasonRaw } = await supabase
-      .from("seasons")
-      .select("id, name")
-      .eq("is_active", true)
-      .maybeSingle();
-    const season = seasonRaw as { id: string; name: string } | null;
+    const season = await loadActiveSeasonForLeagueSlug(
+      supabase,
+      DEFAULT_LEAGUE_SLUG,
+    );
     if (season) {
       seasonName = season.name;
 

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { loadLeagueTable } from "@/lib/league/load-league-table";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import type { LeagueTableRow } from "@/lib/league/standings";
 
 import { rankLiveRows } from "./live-standings";
@@ -55,8 +56,10 @@ export function loadSeedTableSnapshot(
 /**
  * Prefer official active-season standings; fall back to seed snapshot for local UX.
  */
-export async function loadMatchdayBaselineStandings(): Promise<MatchdayBaselineStandings> {
-  const official = await loadLeagueTable();
+export async function loadMatchdayBaselineStandings(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<MatchdayBaselineStandings> {
+  const official = await loadLeagueTable(leagueSlug);
   if (official.status === "ok") {
     return {
       rows: official.rows,

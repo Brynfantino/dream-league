@@ -4,18 +4,27 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { InsightsView } from "@/components/history/insights-view";
 import { loadInsights } from "@/lib/league/load-insights";
 
-export default function InsightsTabPage() {
+type InsightsTabPageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function InsightsTabPage({ params }: InsightsTabPageProps) {
   return (
     <Suspense
       fallback={<p className="text-sm text-pitch-700">Loading insights…</p>}
     >
-      <InsightsContent />
+      <InsightsContent params={params} />
     </Suspense>
   );
 }
 
-async function InsightsContent() {
-  const result = await loadInsights();
+async function InsightsContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadInsights(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

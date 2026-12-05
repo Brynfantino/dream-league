@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { listSeasonsForLeagueSlug } from "@/lib/league/active-season";
 import { resolveFranchiseId } from "@/lib/league/franchise-map";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import { canonicalizePlayerName } from "@/lib/league/player-aliases";
 import type {
   RecordEntry,
@@ -113,7 +115,9 @@ function longestConsecutive(indices: number[]): number {
  * Omits records that cannot be computed confidently (acquisition cost,
  * BFL-wide history, transfer-date-polluted tenure / trade counts).
  */
-export async function loadRecords(): Promise<RecordsResult> {
+export async function loadRecords(
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
+): Promise<RecordsResult> {
   await connection();
 
   const supabase = await createClient();
@@ -121,8 +125,18 @@ export async function loadRecords(): Promise<RecordsResult> {
     return { status: "unconfigured" };
   }
 
+  const seasons = (
+    await listSeasonsForLeagueSlug(supabase, leagueSlug)
+  ).sort((a, b) => {
+    const byStart = (a.starts_on ?? "").localeCompare(b.starts_on ?? "");
+    if (byStart !== 0) return byStart;
+    return a.name.localeCompare(b.name);
+  }) as SeasonRow[];
+  const seasonIds = seasons.map((s) => s.id);
+
+  const empty = <T>() => Promise.resolve({ data: [] as T[], error: null });
+
   const [
-    seasonsRes,
     teamsRes,
     playersRes,
     eventsRes,
@@ -131,53 +145,64 @@ export async function loadRecords(): Promise<RecordsResult> {
     gkClubsRes,
     gkMembershipsRes,
   ] = await Promise.all([
-    supabase
-      .from("seasons")
-      .select("id, name, starts_on, ends_on, is_active")
-      .order("starts_on", { ascending: true }),
-    fetchAllRows<TeamRow>((from, to) =>
-      supabase.from("teams").select("id, name, season_id").range(from, to),
-    ),
+    seasonIds.length === 0
+      ? empty<TeamRow>()
+      : fetchAllRows<TeamRow>((from, to) =>
+          supabase
+            .from("teams")
+            .select("id, name, season_id")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
     fetchAllRows<PlayerRow>((from, to) =>
       supabase
         .from("players")
         .select("id, name, club, position")
         .range(from, to),
     ),
-    fetchAllRows<EventRow>((from, to) =>
-      supabase
-        .from("goal_events")
-        .select(
-          "team_id, season_id, event_type, player_id, goalkeeper_club_id",
-        )
-        .range(from, to),
-    ),
-    supabase
-      .from("honours")
-      .select("season_id, team_id, title")
-      .in("title", ["League Champions", "Cup Winners"]),
-    fetchAllRows<MembershipRow>((from, to) =>
-      supabase
-        .from("squad_memberships")
-        .select(
-          "id, season_id, team_id, player_id, acquired_at, released_at",
-        )
-        .range(from, to),
-    ),
+    seasonIds.length === 0
+      ? empty<EventRow>()
+      : fetchAllRows<EventRow>((from, to) =>
+          supabase
+            .from("goal_events")
+            .select(
+              "team_id, season_id, event_type, player_id, goalkeeper_club_id",
+            )
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
+    seasonIds.length === 0
+      ? Promise.resolve({ data: [] as HonourRow[], error: null })
+      : supabase
+          .from("honours")
+          .select("season_id, team_id, title")
+          .in("title", ["League Champions", "Cup Winners"])
+          .in("season_id", seasonIds),
+    seasonIds.length === 0
+      ? empty<MembershipRow>()
+      : fetchAllRows<MembershipRow>((from, to) =>
+          supabase
+            .from("squad_memberships")
+            .select(
+              "id, season_id, team_id, player_id, acquired_at, released_at",
+            )
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
     fetchAllRows<GkClubRow>((from, to) =>
       supabase.from("goalkeeper_clubs").select("id, name").range(from, to),
     ),
-    fetchAllRows<GkMembershipRow>((from, to) =>
-      supabase
-        .from("goalkeeper_memberships")
-        .select("season_id, team_id, goalkeeper_club_id")
-        .range(from, to),
-    ),
+    seasonIds.length === 0
+      ? empty<GkMembershipRow>()
+      : fetchAllRows<GkMembershipRow>((from, to) =>
+          supabase
+            .from("goalkeeper_memberships")
+            .select("season_id, team_id, goalkeeper_club_id")
+            .in("season_id", seasonIds)
+            .range(from, to),
+        ),
   ]);
 
-  if (seasonsRes.error) {
-    return { status: "error", message: seasonsRes.error.message };
-  }
   if (teamsRes.error) {
     return { status: "error", message: teamsRes.error.message };
   }
@@ -200,7 +225,6 @@ export async function loadRecords(): Promise<RecordsResult> {
     return { status: "error", message: gkMembershipsRes.error.message };
   }
 
-  const seasons = (seasonsRes.data ?? []) as SeasonRow[];
   const teams = teamsRes.data ?? [];
   const players = playersRes.data ?? [];
   const events = eventsRes.data ?? [];

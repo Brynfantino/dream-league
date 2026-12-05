@@ -4,6 +4,7 @@ import { CupHistoryView } from "@/components/cup/cup-history-view";
 import { loadCupHistory } from "@/lib/league/load-cup-history";
 
 type PageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ season?: string }>;
 };
 
@@ -11,7 +12,7 @@ type PageProps = {
  * Cup History — archived Dream League Cup brackets for the last seven seasons.
  * Live competition stays on Cup Centre (active season only).
  */
-export default function CupHistoryPage({ searchParams }: PageProps) {
+export default function CupHistoryPage({ params, searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -28,19 +29,22 @@ export default function CupHistoryPage({ searchParams }: PageProps) {
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading cup history…</p>}
       >
-        <CupHistoryContent searchParams={searchParams} />
+        <CupHistoryContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function CupHistoryContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ season?: string }>;
 }) {
-  const params = await searchParams;
-  const result = await loadCupHistory(params.season ?? null);
+  const { leagueSlug } = await params;
+  const query = await searchParams;
+  const result = await loadCupHistory(query.season ?? null, leagueSlug);
 
   if (result.status === "error") {
     return (

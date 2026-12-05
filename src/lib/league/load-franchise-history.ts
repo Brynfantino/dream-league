@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 
+import { listSeasonsForLeagueSlug } from "@/lib/league/active-season";
 import { canonicalizeClubName } from "@/lib/league/club-aliases";
+import { DEFAULT_LEAGUE_SLUG } from "@/lib/league/paths";
 import {
   deriveGoalkeeperTransfers,
   deriveOutfieldTransfers,
@@ -94,6 +96,7 @@ function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
 export async function loadFranchiseHistory(
   franchiseId: string | null,
   seasonId: string | null,
+  leagueSlug: string = DEFAULT_LEAGUE_SLUG,
 ): Promise<FranchiseHistoryResult> {
   await connection();
 
@@ -102,28 +105,28 @@ export async function loadFranchiseHistory(
     return { status: "unconfigured" };
   }
 
-  const [seasonsRes, teamsRes] = await Promise.all([
-    supabase
-      .from("seasons")
-      .select("id, name, starts_on, ends_on, is_active")
-      .order("starts_on", { ascending: false }),
-    fetchAllRows<TeamRow>((from, to) =>
-      supabase
-        .from("teams")
-        .select("id, name, season_id")
-        .order("name")
-        .range(from, to),
-    ),
-  ]);
+  const seasons = (await listSeasonsForLeagueSlug(
+    supabase,
+    leagueSlug,
+  )) as SeasonRow[];
+  const seasonIds = seasons.map((s) => s.id);
 
-  if (seasonsRes.error) {
-    return { status: "error", message: seasonsRes.error.message };
-  }
+  const teamsRes =
+    seasonIds.length === 0
+      ? { data: [] as TeamRow[], error: null }
+      : await fetchAllRows<TeamRow>((from, to) =>
+          supabase
+            .from("teams")
+            .select("id, name, season_id")
+            .in("season_id", seasonIds)
+            .order("name")
+            .range(from, to),
+        );
+
   if (teamsRes.error) {
     return { status: "error", message: teamsRes.error.message };
   }
 
-  const seasons = (seasonsRes.data ?? []) as SeasonRow[];
   const teams = teamsRes.data ?? [];
   if (seasons.length === 0 || teams.length === 0) {
     return { status: "no_data" };

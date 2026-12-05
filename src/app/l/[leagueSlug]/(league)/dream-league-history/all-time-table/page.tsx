@@ -4,7 +4,11 @@ import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { AllTimeTable } from "@/components/league/all-time-table";
 import { loadAllTimeTable } from "@/lib/league/load-all-time-table";
 
-export default function AllTimeTablePage() {
+type AllTimeTablePageProps = {
+  params: Promise<{ leagueSlug: string }>;
+};
+
+export default function AllTimeTablePage({ params }: AllTimeTablePageProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
@@ -23,14 +27,19 @@ export default function AllTimeTablePage() {
           <p className="text-sm text-pitch-700">Loading all-time table…</p>
         }
       >
-        <AllTimeTableContent />
+        <AllTimeTableContent params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function AllTimeTableContent() {
-  const result = await loadAllTimeTable();
+async function AllTimeTableContent({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  const result = await loadAllTimeTable(leagueSlug);
 
   if (result.status === "unconfigured") {
     return (
