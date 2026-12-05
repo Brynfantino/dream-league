@@ -216,15 +216,17 @@ export async function loadSearchIndex(
     });
   }
 
-  // —— Teams / franchises ——
+  // —— Teams / franchises (only franchises that appear in this league) ——
   const namesByFranchise = new Map<string, Set<string>>();
-  for (const franchise of FRANCHISES) {
-    namesByFranchise.set(franchise.id, new Set(franchise.aliases));
-  }
   for (const team of teams) {
     const franchiseId = resolveFranchiseId(team.name);
     const set = namesByFranchise.get(franchiseId) ?? new Set<string>();
     set.add(team.name);
+    // Include known aliases only for franchises that exist in this league.
+    const known = FRANCHISES.find((f) => f.id === franchiseId);
+    if (known) {
+      for (const alias of known.aliases) set.add(alias);
+    }
     namesByFranchise.set(franchiseId, set);
   }
 

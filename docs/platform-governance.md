@@ -152,3 +152,4 @@ Phase 3 should move League Owner authority onto league memberships while keeping
 - Post-login flow: **select franchise** → enter `/l/{leagueSlug}/…` league site
 - Active franchise stored in `dl_active_franchise` cookie
 - Platform Administration and Account Settings remain global (not under a league slug)
+- League site loaders (table, team, directory, transfers, cups, history, search) resolve seasons **by `league_id` / slug**, not by a global active flag alone
