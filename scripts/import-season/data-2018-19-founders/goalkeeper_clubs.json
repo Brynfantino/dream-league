@@ -1,0 +1,74 @@
+{
+  "season": "2018/2019",
+  "clubs": [
+    {
+      "name": "ARSENAL"
+    },
+    {
+      "name": "ASTON VILLA"
+    },
+    {
+      "name": "BARNSLEY"
+    },
+    {
+      "name": "BURNLEY"
+    },
+    {
+      "name": "CHELSEA"
+    },
+    {
+      "name": "LEEDS"
+    },
+    {
+      "name": "LEICESTER"
+    },
+    {
+      "name": "LINCOLN"
+    },
+    {
+      "name": "LIVERPOOL"
+    },
+    {
+      "name": "LUTON"
+    },
+    {
+      "name": "MANCHESTER CITY"
+    },
+    {
+      "name": "MANCHESTER UNITED"
+    },
+    {
+      "name": "MANSFIELD"
+    },
+    {
+      "name": "MIDDLESBROUGH"
+    },
+    {
+      "name": "MILTON KEYNES"
+    },
+    {
+      "name": "NORWICH"
+    },
+    {
+      "name": "SHEFFIELD UNITED"
+    },
+    {
+      "name": "SHREWSBURY"
+    },
+    {
+      "name": "STOKE"
+    },
+    {
+      "name": "SUNDERLAND"
+    },
+    {
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WEST BROMWICH"
+    },
+    {
+      "name": "WOLVERHAMPTON"
+    }
+  ]
+}
