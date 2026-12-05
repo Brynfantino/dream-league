@@ -59,6 +59,8 @@ npx tsx scripts/import-season/import_season_2025_26.ts \
 
 Use the matching `data-*` / season script for each Founders season file you upload. Re-running with the same `--league-slug` + season name only replaces **that** community’s season.
 
+**First Founders test season (2018/19):** see [`README-2018-19-founders.md`](./README-2018-19-founders.md) — run `seed_2018_19_founders.sql` in the SQL Editor. Franchise **DYNAMO DURHAM** is intentional (distinct from live **DURHAM DYNAMO**).
+
 ## SQL Editor path (no service role in the agent)
 
 Rewrite a generated `seed_*.sql` so it cannot cross-wipe leagues:
