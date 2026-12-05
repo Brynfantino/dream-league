@@ -38,11 +38,20 @@ export async function sql<T = Record<string, unknown>>(
   return (await (await g.local).query<T>(text, params)).rows;
 }
 
+/**
+ * Local Matchday uses PGlite with only the live-event migrations (001_…006_).
+ * Platform/Supabase schema files also live under `migrations/` for publish
+ * (`migrate.mjs`) and must not be applied here — they reference auth/profiles.
+ */
+export function isMatchdayLocalMigration(file: string): boolean {
+  return /^\d{3}_.+\.sql$/.test(file);
+}
+
 async function startLocal(): Promise<PGlite> {
   const db = new PGlite();
   const dir = join(process.cwd(), "migrations");
   const files = (await readdir(dir).catch(() => []))
-    .filter((f) => f.endsWith(".sql"))
+    .filter(isMatchdayLocalMigration)
     .sort();
   for (const file of files) {
     await db.exec(await readFile(join(dir, file), "utf8"));
