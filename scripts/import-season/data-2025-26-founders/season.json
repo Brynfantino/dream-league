@@ -1,0 +1,29 @@
+{
+  "name": "2025/2026",
+  "label": "Dream League Founders 2025/26",
+  "league_slug": "dream-league-founders",
+  "league_name": "Dream League Founders",
+  "starts_on": "2025-08-01",
+  "ends_on": "2026-05-31",
+  "is_active": false,
+  "source_file": "DL25-26.xlsx",
+  "team_count_in_table": 13,
+  "champions": "CR\u00c8ME D'ADVOCAAT",
+  "cup_winners": "WOODEN SPOON ARMY",
+  "notes": [
+    "Community: Dream League Founders (slug dream-league-founders).",
+    "INACTIVE final season \u2014 does not change Founders 2026/2027 active.",
+    "Franchise DYNAMO DURHAM kept as workbook name (not DURHAM DYNAMO).",
+    "BETTER TOGETHER continues as EDINBURGH STEALERS / PERFIDIOUS STIRLING.",
+    "Cup scores from workbook x (y-z) cells.",
+    "Transfer acquired_date from Stats Effective Date; sold_date from adjacent same-position TRANSFER when present, else closed at ends_on in SQL for unique-active constraints."
+  ],
+  "verification": {
+    "all_table_rows_match_summed_membership_stats": true,
+    "ok": 13,
+    "bad": []
+  },
+  "outfield_membership_count": 225,
+  "goalkeeper_membership_count": 31,
+  "goal_events_estimate": 1940
+}
