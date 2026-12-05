@@ -4,6 +4,13 @@ import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
+/**
+ * Matchday feed storage for the published app.
+ *
+ * Uses DATABASE_URL (app Postgres) when set; otherwise in-memory PGlite.
+ * Republishing can yield an empty `matchday_live_events` store — expected;
+ * the feed refills from new Goal API webhooks, not from Supabase.
+ */
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 
 type GlobalMatchdayDb = {
