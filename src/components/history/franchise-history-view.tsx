@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Fragment, useEffectEvent } from "react";
 
 import { PlayerNameLink } from "@/components/league/player-name-link";
@@ -95,14 +95,13 @@ export function FranchiseHistoryView({
   snapshot,
 }: FranchiseHistoryViewProps) {
   const router = useRouter();
-  const pathname = usePathname();
 
   const navigate = useEffectEvent(
     (franchise: string, season: string | null) => {
       const params = new URLSearchParams();
       params.set("franchise", franchise);
       if (season) params.set("season", season);
-      router.push(`${pathname}?${params.toString()}`);
+      router.push(`?${params.toString()}`);
     },
   );
 

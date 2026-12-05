@@ -11,24 +11,20 @@ type PlayerPageProps = {
   searchParams: Promise<{ player?: string | string[] }>;
 };
 
-export default async function PlayerPage({
+export default function PlayerPage({
   params,
   searchParams,
 }: PlayerPageProps) {
-  const { leagueSlug } = await params;
-  const directoryHref = leaguePath(leagueSlug, "/player-directory");
-
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-sm text-pitch-700">
-          <Link
-            href={directoryHref}
-            className="underline-offset-4 hover:underline"
-          >
-            ← Player Directory
-          </Link>
-        </p>
+        <Suspense
+          fallback={
+            <p className="text-sm text-pitch-700">← Player Directory</p>
+          }
+        >
+          <PlayerDirectoryBackLink params={params} />
+        </Suspense>
         <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
           Player Profile
         </h1>
@@ -44,6 +40,24 @@ export default async function PlayerPage({
         <PlayerPageContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
+  );
+}
+
+async function PlayerDirectoryBackLink({
+  params,
+}: {
+  params: Promise<{ leagueSlug: string }>;
+}) {
+  const { leagueSlug } = await params;
+  return (
+    <p className="text-sm text-pitch-700">
+      <Link
+        href={leaguePath(leagueSlug, "/player-directory")}
+        className="underline-offset-4 hover:underline"
+      >
+        ← Player Directory
+      </Link>
+    </p>
   );
 }
 

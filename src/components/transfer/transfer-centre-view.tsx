@@ -1,18 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
 import { PlayerNameLink } from "@/components/league/player-name-link";
 import type {
   DerivedGoalkeeperTransfer,
   DerivedOutfieldTransfer,
 } from "@/lib/league/derive-transfers";
+import { useLeagueSlug } from "@/lib/league/league-slug-context";
 import type { TransferCentreTeamCount } from "@/lib/league/load-transfer-centre";
-import {
-  DEFAULT_LEAGUE_SLUG,
-  leagueSlugFromPathname,
-} from "@/lib/league/paths";
 import { teamPageHref } from "@/lib/league/team-links";
 import type { PlayerPosition } from "@/types/database";
 
@@ -45,9 +41,7 @@ export function TransferCentreView({
   goalkeeperTransfers: DerivedGoalkeeperTransfer[];
   teamCounts: TransferCentreTeamCount[];
 }) {
-  const pathname = usePathname();
-  const leagueSlug =
-    leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
+  const leagueSlug = useLeagueSlug();
   const totalTransfers = outfieldTransfers.length + goalkeeperTransfers.length;
   const ambiguousCount =
     outfieldTransfers.filter((t) => t.pairing_ambiguous).length +

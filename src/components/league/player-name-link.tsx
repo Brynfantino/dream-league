@@ -1,19 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { useLeagueSlug } from "@/lib/league/league-slug-context";
 import { playerPageHref } from "@/lib/league/player-links";
-import {
-  DEFAULT_LEAGUE_SLUG,
-  leagueSlugFromPathname,
-} from "@/lib/league/paths";
 
 type PlayerNameLinkProps = {
   name: string;
   playerId: string | null | undefined;
   className?: string;
-  /** Defaults to the league site from the current pathname. */
+  /** Overrides the community from LeagueSlugProvider when set. */
   leagueSlug?: string;
 };
 
@@ -27,9 +23,8 @@ export function PlayerNameLink({
   className,
   leagueSlug,
 }: PlayerNameLinkProps) {
-  const pathname = usePathname();
-  const slug =
-    leagueSlug ?? leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
+  const ctxSlug = useLeagueSlug();
+  const slug = leagueSlug ?? ctxSlug;
   const base =
     className ?? "font-medium underline-offset-4 hover:underline";
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import {
   commissionerNavPaths,
@@ -17,18 +18,17 @@ import {
 import { DEFAULT_LEAGUE_SLUG, leaguePath } from "@/lib/league/paths";
 import type { UserRole } from "@/types/database";
 
-function SideLink({
+function SideLinkChrome({
   href,
   label,
   onNavigate,
+  active,
 }: {
   href: string;
   label: string;
   onNavigate?: () => void;
+  active: boolean;
 }) {
-  const pathname = usePathname();
-  const active = pathname === href || pathname.startsWith(`${href}/`);
-
   return (
     <Link
       href={href}
@@ -41,6 +41,52 @@ function SideLink({
     >
       {label}
     </Link>
+  );
+}
+
+function SideLinkActive({
+  href,
+  label,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  const active = pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <SideLinkChrome
+      href={href}
+      label={label}
+      onNavigate={onNavigate}
+      active={active}
+    />
+  );
+}
+
+function SideLink({
+  href,
+  label,
+  onNavigate,
+}: {
+  href: string;
+  label: string;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <SideLinkChrome
+          href={href}
+          label={label}
+          onNavigate={onNavigate}
+          active={false}
+        />
+      }
+    >
+      <SideLinkActive href={href} label={label} onNavigate={onNavigate} />
+    </Suspense>
   );
 }
 
