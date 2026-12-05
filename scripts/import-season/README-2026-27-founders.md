@@ -15,7 +15,8 @@ Seed: `seed_2026_27_founders.sql`
 | Teams | 13 (table) |
 | Bryn’s franchise | **DYNAMO DURHAM** (kept as-is; not `DURHAM DYNAMO`) |
 | Cup | Round labels only — no ties inserted |
-| Transfer dates | Stats “Effective Date” on TRANSFER rows; sold closed by next same-position transfer when present |
+| Transfer dates | Stats “Effective Date” on TRANSFER rows; prior same-position stint closed even when SOLD omitted (e.g. Reid→Donley) |
+| Name aliases | `SAM SZMODICS` → `SAMMIE SZMODICS` (matches historical + live spelling) |
 
 Does **not** touch live `dream-league` `2026/2027`.
 

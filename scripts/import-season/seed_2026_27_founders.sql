@@ -5,6 +5,7 @@
 -- Does not touch live dream-league 2026/2027.
 -- goal_events expanded from spreadsheet FOR/AGAINST (not match-dated).
 -- Player joins use LIMIT 1 against spelling-merge peer ids.
+-- SAM SZMODICS renamed to SAMMIE SZMODICS (workbook vs historical).
 
 begin;
 
@@ -26,6 +27,27 @@ insert into public.seasons (league_id, name, starts_on, ends_on, is_active)
 select id, '2026/2027', '2026-08-01', '2027-05-31', true
 from public.leagues
 where slug = 'dream-league-founders';
+
+-- Fold workbook 'Sam' into historical 'Sammie' (Derby MID).
+update public.players
+set name = 'SAMMIE SZMODICS'
+where name = 'SAM SZMODICS'
+  and club = 'DERBY'
+  and position = 'MID'::public.player_position
+  and not exists (
+    select 1 from public.players p2
+    where p2.name = 'SAMMIE SZMODICS'
+      and p2.club is not distinct from 'DERBY'
+      and p2.position = 'MID'::public.player_position
+  );
+delete from public.players
+where name = 'SAM SZMODICS'
+  and club = 'DERBY'
+  and position = 'MID'::public.player_position
+  and not exists (
+    select 1 from public.squad_memberships sm
+    where sm.player_id = players.id
+  );
 
 insert into public.teams (season_id, name)
 select s.id, v.team_name
@@ -282,7 +304,7 @@ from (values
   ('RONAN HALE', 'GILLINGHAM', 'MID'),
   ('RYAN GRAYDON', 'SALFORD', 'MID'),
   ('SAM HOSKINS', 'NORTHAMPTON', 'MID'),
-  ('SAM SZMODICS', 'DERBY', 'MID'),
+  ('SAMMIE SZMODICS', 'DERBY', 'MID'),
   ('SCOTT TWINE', 'BRISTOL CITY', 'MID'),
   ('SHAQUILLE GWENGWE', 'NEWPORT', 'MID'),
   ('TYREECE CAMPBELL', 'CHARLTON', 'MID'),
@@ -357,7 +379,7 @@ join (values
   ('GLENS', 'DAVIS KEILLOR-DUNN', 'SHEFFIELD WEDNESDAY', 'MID', '2026-09-03', null),
   ('GLENS', 'HARRY ANDERSON', 'COLCHESTER', 'MID', null, null),
   ('GLENS', 'FEMI AZEEZ', 'MILLWALL', 'MID', null, '2026-08-16'),
-  ('GLENS', 'SAM SZMODICS', 'DERBY', 'MID', '2026-08-16', null),
+  ('GLENS', 'SAMMIE SZMODICS', 'DERBY', 'MID', '2026-08-16', null),
   ('GLENS', 'OLLIE WATKINS', 'ASTON VILLA', 'FWD', null, '2026-08-24'),
   ('GLENS', 'OMAR MARMOUSH', 'TOTTENHAM', 'FWD', '2026-08-24', '2026-11-02'),
   ('GLENS', 'RICHARD KONE', 'QPR', 'FWD', '2026-11-02', null),
@@ -504,7 +526,7 @@ join (values
   ('EDINBURGH STEALERS', 'VINICIUS JUNIOR', 'ARSENAL*', 'FWD', '2026-08-01', '2026-08-07'),
   ('EDINBURGH STEALERS', 'DAIZEN MAEDA', 'IPSWICH', 'FWD', '2026-08-07', '2026-10-11'),
   ('EDINBURGH STEALERS', 'LOUIE MARSH', 'CHESTERFIELD', 'FWD', '2026-10-11', null),
-  ('EDINBURGH STEALERS', 'JAMIE REID', 'READING', 'FWD', null, null),
+  ('EDINBURGH STEALERS', 'JAMIE REID', 'READING', 'FWD', null, '2026-10-29'),
   ('EDINBURGH STEALERS', 'JAMIE DONLEY', 'LUTON', 'FWD', '2026-10-29', null),
   ('EDINBURGH STEALERS', 'CODY GAKPO', 'LIVERPOOL', 'FWD', null, null)
 ) as v(team_name, player_name, club, position, acquired_date, sold_date)
@@ -704,8 +726,8 @@ join (values
   ('GLENS', 'HARRY ANDERSON', 'COLCHESTER', 'MID', null),
   ('GLENS', 'HARRY ANDERSON', 'COLCHESTER', 'MID', null),
   ('GLENS', 'HARRY ANDERSON', 'COLCHESTER', 'MID', null),
-  ('GLENS', 'SAM SZMODICS', 'DERBY', 'MID', '2026-08-16'),
-  ('GLENS', 'SAM SZMODICS', 'DERBY', 'MID', '2026-08-16'),
+  ('GLENS', 'SAMMIE SZMODICS', 'DERBY', 'MID', '2026-08-16'),
+  ('GLENS', 'SAMMIE SZMODICS', 'DERBY', 'MID', '2026-08-16'),
   ('GLENS', 'OMAR MARMOUSH', 'TOTTENHAM', 'FWD', '2026-08-24'),
   ('GLENS', 'RICHARD KONE', 'QPR', 'FWD', '2026-11-02'),
   ('GLENS', 'ARIBIM PEPPLE', 'PLYMOUTH', 'FWD', null),

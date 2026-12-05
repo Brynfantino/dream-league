@@ -95,6 +95,9 @@ const PLAYER_ALIASES: Record<string, string> = {
   "ELLIOTT NEVITT": "ELLIOT NEVITT",
   "JOE TAYLOR": "JOE TAYLOR",
   "JOEY TAYLOR": "JOE TAYLOR",
+  // Founders 2026/27 workbook used "Sam"; earlier seasons + live use "Sammie"
+  "SAMMIE SZMODICS": "SAMMIE SZMODICS",
+  "SAM SZMODICS": "SAMMIE SZMODICS",
 };
 
 /** Uppercase + collapse whitespace, then apply alias map. */

@@ -771,11 +771,11 @@
       "source_row": 94
     },
     {
-      "id": "GLENS::SAM SZMODICS::DERBY::r95",
+      "id": "GLENS::SAMMIE SZMODICS::DERBY::r95",
       "team": "GLENS",
       "manager": "TED LINEHAN",
-      "player_key": "SAM SZMODICS::DERBY",
-      "player_name": "SAM SZMODICS",
+      "player_key": "SAMMIE SZMODICS::DERBY",
+      "player_name": "SAMMIE SZMODICS",
       "club": "DERBY",
       "position": "MID",
       "acquired_how": "transfer",
@@ -3132,9 +3132,9 @@
       "position": "FWD",
       "acquired_how": "auction",
       "auction_cost": 11.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
+      "sold_date": "2026-10-29",
       "goals_for_while_owned": 0,
       "source_row": 347
     },
