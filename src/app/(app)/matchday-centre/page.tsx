@@ -2,73 +2,52 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { MatchdayCentreView } from "@/components/matchday/matchday-centre-view";
-import {
-  buildLiveMatchdayView,
-  toPublicEnrichedEvents,
-} from "@/lib/matchday/live-standings";
-import { loadMatchdayBaselineStandings } from "@/lib/matchday/load-baseline-standings";
-import { loadMatchdayOwnership } from "@/lib/matchday/ownership";
-import {
-  isMatchdayLive,
-  listMatchdayEvents,
-  matchdayEventCounts,
-} from "@/lib/matchday/store";
+import { loadGameweekTracker } from "@/lib/matchday/load-gameweek-tracker";
 
-export default function MatchdayCentrePage() {
+type MatchdayCentrePageProps = {
+  searchParams: Promise<{ gw?: string | string[] }>;
+};
+
+export default function MatchdayCentrePage({
+  searchParams,
+}: MatchdayCentrePageProps) {
   return (
     <div className="space-y-5">
       <header className="space-y-2">
         <h1 className="font-display text-3xl tracking-wide text-pitch-950 sm:text-4xl">
-          Matchday Centre
+          Gameweek Tracker
         </h1>
         <p className="text-base text-pitch-800">
-          Your players score first. The franchise, table, and cup follow.
+          Tuesday to Monday. Your players score first — then the franchise and
+          table for this gameweek.
         </p>
       </header>
 
       <Suspense
-        fallback={<p className="text-sm text-pitch-700">Loading Matchday…</p>}
+        fallback={
+          <p className="text-sm text-pitch-700">Loading gameweek…</p>
+        }
       >
-        <MatchdayCentreContent />
+        <MatchdayCentreContent searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function MatchdayCentreContent() {
+async function MatchdayCentreContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ gw?: string | string[] }>;
+}) {
   await connection();
-  const ownership = loadMatchdayOwnership();
-  const [events, counts, baseline] = await Promise.all([
-    listMatchdayEvents(100),
-    matchdayEventCounts(),
-    loadMatchdayBaselineStandings(),
-  ]);
+  const params = await searchParams;
+  const raw = params.gw;
+  const gameweekId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
 
-  const { liveStandings, enrichedEvents, franchiseDays, topMovers } =
-    buildLiveMatchdayView(baseline.rows, events);
-
-  const live = isMatchdayLive(events);
-
+  const initial = await loadGameweekTracker(gameweekId);
   const allowSimulate = process.env.NODE_ENV === "development";
 
   return (
-    <MatchdayCentreView
-      allowSimulate={allowSimulate}
-      initial={{
-        ok: true,
-        seasonLabel: ownership.seasonLabel,
-        ownership: {
-          outfield: ownership.outfield.length,
-          goalkeepers: ownership.goalkeepers.length,
-        },
-        counts,
-        live,
-        baselineSource: baseline.source,
-        events: toPublicEnrichedEvents(enrichedEvents),
-        standings: liveStandings,
-        franchiseDays,
-        topMovers,
-      }}
-    />
+    <MatchdayCentreView allowSimulate={allowSimulate} initial={initial} />
   );
 }
