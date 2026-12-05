@@ -14,7 +14,10 @@ export function AccessDenied({
       </h2>
       <p className="max-w-xl text-sm text-pitch-800">{message}</p>
       <p className="text-sm text-pitch-600">
-        <Link href="/dashboard" className="underline hover:text-pitch-900">
+        <Link
+          href="/l/dream-league/dashboard"
+          className="underline hover:text-pitch-900"
+        >
           Back to dashboard
         </Link>
         {" · "}

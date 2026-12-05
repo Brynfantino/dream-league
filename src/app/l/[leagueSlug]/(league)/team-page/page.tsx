@@ -8,10 +8,11 @@ import { loadTeamPage } from "@/lib/league/load-team-page";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 type TeamPageProps = {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ team?: string | string[] }>;
 };
 
-export default function TeamPage({ searchParams }: TeamPageProps) {
+export default function TeamPage({ params, searchParams }: TeamPageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
@@ -27,27 +28,30 @@ export default function TeamPage({ searchParams }: TeamPageProps) {
       <Suspense
         fallback={<p className="text-sm text-pitch-700">Loading team…</p>}
       >
-        <TeamPageContent searchParams={searchParams} />
+        <TeamPageContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
 async function TeamPageContent({
+  params,
   searchParams,
 }: {
+  params: Promise<{ leagueSlug: string }>;
   searchParams: Promise<{ team?: string | string[] }>;
 }) {
   await connection();
 
-  const params = await searchParams;
-  const raw = params.team;
+  const { leagueSlug } = await params;
+  const query = await searchParams;
+  const raw = query.team;
   const requestedTeamId = Array.isArray(raw) ? (raw[0] ?? null) : (raw ?? null);
 
   const teamId =
     requestedTeamId ?? (await getLinkedActiveTeamId());
 
-  const result = await loadTeamPage(teamId);
+  const result = await loadTeamPage(teamId, leagueSlug);
 
   if (result.status === "unconfigured") {
     return (

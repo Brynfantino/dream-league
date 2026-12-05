@@ -8,6 +8,8 @@ Fantasy football web app replacing the long-running Dream League spreadsheet.
 
 **Platform governance:** [`docs/platform-governance.md`](docs/platform-governance.md) guides architecture decisions (roles, automated rules over approvals, platform vs league ownership).
 
+**Multi-league entry:** Sign in → select franchise → enter `/l/{leagueSlug}/…` (existing competition is `dream-league`). Platform Admin and Account Settings stay global.
+
 ## Current status
 
 - Responsive app shell with **left navigation** and **top navigation**

@@ -59,7 +59,7 @@ export function LoginForm({
         const { error: otpError } = await supabase.auth.signInWithOtp({
           email: email.trim(),
           options: {
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/account-settings`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/select-franchise`,
           },
         });
         if (otpError) {
@@ -78,7 +78,7 @@ export function LoginForm({
             data: {
               display_name: displayName.trim() || undefined,
             },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/account-settings`,
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/select-franchise`,
           },
         });
         if (signUpError) {
@@ -100,7 +100,7 @@ export function LoginForm({
         setError(signInError.message);
         return;
       }
-      router.replace("/account-settings");
+      router.replace("/select-franchise");
       router.refresh();
     });
   }
@@ -220,11 +220,14 @@ export function LoginForm({
       </form>
 
       <p className="text-sm text-pitch-600">
-        <Link href="/dashboard" className="underline hover:text-pitch-900">
+        <Link
+          href="/l/dream-league/dashboard"
+          className="underline hover:text-pitch-900"
+        >
           Continue without signing in
         </Link>
         {" — "}
-        league pages stay public in Phase 1.
+        browse the Dream League site as a visitor.
       </p>
     </div>
   );

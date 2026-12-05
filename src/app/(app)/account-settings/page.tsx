@@ -17,8 +17,8 @@ export default function AccountSettingsPage() {
           Account Settings
         </h1>
         <p className="max-w-2xl text-base text-pitch-800">
-          Your Dream League profile and linked franchises. Crest and transfer
-          controls come later.
+          Your profile and linked franchises. Enter a franchise to open its
+          league site.
         </p>
       </header>
 
@@ -111,24 +111,32 @@ async function AccountSettingsContent() {
         </h2>
         {linkedTeams.length === 0 ? (
           <p className="max-w-xl text-sm text-pitch-700">
-            No team link yet. After you sign up, a commissioner links your
-            profile to a franchise seat. Until then you can browse the league as
-            a visitor.
+            No franchise link yet. After you sign up, a League Owner links your
+            profile to a franchise seat. Until then you can browse leagues as a
+            visitor.
           </p>
         ) : (
           <ul className="space-y-2">
             {linkedTeams.map((row) => (
               <li
                 key={row.id}
-                className="border-l-4 border-pitch-600 py-2 pl-3 text-sm text-pitch-900"
+                className="flex flex-col gap-1 border-l-4 border-pitch-600 py-2 pl-3 text-sm text-pitch-900 sm:flex-row sm:items-center sm:justify-between"
               >
+                <div>
+                  <Link
+                    href={teamPageHref(row.team_id)}
+                    className="font-medium underline-offset-2 hover:underline"
+                  >
+                    {row.team_name}
+                  </Link>
+                  <span className="text-pitch-600"> · {row.display_name}</span>
+                </div>
                 <Link
-                  href={teamPageHref(row.team_id)}
-                  className="font-medium underline-offset-2 hover:underline"
+                  href={`/api/franchise/enter?teamId=${encodeURIComponent(row.team_id)}`}
+                  className="text-sm font-medium text-pitch-800 underline hover:text-pitch-950"
                 >
-                  {row.team_name}
+                  Enter league
                 </Link>
-                <span className="text-pitch-600"> · {row.display_name}</span>
               </li>
             ))}
           </ul>
@@ -136,8 +144,18 @@ async function AccountSettingsContent() {
       </section>
 
       <p className="text-sm text-pitch-600">
-        <Link href="/dashboard" className="underline hover:text-pitch-900">
-          Back to dashboard
+        <Link
+          href="/select-franchise"
+          className="underline hover:text-pitch-900"
+        >
+          Select franchise
+        </Link>
+        {" · "}
+        <Link
+          href="/l/dream-league/dashboard"
+          className="underline hover:text-pitch-900"
+        >
+          Dream League dashboard
         </Link>
       </p>
     </>

@@ -1,3 +1,5 @@
+import { leaguePath } from "@/lib/league/paths";
+
 export type NavItem = {
   href: string;
   label: string;
@@ -6,9 +8,9 @@ export type NavItem = {
 /**
  * Primary destinations — labels match PRD §13 Application Pages where listed.
  * Dream League History is the archive hub (Trophy Room + All-Time Table).
- * Paths use kebab-case for URLs (UX); labels are the product names.
+ * Paths are in-league (no `/l/{slug}` prefix); use `leagueNav` to prefix.
  */
-export const primaryNav: NavItem[] = [
+export const primaryNavPaths: NavItem[] = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/league-table", label: "League Table" },
   { href: "/matchday-centre", label: "Gameweek Tracker" },
@@ -17,13 +19,18 @@ export const primaryNav: NavItem[] = [
   { href: "/transfer-centre", label: "Transfer Centre" },
   { href: "/cup-centre", label: "Cup Centre" },
   { href: "/dream-league-history", label: "Dream League History" },
+];
+
+/** Global (not league-scoped) destinations. */
+export const globalNav: NavItem[] = [
   { href: "/account-settings", label: "Account Settings" },
+  { href: "/select-franchise", label: "My Franchises" },
 ];
 
 /**
- * Secondary surfaces inside Dream League History.
+ * Secondary surfaces inside Dream League History (in-league paths).
  */
-export const historyNav: NavItem[] = [
+export const historyNavPaths: NavItem[] = [
   { href: "/dream-league-history/trophy-room", label: "Trophy Room" },
   { href: "/dream-league-history/cup-history", label: "Cup History" },
   { href: "/dream-league-history/all-time-table", label: "All-Time Table" },
@@ -42,15 +49,35 @@ export const historyNav: NavItem[] = [
 ];
 
 /**
- * Commissioner Console (PRD §13) — league operations; does not own cup structure.
+ * Commissioner Console — league operations (League Owner); in-league path.
  */
-export const commissionerNav: NavItem[] = [
+export const commissionerNavPaths: NavItem[] = [
   { href: "/commissioner-console", label: "Commissioner Console" },
 ];
 
 /**
- * Platform Administration — competition structure (cup weekends, etc.).
+ * Platform Administration — competition structure (global).
  */
 export const platformNav: NavItem[] = [
   { href: "/platform-administration", label: "Platform Administration" },
 ];
+
+/** Prefix in-league nav items with `/l/{slug}`. */
+export function leagueNav(leagueSlug: string, items: NavItem[]): NavItem[] {
+  return items.map((item) => ({
+    ...item,
+    href: leaguePath(leagueSlug, item.href),
+  }));
+}
+
+/** @deprecated Prefer leagueNav(slug, primaryNavPaths) inside a league site. */
+export const primaryNav: NavItem[] = [
+  ...primaryNavPaths,
+  { href: "/account-settings", label: "Account Settings" },
+];
+
+/** @deprecated Prefer leagueNav(slug, historyNavPaths). */
+export const historyNav = historyNavPaths;
+
+/** @deprecated Prefer leagueNav(slug, commissionerNavPaths). */
+export const commissionerNav = commissionerNavPaths;

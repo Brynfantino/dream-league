@@ -34,8 +34,23 @@ export type Profile = {
   updated_at: string;
 };
 
+export type League = {
+  id: string;
+  slug: string;
+  name: string;
+  created_at: string;
+};
+
+export type LeagueOwner = {
+  id: string;
+  league_id: string;
+  profile_id: string;
+  created_at: string;
+};
+
 export type Season = {
   id: string;
+  league_id: string;
   name: string;
   starts_on: string | null;
   ends_on: string | null;

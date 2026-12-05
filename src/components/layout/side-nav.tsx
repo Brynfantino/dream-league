@@ -4,14 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
-  commissionerNav,
+  commissionerNavPaths,
+  globalNav,
+  leagueNav,
   platformNav,
-  primaryNav,
+  primaryNavPaths,
 } from "@/config/navigation";
 import {
   canAccessCommissionerConsole,
   canAccessPlatformAdministration,
 } from "@/lib/auth/roles";
+import { DEFAULT_LEAGUE_SLUG, leaguePath } from "@/lib/league/paths";
 import type { UserRole } from "@/types/database";
 
 function SideLink({
@@ -44,24 +47,41 @@ function SideLink({
 type SideNavProps = {
   onNavigate?: () => void;
   role?: UserRole | null;
+  leagueSlug?: string | null;
+  leagueName?: string | null;
 };
 
-export function SideNav({ onNavigate, role = null }: SideNavProps) {
+export function SideNav({
+  onNavigate,
+  role = null,
+  leagueSlug = null,
+  leagueName = null,
+}: SideNavProps) {
   const showCommissioner = canAccessCommissionerConsole(role);
   const showPlatform = canAccessPlatformAdministration(role);
+  const slug = leagueSlug ?? DEFAULT_LEAGUE_SLUG;
+  const brand = leagueName ?? "Dream League";
+  const primary = leagueNav(slug, primaryNavPaths);
+  const commissioner = leagueNav(slug, commissionerNavPaths);
 
   return (
     <div className="flex h-full flex-col gap-6 px-3 py-4">
       <Link
-        href="/dashboard"
+        href={leaguePath(slug, "/dashboard")}
         onClick={onNavigate}
         className="px-3 font-display text-2xl tracking-wide text-white"
       >
-        Dream League
+        {brand}
       </Link>
 
       <nav aria-label="Primary" className="flex flex-col gap-0.5">
-        {primaryNav.map((item) => (
+        {primary.map((item) => (
+          <SideLink key={item.href} {...item} onNavigate={onNavigate} />
+        ))}
+      </nav>
+
+      <nav aria-label="Account" className="flex flex-col gap-0.5">
+        {globalNav.map((item) => (
           <SideLink key={item.href} {...item} onNavigate={onNavigate} />
         ))}
       </nav>
@@ -73,7 +93,7 @@ export function SideNav({ onNavigate, role = null }: SideNavProps) {
               aria-label="Commissioner Console"
               className="flex flex-col gap-0.5"
             >
-              {commissionerNav.map((item) => (
+              {commissioner.map((item) => (
                 <SideLink key={item.href} {...item} onNavigate={onNavigate} />
               ))}
             </nav>
