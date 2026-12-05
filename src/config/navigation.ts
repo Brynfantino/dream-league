@@ -23,8 +23,10 @@ export const primaryNavPaths: NavItem[] = [
 
 /** Global (not league-scoped) destinations. */
 export const globalNav: NavItem[] = [
-  { href: "/account-settings", label: "Account Settings" },
+  { href: "/", label: "Home" },
   { href: "/select-franchise", label: "My Franchises" },
+  { href: "/create-franchise", label: "Create franchise" },
+  { href: "/account-settings", label: "Account Settings" },
 ];
 
 /**

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 
 import { AccountSettingsForm } from "@/components/auth/account-settings-form";
+import { roleDisplayName } from "@/lib/auth/roles";
 import { teamPageHref } from "@/lib/league/team-links";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
@@ -95,8 +96,8 @@ async function AccountSettingsContent() {
           </div>
           <div>
             <dt className="text-pitch-600">Role</dt>
-            <dd className="mt-0.5 font-medium uppercase tracking-wide text-pitch-950">
-              {profile?.role ?? "visitor"}
+            <dd className="mt-0.5 font-medium text-pitch-950">
+              {roleDisplayName(profile?.role)}
             </dd>
           </div>
         </dl>
@@ -112,8 +113,9 @@ async function AccountSettingsContent() {
         {linkedTeams.length === 0 ? (
           <p className="max-w-xl text-sm text-pitch-700">
             No franchise link yet. After you sign up, a League Owner links your
-            profile to a franchise seat. Until then you can browse leagues as a
-            visitor.
+            profile to a franchise seat, or you can create a franchise when
+            self-serve opens. League tools stay closed until a franchise is
+            selected.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -152,10 +154,14 @@ async function AccountSettingsContent() {
         </Link>
         {" · "}
         <Link
-          href="/l/dream-league/dashboard"
+          href="/create-franchise"
           className="underline hover:text-pitch-900"
         >
-          Dream League dashboard
+          Create franchise
+        </Link>
+        {" · "}
+        <Link href="/" className="underline hover:text-pitch-900">
+          Home
         </Link>
       </p>
     </>

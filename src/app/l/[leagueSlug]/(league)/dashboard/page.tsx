@@ -8,7 +8,6 @@ import { loadLeagueTable } from "@/lib/league/load-league-table";
 import { loadTeamPage } from "@/lib/league/load-team-page";
 import { leaguePath } from "@/lib/league/paths";
 import { teamPageHref } from "@/lib/league/team-links";
-import { getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 
 export default function DashboardPage({
@@ -35,7 +34,6 @@ async function DashboardContent({
   const league = await getLeagueBySlug(leagueSlug);
   const leagueName = league?.name ?? "League";
 
-  const session = await getSessionUser();
   const active = await getActiveFranchise();
   const franchiseForLeague =
     active?.leagueSlug === leagueSlug ? active : null;
@@ -66,9 +64,7 @@ async function DashboardContent({
         <p className="max-w-2xl text-base text-pitch-800">
           {franchiseForLeague && detail
             ? `You're in as ${detail.team.name}${seasonName ? ` · ${seasonName}` : ""}.`
-            : session
-              ? "Browse this league, or select a franchise to personalise your home."
-              : "Public league site — sign in and select a franchise to manage your team."}
+            : "Select a franchise to personalise this league home."}
         </p>
       </header>
 
@@ -104,31 +100,7 @@ async function DashboardContent({
             <Stat label="Goals against" value={String(detail.goals_against)} />
           </dl>
         </section>
-      ) : session ? (
-        <section className="space-y-3 border-l-4 border-pitch-600 py-2 pl-4">
-          <p className="text-sm text-pitch-800">
-            No franchise selected for this league yet.
-          </p>
-          <Link
-            href="/select-franchise"
-            className="inline-flex rounded-md bg-pitch-900 px-4 py-2 text-sm font-medium text-white hover:bg-pitch-800"
-          >
-            Select franchise
-          </Link>
-        </section>
-      ) : (
-        <section className="space-y-3 border-l-4 border-pitch-600 py-2 pl-4">
-          <p className="text-sm text-pitch-800">
-            League pages are public to browse. Sign in to enter as a manager.
-          </p>
-          <Link
-            href="/login?next=/select-franchise"
-            className="inline-flex rounded-md bg-pitch-900 px-4 py-2 text-sm font-medium text-white hover:bg-pitch-800"
-          >
-            Sign in
-          </Link>
-        </section>
-      )}
+      ) : null}
 
       <section className="space-y-3">
         <div className="flex items-baseline justify-between gap-3">

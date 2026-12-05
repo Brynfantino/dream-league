@@ -149,9 +149,12 @@ Phase 3 should move League Owner authority onto league memberships while keeping
 
 - Table `leagues` (+ `league_owners`); `seasons.league_id` with one active season **per league**
 - Existing competition seeded as slug `dream-league`
-- Post-login flow: **select franchise** → enter `/l/{leagueSlug}/…` league site
+- **`/` is the platform home** — welcome + sign in / create account; signed-in hub shows role (Visitor / Manager / League Owner / Platform Administrator)
+- Post-login flow: **select franchise** (or create franchise when available) → enter `/l/{leagueSlug}/…` league site
+- League routes require an active franchise cookie for that league slug; otherwise redirect to `/select-franchise` (or `/login`)
 - Active franchise stored in `dl_active_franchise` cookie
-- Platform Administration and Account Settings remain global (not under a league slug)
+- Platform Administration, Account Settings, My Franchises, and Create franchise remain global (not under a league slug)
+- Side nav shows league tools only after a franchise is selected
 - League site loaders (table, team, directory, transfers, cups, history, search) resolve seasons **by `league_id` / slug**, not by a global active flag alone
 - Historical season import is league-scoped (`--league-slug`); see `scripts/import-season/README-multi-league-import.md`
 - **Naming:** platform brand = Dream League; communities include live `dream-league` and **Dream League Founders** (`dream-league-founders`)

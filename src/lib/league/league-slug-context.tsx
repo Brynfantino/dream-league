@@ -11,7 +11,7 @@ export function LeagueSlugProvider({
   slug,
   children,
 }: {
-  slug: string;
+  slug: string | null;
   children: React.ReactNode;
 }) {
   return (

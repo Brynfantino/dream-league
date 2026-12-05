@@ -15,7 +15,7 @@ export async function signOutAction(): Promise<void> {
   if (supabase) {
     await supabase.auth.signOut();
   }
-  redirect("/login");
+  redirect("/");
 }
 
 export async function updateDisplayNameAction(

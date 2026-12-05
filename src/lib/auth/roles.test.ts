@@ -5,6 +5,7 @@ import {
   canAccessPlatformAdministration,
   roleAfterManagerLink,
   roleAfterManagerUnlink,
+  roleDisplayName,
 } from "./roles";
 
 assert.equal(canAccessCommissionerConsole("commissioner"), true);
@@ -14,6 +15,12 @@ assert.equal(canAccessCommissionerConsole(null), false);
 
 assert.equal(canAccessPlatformAdministration("platform_admin"), true);
 assert.equal(canAccessPlatformAdministration("commissioner"), false);
+
+assert.equal(roleDisplayName("visitor"), "Visitor");
+assert.equal(roleDisplayName("manager"), "Manager");
+assert.equal(roleDisplayName("commissioner"), "League Owner");
+assert.equal(roleDisplayName("platform_admin"), "Platform Administrator");
+assert.equal(roleDisplayName(null), "Visitor");
 
 assert.equal(roleAfterManagerLink("visitor"), "manager");
 assert.equal(roleAfterManagerLink("manager"), "manager");

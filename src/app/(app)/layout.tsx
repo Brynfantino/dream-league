@@ -3,7 +3,6 @@ import { connection } from "next/server";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { GlobalSearchFallback } from "@/components/search/global-search";
-import { GlobalSearchLoader } from "@/components/search/global-search-loader";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 
 /** Platform-level pages (account, franchise picker, platform admin). */
@@ -12,11 +11,8 @@ export default function PlatformAppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const search = (
-    <Suspense fallback={<GlobalSearchFallback />}>
-      <GlobalSearchLoader />
-    </Suspense>
-  );
+  // Search is league-scoped; keep it idle until a franchise is selected.
+  const search = <GlobalSearchFallback />;
 
   return (
     <Suspense

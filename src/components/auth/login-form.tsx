@@ -13,15 +13,17 @@ export function LoginForm({
   supabaseUrl = "",
   supabaseAnonKey = "",
   initialError = null,
+  initialMode = "sign_in",
 }: {
   configured: boolean;
   /** Passed from the server — published apps cannot expose these as NEXT_PUBLIC_*. */
   supabaseUrl?: string;
   supabaseAnonKey?: string;
   initialError?: string | null;
+  initialMode?: Mode;
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("sign_in");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -220,14 +222,11 @@ export function LoginForm({
       </form>
 
       <p className="text-sm text-pitch-600">
-        <Link
-          href="/l/dream-league/dashboard"
-          className="underline hover:text-pitch-900"
-        >
-          Continue without signing in
+        <Link href="/" className="underline hover:text-pitch-900">
+          Back to home
         </Link>
         {" — "}
-        browse the Dream League site as a visitor.
+        league tools unlock after you sign in and select a franchise.
       </p>
     </div>
   );

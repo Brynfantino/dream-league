@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 
@@ -54,17 +54,26 @@ async function LeagueLayoutWithSession({
   const league = await getLeagueBySlug(leagueSlug);
   if (!league) notFound();
 
+  const sessionUser = await getSessionUser();
+  const activeFranchise = await getActiveFranchise();
+  const franchiseForLeague =
+    activeFranchise?.leagueSlug === league.slug ? activeFranchise : null;
+
+  // League features require an explicit franchise selection for this community.
+  if (!franchiseForLeague) {
+    if (!sessionUser) {
+      redirect("/login?next=/select-franchise");
+    }
+    redirect("/select-franchise");
+  }
+
   const search = (
     <Suspense fallback={<GlobalSearchFallback />}>
       <GlobalSearchLoader leagueSlug={leagueSlug} />
     </Suspense>
   );
 
-  const sessionUser = await getSessionUser();
-  const profile = sessionUser ? await getCurrentProfile() : null;
-  const activeFranchise = await getActiveFranchise();
-  const franchiseForLeague =
-    activeFranchise?.leagueSlug === league.slug ? activeFranchise : null;
+  const profile = await getCurrentProfile();
 
   return (
     <AppShell
