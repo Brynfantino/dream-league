@@ -176,50 +176,35 @@ export const FRANCHISES: FranchiseDefinition[] = [
     canonicalName: "WOODHALL SPA WHITES",
     aliases: ["WOODHALL SPA WHITES"],
   },
+  // Continuity: current (2026/27) name is canonical; older names are aliases.
   {
     id: "founders-kings-xi",
     canonicalName: "KING'S XI",
     aliases: ["QUEEN'S XI", "KING'S XI"],
   },
   {
-    id: "founders-robson-rovers",
-    canonicalName: "ROBSON ROVERS",
-    aliases: ["ROBSON ROVERS"],
-  },
-  {
-    id: "founders-shagcity",
-    canonicalName: "#SHAGCITY",
-    aliases: ["#SHAGCITY"],
-  },
-  {
-    id: "founders-chouilly-shufflers",
-    canonicalName: "CHOULLY SHUFFLERS",
-    aliases: ["CHOULLY SHUFFLERS"],
-  },
-  {
-    id: "founders-perfidious-stirling",
-    canonicalName: "PERFIDIOUS STIRLING ALBION",
-    aliases: ["PERFIDIOUS STIRLING ALBION"],
-  },
-  {
-    id: "founders-holyfk",
-    canonicalName: "#HOLYF**K",
-    aliases: ["#HOLYF**K"],
-  },
-  {
-    id: "founders-edinburgh-stealers",
-    canonicalName: "EDINBURGH STEALERS",
-    aliases: ["EDINBURGH STEALERS"],
+    id: "founders-phoenix-flyers",
+    canonicalName: "PHOENIX FLYERS",
+    aliases: ["CHOULLY SHUFFLERS", "PHOENIX FLYERS"],
   },
   {
     id: "founders-munters-united",
     canonicalName: "MUNTERS UNITED",
-    aliases: ["MUNTERS UNITED"],
+    aliases: ["ROBSON ROVERS", "MUNTERS UNITED"],
   },
   {
-    id: "founders-phoenix-flyers",
-    canonicalName: "PHOENIX FLYERS",
-    aliases: ["PHOENIX FLYERS"],
+    id: "founders-holyfk",
+    canonicalName: "#HOLYF**K",
+    aliases: ["#SHAGCITY", "#HOLYF**K"],
+  },
+  {
+    id: "founders-edinburgh-stealers",
+    canonicalName: "EDINBURGH STEALERS",
+    aliases: [
+      "BETTER TOGETHER",
+      "PERFIDIOUS STIRLING ALBION",
+      "EDINBURGH STEALERS",
+    ],
   },
 ];
 

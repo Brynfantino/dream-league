@@ -9,6 +9,27 @@ assert.equal(
   resolveFranchiseId("QUEEN'S XI"),
   resolveFranchiseId("KING'S XI"),
 );
+assert.equal(
+  resolveFranchiseId("CHOULLY SHUFFLERS"),
+  resolveFranchiseId("PHOENIX FLYERS"),
+);
+assert.equal(
+  resolveFranchiseId("ROBSON ROVERS"),
+  resolveFranchiseId("MUNTERS UNITED"),
+);
+assert.equal(
+  resolveFranchiseId("#SHAGCITY"),
+  resolveFranchiseId("#HOLYF**K"),
+);
+assert.equal(
+  resolveFranchiseId("PERFIDIOUS STIRLING ALBION"),
+  resolveFranchiseId("EDINBURGH STEALERS"),
+);
+assert.equal(
+  resolveFranchiseId("BETTER TOGETHER"),
+  resolveFranchiseId("EDINBURGH STEALERS"),
+);
+
 assert.equal(resolveFranchiseId("DYNAMO DURHAM"), "founders-dynamo-durham");
 assert.equal(resolveFranchiseId("DURHAM DYNAMO"), "durham-dynamo");
 assert.notEqual(

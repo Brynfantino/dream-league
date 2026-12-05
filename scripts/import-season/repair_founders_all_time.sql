@@ -12,10 +12,15 @@
 --   1) scripts/import-season/seed_2018_19_founders.sql
 --   2) scripts/import-season/seed_2026_27_founders.sql
 --
--- Expected after repair (from workbook snapshots):
+-- Expected after repair (from workbook snapshots) + franchise continuity map:
 --   GLENS all-time GF ≈ 171 + 34 = 205
---   KING'S XI (continues QUEEN'S XI) shows combined 2018+2026 totals
---   2026-only sides (#HOLYF**K, EDINBURGH STEALERS, …) non-zero
+--   Continuity chains (current name carries history):
+--     KING'S XI ← QUEEN'S XI
+--     PHOENIX FLYERS ← CHOULLY SHUFFLERS
+--     MUNTERS UNITED ← ROBSON ROVERS
+--     #HOLYF**K ← #SHAGCITY
+--     EDINBURGH STEALERS ← PERFIDIOUS STIRLING ALBION ← BETTER TOGETHER
+--   Unrenamed sides still show combined season totals where they appear
 --
 -- Diagnostic only (safe read):
 
