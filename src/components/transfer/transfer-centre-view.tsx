@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { PlayerNameLink } from "@/components/league/player-name-link";
 import type {
@@ -6,6 +9,10 @@ import type {
   DerivedOutfieldTransfer,
 } from "@/lib/league/derive-transfers";
 import type { TransferCentreTeamCount } from "@/lib/league/load-transfer-centre";
+import {
+  DEFAULT_LEAGUE_SLUG,
+  leagueSlugFromPathname,
+} from "@/lib/league/paths";
 import { teamPageHref } from "@/lib/league/team-links";
 import type { PlayerPosition } from "@/types/database";
 
@@ -38,6 +45,9 @@ export function TransferCentreView({
   goalkeeperTransfers: DerivedGoalkeeperTransfer[];
   teamCounts: TransferCentreTeamCount[];
 }) {
+  const pathname = usePathname();
+  const leagueSlug =
+    leagueSlugFromPathname(pathname) ?? DEFAULT_LEAGUE_SLUG;
   const totalTransfers = outfieldTransfers.length + goalkeeperTransfers.length;
   const ambiguousCount =
     outfieldTransfers.filter((t) => t.pairing_ambiguous).length +
@@ -104,7 +114,7 @@ export function TransferCentreView({
                 >
                   <td className="px-3 py-3 font-medium">
                     <Link
-                      href={teamPageHref(row.team_id)}
+                      href={teamPageHref(row.team_id, leagueSlug)}
                       className="underline-offset-4 hover:underline"
                     >
                       {row.team_name}
@@ -189,7 +199,7 @@ export function TransferCentreView({
                     </td>
                     <td className="px-3 py-3 font-medium">
                       <Link
-                        href={teamPageHref(row.team_id)}
+                        href={teamPageHref(row.team_id, leagueSlug)}
                         className="underline-offset-4 hover:underline"
                       >
                         {row.team_name}
@@ -277,7 +287,7 @@ export function TransferCentreView({
                     </td>
                     <td className="px-3 py-3 font-medium">
                       <Link
-                        href={teamPageHref(row.team_id)}
+                        href={teamPageHref(row.team_id, leagueSlug)}
                         className="underline-offset-4 hover:underline"
                       >
                         {row.team_name}

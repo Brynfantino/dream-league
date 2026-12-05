@@ -211,7 +211,7 @@ export async function loadSearchIndex(
       id: `player:${name}`,
       label: name,
       subtitle: subtitleParts.length > 0 ? subtitleParts.join(" · ") : null,
-      href: playerPageHref(player.id),
+      href: playerPageHref(player.id, leagueSlug),
       terms: uniqueTerms(playerNameVariants(name)),
     });
   }
@@ -255,7 +255,7 @@ export async function loadSearchIndex(
           ? `Also: ${aliasHint}`
           : null
         : "Former franchise",
-      href: activeTeamId ? teamPageHref(activeTeamId) : null,
+      href: activeTeamId ? teamPageHref(activeTeamId, leagueSlug) : null,
       terms: uniqueTerms(nameSet),
     });
   }
@@ -281,7 +281,7 @@ export async function loadSearchIndex(
       id: `manager:${dedupeKey}`,
       label: name,
       subtitle: teamLabel,
-      href: activeTeamId ? teamPageHref(activeTeamId) : null,
+      href: activeTeamId ? teamPageHref(activeTeamId, leagueSlug) : null,
       terms: uniqueTerms([name]),
     });
   }
