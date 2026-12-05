@@ -1,7 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
 /**
@@ -14,12 +13,24 @@ import pg from "pg";
  *
  * Republishing can still leave Postgres empty until new webhooks arrive —
  * that wipe is expected; mid-session vanish/reappear is not.
+ *
+ * PGlite is loaded only for memory mode (dynamic import) so Matchday pages
+ * can compile/run with DATABASE_URL even if `@electric-sql/pglite` is not
+ * present in node_modules yet.
  */
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 
+type MatchdayLocalDb = {
+  query: <T>(
+    text: string,
+    params?: unknown[],
+  ) => Promise<{ rows: T[] }>;
+  exec: (sql: string) => Promise<unknown>;
+};
+
 type GlobalMatchdayDb = {
   pool?: pg.Pool;
-  local?: Promise<PGlite>;
+  local?: Promise<MatchdayLocalDb>;
 };
 
 const globalStore = globalThis as typeof globalThis & {
@@ -68,7 +79,24 @@ export function isMatchdayLocalMigration(file: string): boolean {
   return /^\d{3}_.+\.sql$/.test(file);
 }
 
-async function startLocal(): Promise<PGlite> {
+async function loadPGlite(): Promise<new () => MatchdayLocalDb> {
+  try {
+    const mod = await import(
+      /* webpackIgnore: true */
+      /* turbopackIgnore: true */
+      "@electric-sql/pglite"
+    );
+    return mod.PGlite as unknown as new () => MatchdayLocalDb;
+  } catch (error) {
+    throw new Error(
+      "Matchday memory mode requires @electric-sql/pglite. Run `npm install`, or set DATABASE_URL to use Postgres.",
+      { cause: error },
+    );
+  }
+}
+
+async function startLocal(): Promise<MatchdayLocalDb> {
+  const PGlite = await loadPGlite();
   const db = new PGlite();
   const dir = join(process.cwd(), "migrations");
   const files = (await readdir(dir).catch(() => []))
