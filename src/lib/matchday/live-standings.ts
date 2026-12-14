@@ -48,11 +48,15 @@ export type FranchiseDayScorer = {
   playerName: string;
   club: string | null;
   minute: string | null;
+  /** London calendar date (YYYY-MM-DD) for weekday display in the crest panel. */
+  occurredOn: string;
 };
 
 export type FranchiseDayConcession = {
   goalkeeperClub: string;
   minute: string | null;
+  /** London calendar date (YYYY-MM-DD) for weekday display in the crest panel. */
+  occurredOn: string;
 };
 
 /** Per-franchise game-day rollup for rondels + detail panel. */
@@ -335,12 +339,14 @@ function buildFranchiseDaySummaries(
         playerName: event.player_name ?? "Unknown",
         club: event.player_club,
         minute: event.minute,
+        occurredOn: event.occurred_on,
       });
     } else if (event.event_type === "gk_conceded") {
       summary.goalsAgainst += 1;
       summary.concessions.push({
         goalkeeperClub: event.goalkeeper_club ?? "Unknown club",
         minute: event.minute,
+        occurredOn: event.occurred_on,
       });
     }
   }

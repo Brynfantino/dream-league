@@ -84,7 +84,7 @@ async function main() {
   assert.equal(result.inserted[0]?.event_type, "goal_disallowed");
   assert.equal(
     result.inserted[0]?.provider_event_id,
-    "goal:812779:away:43:s|berge:disallowed",
+    "goal:812779:away:43:s|berge:disallowed:gk_conceded",
   );
 
   const remaining = await listMatchdayEventsForFixture("812779");
@@ -129,6 +129,124 @@ async function main() {
   });
   assert.equal(again.inserted.length, 0);
   assert.equal(again.removed.length, 0);
+
+  // Paired outfield + conceded for one overturned moment must both get
+  // goal_disallowed cards (unique provider ids per side).
+  await clearMatchdayEvents();
+  const palmerMoment = "goal:palmer-demo:away:82:c|palmer";
+  const palmerOutfield = await insertMatchdayEvent({
+    providerEventId: `${palmerMoment}:outfield`,
+    eventType: "outfield_goal",
+    occurredOn: "2026-12-13",
+    occurredAt: "2026-12-13T16:22:00.000Z",
+    minute: "82",
+    headline: "Cole Palmer scores for DEMO SCORER",
+    detail: "Cole Palmer (Chelsea) · Chelsea vs Manchester City · 82'",
+    playerName: "Cole Palmer",
+    playerClub: "Chelsea",
+    dreamLeagueTeam: "DEMO SCORER",
+    fixtureLabel: "Chelsea vs Manchester City",
+    sourceFixtureId: "palmer-demo",
+  });
+  assert.equal(palmerOutfield.inserted, true);
+  const cityConcede = await insertMatchdayEvent({
+    providerEventId: `${palmerMoment}:conceded`,
+    eventType: "gk_conceded",
+    occurredOn: "2026-12-13",
+    occurredAt: "2026-12-13T16:22:01.000Z",
+    minute: "82",
+    headline: "Manchester City concede — DEMO GK −1",
+    detail: "Goal by Cole Palmer (Chelsea) · Chelsea vs Manchester City · 82'",
+    goalkeeperClub: "Manchester City",
+    dreamLeagueTeam: "DEMO GK",
+    fixtureLabel: "Chelsea vs Manchester City",
+    sourceFixtureId: "palmer-demo",
+  });
+  assert.equal(cityConcede.inserted, true);
+
+  const paired = await reconcileFixtureMatchdayEvents({
+    fixtureId: "palmer-demo",
+    apiEvents: [
+      {
+        id: "other-goal",
+        type: "GOAL",
+        timeNum: 10,
+        homeScorer: "Someone Else",
+      },
+    ],
+  });
+  assert.equal(paired.inserted.length, 2);
+  const pairedIds = paired.inserted
+    .map((row) => row.provider_event_id)
+    .sort();
+  assert.deepEqual(pairedIds, [
+    `${palmerMoment}:disallowed:gk_conceded`,
+    `${palmerMoment}:disallowed:outfield_goal`,
+  ]);
+
+  // Legacy single `${moment}:disallowed` (outfield only) must still heal the
+  // orphan conceded on a later reconcile.
+  await clearMatchdayEvents();
+  const legacyOutfield = await insertMatchdayEvent({
+    providerEventId: `${palmerMoment}:outfield`,
+    eventType: "outfield_goal",
+    occurredOn: "2026-12-13",
+    occurredAt: "2026-12-13T16:22:00.000Z",
+    minute: "82",
+    headline: "Cole Palmer scores for DEMO SCORER",
+    playerName: "Cole Palmer",
+    playerClub: "Chelsea",
+    dreamLeagueTeam: "DEMO SCORER",
+    sourceFixtureId: "palmer-demo",
+  });
+  assert.equal(legacyOutfield.inserted, true);
+  const legacyConcede = await insertMatchdayEvent({
+    providerEventId: `${palmerMoment}:conceded`,
+    eventType: "gk_conceded",
+    occurredOn: "2026-12-13",
+    occurredAt: "2026-12-13T16:22:01.000Z",
+    minute: "82",
+    headline: "Manchester City concede — DEMO GK −1",
+    goalkeeperClub: "Manchester City",
+    dreamLeagueTeam: "DEMO GK",
+    sourceFixtureId: "palmer-demo",
+  });
+  assert.equal(legacyConcede.inserted, true);
+  const legacyCard = await insertMatchdayEvent({
+    providerEventId: `${palmerMoment}:disallowed`,
+    eventType: "goal_disallowed",
+    occurredOn: "2026-12-13",
+    occurredAt: "2026-12-13T16:23:00.000Z",
+    minute: "82",
+    headline: "GOAL DISALLOWED",
+    dreamLeagueTeam: "DEMO SCORER",
+    sourceFixtureId: "palmer-demo",
+    rawJson: {
+      disallowed: {
+        overturnedEventId: legacyOutfield.event.id,
+        overturnedEventType: "outfield_goal",
+        momentId: palmerMoment,
+      },
+    },
+  });
+  assert.equal(legacyCard.inserted, true);
+
+  const heal = await reconcileFixtureMatchdayEvents({
+    fixtureId: "palmer-demo",
+    apiEvents: [
+      {
+        id: "other-goal",
+        type: "GOAL",
+        timeNum: 10,
+        homeScorer: "Someone Else",
+      },
+    ],
+  });
+  assert.equal(heal.inserted.length, 1);
+  assert.equal(
+    heal.inserted[0]?.provider_event_id,
+    `${palmerMoment}:disallowed:gk_conceded`,
+  );
 
   await clearMatchdayEvents();
   console.log("reconcile-store.test.ts: ok");

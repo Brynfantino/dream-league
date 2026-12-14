@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import {
+  formatEventWeekday,
   formatFeedDayHeading,
   londonMidnightUtc,
   resolveGameweek,
@@ -48,5 +49,7 @@ assert.equal(
   formatFeedDayHeading("2026-11-26"),
   "THURSDAY 26 NOVEMBER",
 );
+assert.equal(formatEventWeekday("2026-12-12"), "SATURDAY");
+assert.equal(formatEventWeekday("2026-12-13"), "SUNDAY");
 
 console.log("gameweek tests passed");
