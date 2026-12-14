@@ -10,6 +10,7 @@ import {
   countGoalkeeperConcessionsInStints,
   countOutfieldGoalsByPlayer,
   countOutfieldGoalsInStints,
+  ownershipStintBounds,
   sortOutfieldSquad,
   sortTeamHistoryGoalkeepers,
   sortTeamHistoryOutfield,
@@ -125,7 +126,6 @@ export async function loadTeamPage(
   }
 
   const teamList = (teams ?? []) as TeamListItem[];
-  const teamNameById = new Map(teamList.map((t) => [t.id, t.name]));
 
   if (!teamId) {
     return {
@@ -155,8 +155,6 @@ export async function loadTeamPage(
     gkRes,
     historySquadRes,
     historyGkRes,
-    activeSquadOwnersRes,
-    activeGkOwnersRes,
     allSquadStintsRes,
     allGkStintsRes,
   ] = await Promise.all([
@@ -173,13 +171,13 @@ export async function loadTeamPage(
       .eq("season_id", activeSeason.id),
     supabase
       .from("squad_memberships")
-      .select("player_id, players(id, name, club, position)")
+      .select("player_id, acquired_at, players(id, name, club, position)")
       .eq("season_id", activeSeason.id)
       .eq("team_id", selected.id)
       .is("released_at", null),
     supabase
       .from("goalkeeper_memberships")
-      .select("goalkeeper_club_id, goalkeeper_clubs(id, name)")
+      .select("goalkeeper_club_id, acquired_at, goalkeeper_clubs(id, name)")
       .eq("season_id", activeSeason.id)
       .eq("team_id", selected.id)
       .is("released_at", null)
@@ -200,16 +198,6 @@ export async function loadTeamPage(
       .eq("season_id", activeSeason.id)
       .eq("team_id", selected.id)
       .not("released_at", "is", null),
-    supabase
-      .from("squad_memberships")
-      .select("player_id, team_id")
-      .eq("season_id", activeSeason.id)
-      .is("released_at", null),
-    supabase
-      .from("goalkeeper_memberships")
-      .select("goalkeeper_club_id, team_id")
-      .eq("season_id", activeSeason.id)
-      .is("released_at", null),
     supabase
       .from("squad_memberships")
       .select("acquired_at, released_at")
@@ -239,12 +227,6 @@ export async function loadTeamPage(
   }
   if (historyGkRes.error) {
     return { status: "error", message: historyGkRes.error.message };
-  }
-  if (activeSquadOwnersRes.error) {
-    return { status: "error", message: activeSquadOwnersRes.error.message };
-  }
-  if (activeGkOwnersRes.error) {
-    return { status: "error", message: activeGkOwnersRes.error.message };
   }
   if (allSquadStintsRes.error) {
     return { status: "error", message: allSquadStintsRes.error.message };
@@ -284,6 +266,7 @@ export async function loadTeamPage(
 
   type SquadJoinRow = {
     player_id: string;
+    acquired_at: string;
     players:
       | Pick<Player, "id" | "name" | "club" | "position">
       | Pick<Player, "id" | "name" | "club" | "position">[]
@@ -291,12 +274,12 @@ export async function loadTeamPage(
   };
 
   type HistorySquadJoinRow = SquadJoinRow & {
-    acquired_at: string;
     released_at: string;
   };
 
   type GkJoinRow = {
     goalkeeper_club_id: string;
+    acquired_at: string;
     goalkeeper_clubs:
       | Pick<GoalkeeperClub, "id" | "name">
       | Pick<GoalkeeperClub, "id" | "name">[]
@@ -304,7 +287,6 @@ export async function loadTeamPage(
   };
 
   type HistoryGkJoinRow = GkJoinRow & {
-    acquired_at: string;
     released_at: string;
   };
 
@@ -320,6 +302,7 @@ export async function loadTeamPage(
       club: canonicalizeClubName(player.club),
       position: player.position as PlayerPosition,
       goals: goalsByPlayer.get(player.id) ?? 0,
+      joined_on: row.acquired_at ? row.acquired_at.slice(0, 10) : null,
     });
   }
 
@@ -336,26 +319,9 @@ export async function loadTeamPage(
         goalkeeper_club_id: club.id,
         name: canonicalizeClubName(club.name) ?? club.name,
         concessions: countGoalkeeperConcessions(teamEvents, club.id),
+        joined_on: gkRow.acquired_at ? gkRow.acquired_at.slice(0, 10) : null,
       };
     }
-  }
-
-  const currentOwnerByPlayer = new Map<string, string>();
-  for (const row of (activeSquadOwnersRes.data ?? []) as {
-    player_id: string;
-    team_id: string;
-  }[]) {
-    const name = teamNameById.get(row.team_id);
-    if (name) currentOwnerByPlayer.set(row.player_id, name);
-  }
-
-  const currentOwnerByGk = new Map<string, string>();
-  for (const row of (activeGkOwnersRes.data ?? []) as {
-    goalkeeper_club_id: string;
-    team_id: string;
-  }[]) {
-    const name = teamNameById.get(row.team_id);
-    if (name) currentOwnerByGk.set(row.goalkeeper_club_id, name);
   }
 
   const historyStintsByPlayer = new Map<
@@ -384,6 +350,7 @@ export async function loadTeamPage(
 
   const historyOutfield: TeamHistoryOutfield[] = [];
   for (const { player, stints } of historyStintsByPlayer.values()) {
+    const bounds = ownershipStintBounds(stints);
     historyOutfield.push({
       player_id: player.id,
       name: canonicalizePlayerName(player.name),
@@ -395,7 +362,8 @@ export async function loadTeamPage(
         player.id,
         stints,
       ),
-      current_owner: currentOwnerByPlayer.get(player.id) ?? null,
+      joined_on: bounds.joined_on,
+      left_on: bounds.left_on,
     });
   }
 
@@ -427,6 +395,7 @@ export async function loadTeamPage(
 
   const historyGoalkeepers: TeamHistoryGoalkeeper[] = [];
   for (const { club, stints } of historyStintsByGk.values()) {
+    const bounds = ownershipStintBounds(stints);
     historyGoalkeepers.push({
       goalkeeper_club_id: club.id,
       name: canonicalizeClubName(club.name) ?? club.name,
@@ -436,7 +405,8 @@ export async function loadTeamPage(
         club.id,
         stints,
       ),
-      current_owner: currentOwnerByGk.get(club.id) ?? null,
+      joined_on: bounds.joined_on,
+      left_on: bounds.left_on,
     });
   }
 

@@ -11,6 +11,7 @@ test("dedupeOutfieldSquadByIdentity keeps one row per name+club+position", () =>
       club: "LIVERPOOL",
       position: "FWD" as const,
       goals: 16,
+      joined_on: "2026-08-01",
     },
     {
       player_id: "b",
@@ -18,6 +19,7 @@ test("dedupeOutfieldSquadByIdentity keeps one row per name+club+position", () =>
       club: "LIVERPOOL",
       position: "FWD" as const,
       goals: 16,
+      joined_on: "2026-09-01",
     },
     {
       player_id: "c",
@@ -25,12 +27,12 @@ test("dedupeOutfieldSquadByIdentity keeps one row per name+club+position", () =>
       club: "MANCHESTER CITY",
       position: "FWD" as const,
       goals: 21,
+      joined_on: null,
     },
   ];
   const deduped = dedupeOutfieldSquadByIdentity(members);
   assert.equal(deduped.length, 2);
-  assert.equal(
-    deduped.filter((m) => m.name === "ROBERTO FIRMINO").length,
-    1,
-  );
+  const firmino = deduped.find((m) => m.name === "ROBERTO FIRMINO");
+  assert.ok(firmino);
+  assert.equal(firmino.joined_on, "2026-08-01");
 });

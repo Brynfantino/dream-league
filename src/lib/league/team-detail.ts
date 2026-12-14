@@ -11,6 +11,8 @@ export type SquadOutfieldMember = {
   position: PlayerPosition;
   /** outfield_goal events for this team in the active season */
   goals: number;
+  /** Membership acquired_at (date-only / ISO); null when unknown. */
+  joined_on: string | null;
 };
 
 export type SquadGoalkeeper = {
@@ -18,6 +20,8 @@ export type SquadGoalkeeper = {
   name: string;
   /** gk_conceded events for this club while owned by this team */
   concessions: number;
+  /** Membership acquired_at (date-only / ISO); null when unknown. */
+  joined_on: string | null;
 };
 
 const POSITION_ORDER: Record<PlayerPosition, number> = {
@@ -48,9 +52,21 @@ export function dedupeOutfieldSquadByIdentity(
   for (const member of members) {
     const key = `${member.position}|${member.name}|${member.club ?? ""}`;
     const prev = byKey.get(key);
-    if (!prev || member.goals > prev.goals) {
+    if (!prev) {
       byKey.set(key, member);
+      continue;
     }
+    const next: SquadOutfieldMember = {
+      ...prev,
+      goals: Math.max(prev.goals, member.goals),
+      joined_on:
+        prev.joined_on && member.joined_on
+          ? prev.joined_on <= member.joined_on
+            ? prev.joined_on
+            : member.joined_on
+          : prev.joined_on ?? member.joined_on,
+    };
+    byKey.set(key, next);
   }
   return [...byKey.values()];
 }
@@ -108,8 +124,10 @@ export type TeamHistoryOutfield = {
   position: PlayerPosition;
   /** outfield_goal events for this team during released ownership stint(s) */
   goals: number;
-  /** Active owner team name, if any */
-  current_owner: string | null;
+  /** Earliest acquired_at across stints on this team. */
+  joined_on: string | null;
+  /** Latest released_at across stints on this team. */
+  left_on: string | null;
 };
 
 export type TeamHistoryGoalkeeper = {
@@ -117,8 +135,10 @@ export type TeamHistoryGoalkeeper = {
   name: string;
   /** gk_conceded events for this team during released ownership stint(s) */
   concessions: number;
-  /** Active owner team name, if any */
-  current_owner: string | null;
+  /** Earliest acquired_at across stints on this team. */
+  joined_on: string | null;
+  /** Latest released_at across stints on this team. */
+  left_on: string | null;
 };
 
 /** Compare goal_events.occurred_on (date) to membership acquired_at / released_at. */
@@ -138,6 +158,49 @@ export type OwnershipStint = {
   acquired_at: string;
   released_at: string | null;
 };
+
+/** First join / last leave across one or more ownership stints. */
+export function ownershipStintBounds(stints: OwnershipStint[]): {
+  joined_on: string | null;
+  left_on: string | null;
+} {
+  if (stints.length === 0) return { joined_on: null, left_on: null };
+  const joinedDates = stints
+    .map((s) => s.acquired_at.slice(0, 10))
+    .filter(Boolean)
+    .sort();
+  const leftDates = stints
+    .map((s) => (s.released_at ? s.released_at.slice(0, 10) : null))
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  return {
+    joined_on: joinedDates[0] ?? null,
+    left_on: leftDates.length > 0 ? leftDates[leftDates.length - 1]! : null,
+  };
+}
+
+/** Display membership dates (UTC for date-only strings). */
+export function formatMembershipDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const day = iso.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    const [y, m, d] = day.split("-").map(Number);
+    if (!y || !m || !d) return "—";
+    return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 /**
  * Count outfield_goal events for a player on a team within any of the given
