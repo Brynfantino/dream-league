@@ -1,7 +1,8 @@
 # Goal API → official scoring ledger
 
-**Status:** design agreed 2026-12-06 — implementation follows in separate PRs.  
-**Intent:** make Goal API the single source of truth for live scoring across the whole site, not a Matchday-only side feed. Until full go-live, keep a **manual catch-up / correction** path so standings can be forced correct at a known moment.
+**Status:** design on main; Phase A+B implementation in progress (dual-write + cutover + catch-up).  
+**Intent:** make Goal API the single source of truth for live scoring across the whole site, not a Matchday-only side feed. Until full go-live, keep a **manual catch-up / correction** path so standings can be forced correct at a known moment.  
+**Operator runbook:** `docs/goal-api-catch-up.md`.
 
 ## Current state
 
@@ -95,11 +96,11 @@ Matchday ingest explicitly **does not** write `goal_events` today. Tracker cover
 - Reworking Insights/Records formulas beyond reading the same ledger.
 - Cup draw / commissioner flows (except reusing commissioner auth for manual edits if we add a UI).
 
-## First build PR (next)
+## First build PR (Phase A+B)
 
-1. Lock Phase A types + provenance + cutover env.
-2. Dual-write Goal API → `goal_events` for **Dream League** active season only (Founders fan-out can follow immediately after).
-3. Document / script **catch-up to T** (re-seed or manual) so integration testing can start on a correct baseline.
+1. ~~Lock Phase A types + provenance + cutover env.~~
+2. ~~Dual-write Goal API → `goal_events` for **Dream League** active season only~~ (Founders fan-out follows).
+3. ~~Document catch-up to T~~ — see `docs/goal-api-catch-up.md`; re-seed from latest workbook still an operator step before enabling flags.
 
 ## References
 

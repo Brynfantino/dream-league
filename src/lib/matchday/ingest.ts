@@ -13,6 +13,10 @@ import {
   stableGoalMomentId,
   type GoalApiEventRow,
 } from "./goal-api";
+import {
+  dualWriteMatchdayInserted,
+  removeLedgerEventsForProviderIds,
+} from "./ledger-write";
 import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
 import { loadMatchdayOwnership, type MatchdayOwnership } from "./ownership";
 import { reconcileFixtureMatchdayEvents } from "./reconcile-fixture";
@@ -155,7 +159,8 @@ async function insertDreamLeagueGoalMoment(args: {
 
 /**
  * Process one Goal API webhook delivery into Matchday feed rows.
- * Official `goal_events` ledger is not written here.
+ * When GOAL_API_LEDGER_WRITE + GOAL_API_CUTOVER_AT are set, also dual-writes
+ * scoring moments into Supabase `goal_events` (official ledger).
  */
 export async function ingestGoalApiWebhook(
   payload: GoalApiWebhookPayload,
@@ -241,10 +246,12 @@ export async function ingestGoalApiWebhook(
     });
     removed.push(...reconcile.removed);
     inserted.push(...reconcile.inserted);
+    await syncOfficialLedger({ inserted, removed });
 
     // Backfill any live Goal API goals we missed (e.g. earlier webhook race).
+    const backfilled: MatchdayLiveEvent[] = [];
     for (const goalRow of events.filter(eventLooksLikeGoal)) {
-      inserted.push(
+      backfilled.push(
         ...(await insertDreamLeagueGoalMoment({
           goalRow,
           fixtureId,
@@ -257,6 +264,10 @@ export async function ingestGoalApiWebhook(
           webhook: payload,
         })),
       );
+    }
+    inserted.push(...backfilled);
+    if (backfilled.length > 0) {
+      await syncOfficialLedger({ inserted: backfilled, removed: [] });
     }
 
     return {
@@ -317,6 +328,7 @@ export async function ingestGoalApiWebhook(
   const goalRow =
     pickGoalForWebhook(events, data) ?? goalRowFromWebhookData(data);
   if (!goalRow) {
+    await syncOfficialLedger({ inserted: [], removed });
     return {
       handled: eventName,
       inserted,
@@ -358,6 +370,7 @@ export async function ingestGoalApiWebhook(
   }
   if (rowsToInsert.length === 0) rowsToInsert.push(goalRow);
 
+  const beforeGoals = inserted.length;
   for (const row of rowsToInsert) {
     inserted.push(
       ...(await insertDreamLeagueGoalMoment({
@@ -373,6 +386,10 @@ export async function ingestGoalApiWebhook(
       })),
     );
   }
+  await syncOfficialLedger({
+    inserted: inserted.slice(beforeGoals),
+    removed,
+  });
 
   if (inserted.length === 0 && removed.length === 0) {
     return {
@@ -385,4 +402,24 @@ export async function ingestGoalApiWebhook(
   }
 
   return { handled: eventName, inserted, removed, storageMode };
+}
+
+async function syncOfficialLedger(args: {
+  inserted: MatchdayLiveEvent[];
+  removed: MatchdayLiveEvent[];
+}): Promise<void> {
+  const providerIds = args.removed
+    .filter(
+      (event) =>
+        event.event_type === "outfield_goal" ||
+        event.event_type === "gk_conceded",
+    )
+    .map((event) => event.provider_event_id)
+    .filter((id): id is string => Boolean(id));
+  if (providerIds.length > 0) {
+    await removeLedgerEventsForProviderIds(providerIds);
+  }
+  if (args.inserted.length > 0) {
+    await dualWriteMatchdayInserted(args.inserted);
+  }
 }
