@@ -1556,6 +1556,19 @@ join (values
   on v.team_name = t.name
 join public.goalkeeper_clubs g on g.name = v.club_name;
 
+-- Re-link Bryn → DURHAM DYNAMO after catch-up recreate (profile_id starts null).
+update public.team_managers tm
+set profile_id = u.id
+from public.teams t
+join public.seasons s on s.id = t.season_id
+join public.leagues l on l.id = s.league_id
+join auth.users u on lower(u.email) = lower('bryn.coombe@hotmail.com')
+where tm.team_id = t.id
+  and t.name = 'DURHAM DYNAMO'
+  and l.slug = 'dream-league'
+  and s.name = '2026/2027'
+  and tm.display_name = 'BRYN COOMBE';
+
 commit;
 
 -- Expected: 14 teams, 196 outfield memberships, 23 GK memberships,

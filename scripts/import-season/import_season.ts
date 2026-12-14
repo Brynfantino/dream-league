@@ -199,6 +199,11 @@ async function main() {
   }
   console.log("team_managers", managerPayload.length);
 
+  // Season replace recreates seats with null profile_id. Re-apply known owner
+  // links (same as seed_2026_27*.sql) so Account Settings / franchise picker
+  // keep Dream League + Founders after catch-up.
+  await relinkKnownOwnerSeats(supabase, league.slug, teamIdByName);
+
   const { data: gkRows, error: gkErr } = await supabase
     .from("goalkeeper_clubs")
     .insert(gkClubs.map((c) => ({ name: c.name })))
@@ -290,6 +295,63 @@ async function main() {
   }
 
   console.log("Done. No cup/BFL/bets. Link managers via MANAGER_LINK.md.");
+}
+
+/** Known manager email → franchise seat after a full season recreate. */
+async function relinkKnownOwnerSeats(
+  supabase: SupabaseClient,
+  leagueSlug: string,
+  teamIdByName: Map<string, string>,
+) {
+  const links: Array<{ email: string; teamName: string; displayName: string }> =
+    [];
+  if (leagueSlug === "dream-league") {
+    links.push({
+      email: "bryn.coombe@hotmail.com",
+      teamName: "DURHAM DYNAMO",
+      displayName: "BRYN COOMBE",
+    });
+  }
+  if (leagueSlug === "dream-league-founders") {
+    links.push({
+      email: "bryn.coombe@hotmail.com",
+      teamName: "DYNAMO DURHAM",
+      displayName: "BRYN COOMBE",
+    });
+  }
+  if (links.length === 0) return;
+
+  const { data: listed, error: listError } =
+    await supabase.auth.admin.listUsers({ perPage: 200 });
+  if (listError) {
+    console.warn("Could not list auth users for seat re-link:", listError.message);
+    return;
+  }
+  const users = listed?.users ?? [];
+
+  for (const link of links) {
+    const teamId = teamIdByName.get(link.teamName);
+    if (!teamId) continue;
+    const user = users.find(
+      (u) => (u.email ?? "").toLowerCase() === link.email.toLowerCase(),
+    );
+    if (!user) {
+      console.warn(`No auth user for ${link.email}; skip ${link.teamName} link.`);
+      continue;
+    }
+    const { error } = await supabase
+      .from("team_managers")
+      .update({ profile_id: user.id })
+      .eq("team_id", teamId)
+      .eq("display_name", link.displayName);
+    if (error) {
+      console.warn(
+        `Could not re-link ${link.displayName} → ${link.teamName}: ${error.message}`,
+      );
+    } else {
+      console.log(`Re-linked ${link.email} → ${link.teamName}`);
+    }
+  }
 }
 
 async function insertSyntheticGoals(

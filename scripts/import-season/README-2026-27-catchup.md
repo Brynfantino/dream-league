@@ -22,4 +22,9 @@ npx tsx scripts/import-season/import_season.ts --league-slug dream-league --appl
 
 **Option B — SQL Editor:** paste `seed_2026_27.sql` (scoped to `dream-league` only).
 
+The seed recreates manager seats with `profile_id` null, then re-links
+`bryn.coombe@hotmail.com` → **DURHAM DYNAMO** (same pattern as Founders →
+DYNAMO DURHAM). Without that step, Account Settings / Select franchise only
+show Founders.
+
 Then confirm the live table matches the workbook (Durham Dynamo 43 pts, 67–24, etc.) before setting `GOAL_API_CUTOVER_AT` / `GOAL_API_LEDGER_WRITE`.
