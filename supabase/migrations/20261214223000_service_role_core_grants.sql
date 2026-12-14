@@ -1,25 +1,42 @@
 -- Service role needs table privileges for catch-up imports and Goal API
 -- ledger dual-write. Public-read grants only covered anon/authenticated;
 -- leagues/league_owners already had service_role ALL from multi-league.
+--
+-- Only grant on tables that exist in this project (some cup/platform
+-- migrations may not have been applied to every environment).
 
 grant usage on schema public to service_role;
 
-grant all on table public.seasons to service_role;
-grant all on table public.profiles to service_role;
-grant all on table public.teams to service_role;
-grant all on table public.team_managers to service_role;
-grant all on table public.goalkeeper_clubs to service_role;
-grant all on table public.players to service_role;
-grant all on table public.squad_memberships to service_role;
-grant all on table public.goalkeeper_memberships to service_role;
-grant all on table public.goal_events to service_role;
-grant all on table public.transfers to service_role;
-grant all on table public.cup_ties to service_role;
-grant all on table public.honours to service_role;
-grant all on table public.cup_competitions to service_role;
-grant all on table public.cup_weekends to service_role;
-grant all on table public.cup_entrants to service_role;
-grant all on table public.platform_cup_weekends to service_role;
+do $$
+declare
+  t text;
+  tables text[] := array[
+    'seasons',
+    'profiles',
+    'teams',
+    'team_managers',
+    'goalkeeper_clubs',
+    'players',
+    'squad_memberships',
+    'goalkeeper_memberships',
+    'goal_events',
+    'transfers',
+    'cup_ties',
+    'honours',
+    'cup_competitions',
+    'cup_weekends',
+    'cup_entrants',
+    'platform_cup_weekends'
+  ];
+begin
+  foreach t in array tables
+  loop
+    if to_regclass('public.' || t) is not null then
+      execute format('grant all on table public.%I to service_role', t);
+    end if;
+  end loop;
+end
+$$;
 
 -- Transitional: commissioners + platform admins own both live communities so
 -- manager linking and ledger ops work after catch-up reseeds.
