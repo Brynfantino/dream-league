@@ -7,7 +7,7 @@ Extracts: `data-2026-27-founders/*.json`
 Seed: `seed_2026_27_founders.sql`
 
 Suggested Goal API cutover (same as Dream League): **`2026-12-14`**.  
-**Note:** Phase A+B dual-write currently resolves ledger rows for `dream-league` only; Founders live Goal API → `goal_events` fan-out is still pending. After this seed, Founders standings match the sheet; tonight’s API goals update Founders pages only once fan-out lands.
+After this seed + cutover flags, Goal API fan-out writes Founders `goal_events` when Founders owns the scorer/GK club (same webhook as Dream League).
 
 ## Locked notes
 

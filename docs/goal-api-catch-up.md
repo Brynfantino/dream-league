@@ -12,7 +12,7 @@ Latest verified workbook through Sunday 13 Dec 2026:
 - Suggested cutover: **`GOAL_API_CUTOVER_AT=2026-12-14`** (Monday 00:00 London after that weekend)
 - Catch-up: re-extract / re-seed active-season Dream League `goal_events` from that sheet so table GF/GA/points match the Table tab, **then** enable dual-write
 
-Founders needs its own sheet and cutover when that community is enabled.
+Founders catch-up uses `seed_2026_27_founders.sql` (same cutover date). Live Goal API fan-out writes official ledger rows for both `dream-league` and `dream-league-founders` when each owns the asset.
 
 ## Env flags (published app / Cloud Agent secrets)
 

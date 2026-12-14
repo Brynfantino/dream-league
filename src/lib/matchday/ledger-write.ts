@@ -14,6 +14,11 @@ import {
   type GoalEventSource,
 } from "./ledger-provenance";
 import { resolveLedgerIds } from "./ledger-resolve";
+import {
+  MATCHDAY_LEDGER_LEAGUE_SLUGS,
+  loadMatchdayOwnershipForLeague,
+} from "./ownership";
+import { reattributeMatchdayEventsForOwnership } from "./reattribute-events";
 import type { MatchdayLiveEvent } from "./types";
 
 export type LedgerWriteResult =
@@ -86,10 +91,13 @@ export async function upsertGoalEventFromMatchday(
     provider_event_id: providerEventId,
   };
 
+  // Scoped by season so the same Goal API moment can fan out to Dream League
+  // and Founders without colliding on provider_event_id.
   const { data: existing } = await supabase
     .from("goal_events")
     .select("id, source")
     .eq("provider_event_id", providerEventId)
+    .eq("season_id", ids.seasonId)
     .maybeSingle();
 
   if (existing?.id) {
@@ -116,16 +124,24 @@ export async function upsertGoalEventFromMatchday(
 }
 
 /**
- * Dual-write every newly inserted Matchday scoring event; ignore feed-only types.
+ * Dual-write every newly inserted Matchday scoring event into each fan-out
+ * community that owns the asset. Rematches player/club → franchise per league
+ * so Founders never inherits Dream League team names.
  */
 export async function dualWriteMatchdayInserted(
   inserted: MatchdayLiveEvent[],
-  opts: { leagueSlug?: string } = {},
+  opts: {
+    leagueSlug?: string;
+    leagueSlugs?: readonly string[];
+  } = {},
 ): Promise<{ wrote: number; skipped: number; errors: string[] }> {
   let wrote = 0;
   let skipped = 0;
   const errors: string[] = [];
   const supabase = createAdminClient();
+  const leagueSlugs =
+    opts.leagueSlugs ??
+    (opts.leagueSlug ? [opts.leagueSlug] : MATCHDAY_LEDGER_LEAGUE_SLUGS);
 
   for (const event of inserted) {
     if (
@@ -134,18 +150,34 @@ export async function dualWriteMatchdayInserted(
     ) {
       continue;
     }
-    const result = await upsertGoalEventFromMatchday(event, {
-      supabase,
-      leagueSlug: opts.leagueSlug,
-    });
-    if (!result.ok) {
-      errors.push(`${event.provider_event_id ?? event.id}: ${result.reason}`);
-      continue;
-    }
-    if (result.action === "inserted" || result.action === "updated") {
-      wrote += 1;
-    } else {
-      skipped += 1;
+
+    for (const leagueSlug of leagueSlugs) {
+      const ownership = loadMatchdayOwnershipForLeague(leagueSlug);
+      const remapped = reattributeMatchdayEventsForOwnership(
+        [event],
+        ownership,
+      );
+      const attributed = remapped[0];
+      if (!attributed) {
+        skipped += 1;
+        continue;
+      }
+
+      const result = await upsertGoalEventFromMatchday(attributed, {
+        supabase,
+        leagueSlug,
+      });
+      if (!result.ok) {
+        errors.push(
+          `${leagueSlug}:${event.provider_event_id ?? event.id}: ${result.reason}`,
+        );
+        continue;
+      }
+      if (result.action === "inserted" || result.action === "updated") {
+        wrote += 1;
+      } else {
+        skipped += 1;
+      }
     }
   }
   return { wrote, skipped, errors };
