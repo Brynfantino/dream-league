@@ -1,12 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import type { FranchiseSeat } from "@/lib/league/franchises";
 
 export function SelectFranchiseForm({ seats }: { seats: FranchiseSeat[] }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -14,21 +12,14 @@ export function SelectFranchiseForm({ seats }: { seats: FranchiseSeat[] }) {
   function enterFranchise(teamId: string) {
     setError(null);
     setPendingId(teamId);
-    startTransition(async () => {
+    startTransition(() => {
       try {
-        const res = await fetch("/api/franchise/enter", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ teamId }),
-        });
-        const data = (await res.json()) as { error?: string; href?: string };
-        if (!res.ok) {
-          setError(data.error ?? "Could not enter franchise.");
-          setPendingId(null);
-          return;
-        }
-        router.replace(data.href ?? "/select-franchise");
-        router.refresh();
+        // Prefer the GET enter URL: Set-Cookie + redirect land in one
+        // navigation. Soft client nav after POST can race the cookie against
+        // the league layout gate and bounce multi-league users back.
+        window.location.assign(
+          `/api/franchise/enter?teamId=${encodeURIComponent(teamId)}`,
+        );
       } catch {
         setError("Could not enter franchise.");
         setPendingId(null);

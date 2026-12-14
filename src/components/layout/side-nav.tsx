@@ -136,6 +136,11 @@ export function SideNav({
 
       {inLeague ? (
         <nav aria-label="Primary" className="flex flex-col gap-0.5">
+          <SideLink
+            href="/select-franchise"
+            label="Switch franchise"
+            onNavigate={onNavigate}
+          />
           {primary.map((item) => (
             <SideLink key={item.href} {...item} onNavigate={onNavigate} />
           ))}
