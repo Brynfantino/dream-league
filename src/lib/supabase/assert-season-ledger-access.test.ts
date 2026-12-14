@@ -8,6 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   assertSeasonLedgerAccess,
   assertTeamInSeason,
+  assertTeamLeagueAccess,
 } from "./assert-season-ledger-access";
 
 type Row = Record<string, unknown> | null;
@@ -106,6 +107,27 @@ async function main() {
       teamId: "team-1",
     });
     assert.equal(bad.ok, false);
+  }
+
+  {
+    const supabase = mockClient({
+      teams: { id: "team-1", season_id: "season-1" },
+      seasons: { id: "season-1", league_id: "league-a" },
+      league_owners: { id: "own-1", league_id: "league-a", profile_id: "u2" },
+    });
+    const ok = await assertTeamLeagueAccess(supabase, {
+      userId: "u2",
+      role: "commissioner",
+      teamId: "team-1",
+    });
+    assert.equal(ok.ok, true);
+
+    const denied = await assertTeamLeagueAccess(supabase, {
+      userId: "u9",
+      role: "commissioner",
+      teamId: "team-1",
+    });
+    assert.equal(denied.ok, false);
   }
 
   console.log("assert-season-ledger-access.test.ts: ok");

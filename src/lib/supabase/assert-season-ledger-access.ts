@@ -97,3 +97,36 @@ export async function assertTeamInSeason(
 
   return { ok: true };
 }
+
+/**
+ * Ensure the signed-in user may manage manager seats for a franchise team:
+ * platform admin, or league_owners for that team's season league.
+ */
+export async function assertTeamLeagueAccess(
+  supabase: SupabaseClient,
+  args: { userId: string; role: UserRole; teamId: string },
+): Promise<SeasonLedgerAccess> {
+  const teamId = args.teamId.trim();
+  if (!teamId) {
+    return { ok: false, error: "teamId is required.", status: 400 };
+  }
+
+  const { data: team, error: teamError } = await supabase
+    .from("teams")
+    .select("id, season_id")
+    .eq("id", teamId)
+    .maybeSingle();
+
+  if (teamError) {
+    return { ok: false, error: teamError.message, status: 500 };
+  }
+  if (!team?.season_id) {
+    return { ok: false, error: "Team not found.", status: 404 };
+  }
+
+  return assertSeasonLedgerAccess(supabase, {
+    userId: args.userId,
+    role: args.role,
+    seasonId: String(team.season_id),
+  });
+}

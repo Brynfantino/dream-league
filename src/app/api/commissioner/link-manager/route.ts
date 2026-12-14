@@ -28,10 +28,12 @@ export async function POST(request: Request) {
     teamManagerId: String(body.teamManagerId ?? ""),
     profileId: body.profileId ? String(body.profileId) : undefined,
     email: body.email ? String(body.email) : undefined,
+    actorUserId: auth.userId,
+    actorRole: auth.role,
   });
 
   if (!result.ok) {
-    return Response.json(result, { status: 400 });
+    return Response.json(result, { status: result.status ?? 400 });
   }
 
   return Response.json(result);
