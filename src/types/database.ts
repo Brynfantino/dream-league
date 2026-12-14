@@ -20,6 +20,9 @@ export type PlayerPosition = "DEF" | "MID" | "FWD";
 
 export type GoalEventType = "outfield_goal" | "gk_conceded";
 
+/** Provenance for official ledger rows (import seed, Goal API, manual catch-up). */
+export type GoalEventSource = "import" | "goal_api" | "manual";
+
 export type TransferStatus =
   | "proposed"
   | "approved"
@@ -120,6 +123,10 @@ export type GoalEvent = {
   notes: string | null;
   recorded_by: string | null;
   created_at: string;
+  /** Null on legacy rows until backfilled from notes / migration. */
+  source?: GoalEventSource | null;
+  /** Stable Goal API moment id when dual-written; unique when set. */
+  provider_event_id?: string | null;
 };
 
 export type Transfer = {
