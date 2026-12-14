@@ -93,6 +93,7 @@ assert.equal(franchiseDays.length, 2);
 assert.equal(topMovers[0]?.teamName, "CHARLIE");
 assert.equal(topMovers[0]?.pointsDelta, 1);
 assert.equal(topMovers[0]?.scorers[0]?.playerName, "Test Player");
+assert.equal(topMovers[0]?.scorers[0]?.occurredOn, "2026-12-02");
 
 const overturned = buildLiveMatchdayView(baseline, [
   event({
@@ -134,5 +135,99 @@ assert.equal(
   "gf_reversed",
 );
 assert.equal(overturned.franchiseDays[0]?.goalsFor ?? 0, 0);
+
+// Paired scorer + concession overturned together → both GF and GA reversed.
+const pairedVar = buildLiveMatchdayView(baseline, [
+  event({
+    id: "palmer-gf",
+    event_type: "outfield_goal",
+    occurred_at: "2026-12-13T16:22:00.000Z",
+    occurred_on: "2026-12-13",
+    dream_league_team: "CHARLIE",
+    player_name: "Cole Palmer",
+    player_club: "Chelsea",
+    minute: "82",
+    headline: "Cole Palmer scores for CHARLIE",
+  }),
+  event({
+    id: "city-ga",
+    event_type: "gk_conceded",
+    occurred_at: "2026-12-13T16:22:01.000Z",
+    occurred_on: "2026-12-13",
+    dream_league_team: "BRAVO",
+    goalkeeper_club: "Manchester City",
+    minute: "82",
+    headline: "Manchester City concede — BRAVO −1",
+  }),
+  event({
+    id: "palmer-disallowed",
+    event_type: "goal_disallowed",
+    occurred_at: "2026-12-13T16:23:00.000Z",
+    occurred_on: "2026-12-13",
+    dream_league_team: "CHARLIE",
+    headline: "GOAL DISALLOWED",
+    raw_json: JSON.stringify({
+      disallowed: {
+        overturnedEventId: "palmer-gf",
+        overturnedEventType: "outfield_goal",
+        momentId: "goal:palmer-demo:away:82:c|palmer",
+      },
+    }),
+  }),
+  event({
+    id: "city-disallowed",
+    event_type: "goal_disallowed",
+    occurred_at: "2026-12-13T16:23:01.000Z",
+    occurred_on: "2026-12-13",
+    dream_league_team: "BRAVO",
+    headline: "GOAL DISALLOWED",
+    raw_json: JSON.stringify({
+      disallowed: {
+        overturnedEventId: "city-ga",
+        overturnedEventType: "gk_conceded",
+        momentId: "goal:palmer-demo:away:82:c|palmer",
+      },
+    }),
+  }),
+]);
+
+assert.equal(
+  pairedVar.enrichedEvents.find((e) => e.id === "palmer-gf")?.overturned,
+  true,
+);
+assert.equal(
+  pairedVar.enrichedEvents.find((e) => e.id === "city-ga")?.overturned,
+  true,
+);
+assert.equal(
+  pairedVar.enrichedEvents.find((e) => e.id === "palmer-disallowed")
+    ?.consequence?.kind,
+  "gf_reversed",
+);
+assert.equal(
+  pairedVar.enrichedEvents.find((e) => e.id === "city-disallowed")
+    ?.consequence?.kind,
+  "ga_reversed",
+);
+const charliePaired = pairedVar.liveStandings.find(
+  (r) => r.team_name === "CHARLIE",
+);
+const bravoPaired = pairedVar.liveStandings.find((r) => r.team_name === "BRAVO");
+assert.ok(charliePaired);
+assert.ok(bravoPaired);
+assert.equal(charliePaired.goals_for, 7);
+assert.equal(bravoPaired.goals_against, 4);
+assert.equal(charliePaired.pointsDelta, 0);
+assert.equal(bravoPaired.pointsDelta, 0);
+assert.equal(
+  pairedVar.franchiseDays.some((f) => f.teamName === "CHARLIE" && f.goalsFor > 0),
+  false,
+);
+assert.equal(
+  pairedVar.franchiseDays.some(
+    (f) => f.teamName === "BRAVO" && f.goalsAgainst > 0,
+  ),
+  false,
+);
 
 console.log("live-standings.test.ts: ok");

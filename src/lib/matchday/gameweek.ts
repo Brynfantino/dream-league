@@ -179,3 +179,17 @@ export function formatFeedDayHeading(isoOrDateKey: string): string {
     .format(date)
     .toUpperCase();
 }
+
+/** e.g. SATURDAY — for crest panel lists spanning a full gameweek. */
+export function formatEventWeekday(isoOrDateKey: string): string {
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(isoOrDateKey)
+      ? londonMidnightUtc(isoOrDateKey)
+      : new Date(isoOrDateKey);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: GAMEWEEK_TZ,
+    weekday: "long",
+  })
+    .format(date)
+    .toUpperCase();
+}

@@ -9,6 +9,7 @@ import { leaguePath } from "@/lib/league/paths";
 import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
 import {
   eventLondonDateKey,
+  formatEventWeekday,
   formatFeedDayHeading,
 } from "@/lib/matchday/gameweek";
 import type {
@@ -631,7 +632,7 @@ function FranchiseDayPanel({
             <ul className="mt-2 space-y-1.5">
               {franchise.scorers.map((scorer, index) => (
                 <li
-                  key={`${scorer.playerName}-${scorer.minute}-${index}`}
+                  key={`${scorer.playerName}-${scorer.occurredOn}-${index}`}
                   className="text-sm text-pitch-900"
                 >
                   <span aria-hidden className="mr-1.5">
@@ -643,10 +644,10 @@ function FranchiseDayPanel({
                   {scorer.club ? (
                     <span className="text-pitch-600"> · {scorer.club}</span>
                   ) : null}
-                  {scorer.minute ? (
+                  {scorer.occurredOn ? (
                     <span className="font-mono text-xs text-pitch-500">
                       {" "}
-                      · {scorer.minute}&apos;
+                      · {formatEventWeekday(scorer.occurredOn)}
                     </span>
                   ) : null}
                 </li>
@@ -664,7 +665,7 @@ function FranchiseDayPanel({
             <ul className="mt-2 space-y-1.5">
               {franchise.concessions.map((row, index) => (
                 <li
-                  key={`${row.goalkeeperClub}-${row.minute}-${index}`}
+                  key={`${row.goalkeeperClub}-${row.occurredOn}-${index}`}
                   className="text-sm text-pitch-900"
                 >
                   <span aria-hidden className="mr-1.5">
@@ -673,10 +674,10 @@ function FranchiseDayPanel({
                   <span className="font-medium">
                     {row.goalkeeperClub.toUpperCase()}
                   </span>
-                  {row.minute ? (
+                  {row.occurredOn ? (
                     <span className="font-mono text-xs text-pitch-500">
                       {" "}
-                      · {row.minute}&apos;
+                      · {formatEventWeekday(row.occurredOn)}
                     </span>
                   ) : null}
                 </li>

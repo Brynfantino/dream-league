@@ -75,6 +75,14 @@ assert.equal(
   bergeMoment,
 );
 assert.equal(
+  momentKeyFromProviderEventId(`${bergeMoment}:disallowed:gk_conceded`),
+  bergeMoment,
+);
+assert.equal(
+  momentKeyFromProviderEventId(`${bergeMoment}:disallowed:outfield_goal`),
+  bergeMoment,
+);
+assert.equal(
   momentKeyFromProviderEventId(
     "goal:812779:away:43:s. berge:conceded",
   ),
@@ -183,5 +191,49 @@ const minuteDrift = selectOverturnedMatchdayEvents({
 });
 assert.equal(minuteDrift.scoring.length, 0);
 assert.equal(minuteDrift.cups.length, 0);
+
+// Same overturned moment: outfield + conceded both selected.
+const palmerMoment = stableGoalMomentId({
+  fixtureId: "palmer-demo",
+  minute: "82",
+  scorerName: "Cole Palmer",
+  side: "away",
+});
+const paired = selectOverturnedMatchdayEvents({
+  fixtureId: "palmer-demo",
+  apiEvents: [
+    {
+      id: "other",
+      type: "GOAL",
+      timeNum: 10,
+      homeScorer: "Someone Else",
+      score: "1 - 0",
+    },
+  ],
+  existing: [
+    event({
+      id: "palmer-outfield",
+      event_type: "outfield_goal",
+      provider_event_id: `${palmerMoment}:outfield`,
+      player_name: "Cole Palmer",
+      player_club: "Chelsea",
+      goalkeeper_club: null,
+      dream_league_team: "DEMO SCORER",
+      source_fixture_id: "palmer-demo",
+    }),
+    event({
+      id: "city-concede",
+      event_type: "gk_conceded",
+      provider_event_id: `${palmerMoment}:conceded`,
+      goalkeeper_club: "Manchester City",
+      dream_league_team: "DEMO GK",
+      source_fixture_id: "palmer-demo",
+    }),
+  ],
+});
+assert.deepEqual(
+  paired.scoring.map((row) => row.id).sort(),
+  ["city-concede", "palmer-outfield"],
+);
 
 console.log("reconcile-fixture.test.ts: ok");

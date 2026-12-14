@@ -135,8 +135,11 @@ export async function reconcileFixtureMatchdayEvents(args: {
       Math.max(Date.now(), new Date(event.occurred_at).getTime() + 1000),
     ).toISOString();
 
+    // Unique per scoring side — outfield + conceded share a moment id, so a
+    // shared `${moment}:disallowed` key would no-op the second insert and leave
+    // the opposing concession counting after VAR.
     const result = await insertMatchdayEvent({
-      providerEventId: `${moment}:disallowed`,
+      providerEventId: `${moment}:disallowed:${event.event_type}`,
       eventType: "goal_disallowed",
       occurredAt,
       occurredOn: event.occurred_on,
