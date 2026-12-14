@@ -14,6 +14,7 @@ import type { TeamPageDetail } from "@/lib/league/load-team-page";
 import { teamBadgeUrlForTeamName } from "@/lib/league/team-badges";
 import {
   formatContribution,
+  formatMembershipDate,
   goalkeeperContribution,
   outfieldContribution,
   type SquadOutfieldMember,
@@ -209,11 +210,11 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
             style={{ width: TEAM_HISTORY_TABLE_WIDTH }}
           >
             <caption className="sr-only">
-              Current squad with position, name, club, and contribution. Team
-              total is league points (goals for minus goals against).
+              Current squad with position, name, club, contribution, and joined
+              date. Team total is league points (goals for minus goals against).
             </caption>
-            {/* Same 5-col grid as History; final column reserved/empty so shared columns align. */}
-            <TeamSquadColGroup withCurrentOwner />
+            {/* Same 6-col grid as History; Left column blank on current squad. */}
+            <TeamSquadColGroup withStintDates />
             <thead>
               <tr className="border-b border-pitch-300 text-pitch-800">
                 <th scope="col" className="px-3 py-3 font-semibold">
@@ -231,8 +232,11 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
                 >
                   Contribution
                 </th>
+                <th scope="col" className="px-3 py-3 font-semibold">
+                  Joined
+                </th>
                 <th scope="col" className="px-3 py-3">
-                  <span className="sr-only">Current Owner (History only)</span>
+                  <span className="sr-only">Left (History only)</span>
                 </th>
               </tr>
             </thead>
@@ -240,7 +244,7 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
               {!hasSquad ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-3 py-3 text-sm text-pitch-700"
                   >
                     No current squad members.
@@ -253,7 +257,7 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
                   <tr className="border-b border-pitch-200/80 bg-pitch-50/60">
                     <th
                       scope="colgroup"
-                      colSpan={5}
+                      colSpan={6}
                       className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-pitch-700"
                     >
                       Goalkeeper
@@ -270,6 +274,9 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
                         current_squad.goalkeeper.concessions,
                       )}
                     />
+                    <td className="whitespace-nowrap px-3 py-3 text-pitch-700">
+                      {formatMembershipDate(current_squad.goalkeeper.joined_on)}
+                    </td>
                     <td className="px-3 py-3" aria-hidden="true" />
                   </tr>
                 </Fragment>
@@ -280,7 +287,7 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
                   <tr className="border-b border-pitch-200/80 bg-pitch-50/60">
                     <th
                       scope="colgroup"
-                      colSpan={5}
+                      colSpan={6}
                       className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-pitch-700"
                     >
                       {group.label}
@@ -306,6 +313,9 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
                       <ContributionCell
                         value={outfieldContribution(player.goals)}
                       />
+                      <td className="whitespace-nowrap px-3 py-3 text-pitch-700">
+                        {formatMembershipDate(player.joined_on)}
+                      </td>
                       <td className="px-3 py-3" aria-hidden="true" />
                     </tr>
                   ))}
@@ -327,6 +337,7 @@ export function TeamDetailView({ detail }: { detail: TeamPageDetail }) {
                   >
                     {formatContribution(teamTotal)}
                   </td>
+                  <td className="px-3 py-3" aria-hidden="true" />
                   <td className="px-3 py-3" aria-hidden="true" />
                 </tr>
               </tfoot>

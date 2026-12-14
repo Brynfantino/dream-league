@@ -8,6 +8,7 @@ import {
   TeamSquadColGroup,
 } from "@/components/team/team-squad-table-layout";
 import {
+  formatMembershipDate,
   goalkeeperContribution,
   outfieldContribution,
   type TeamHistoryGoalkeeper,
@@ -74,9 +75,9 @@ export function TeamHistoryView({
           >
             <caption className="sr-only">
               Previously owned squad with position, name, club, contribution
-              while owned, and current owner
+              while owned, joined date, and left date
             </caption>
-            <TeamSquadColGroup withCurrentOwner />
+            <TeamSquadColGroup withStintDates />
             <thead>
               <tr className="border-b border-pitch-300 text-pitch-800">
                 <th scope="col" className="px-3 py-3 font-semibold">
@@ -95,7 +96,10 @@ export function TeamHistoryView({
                   Contribution
                 </th>
                 <th scope="col" className="px-3 py-3 font-semibold">
-                  Current Owner
+                  Joined
+                </th>
+                <th scope="col" className="px-3 py-3 font-semibold">
+                  Left
                 </th>
               </tr>
             </thead>
@@ -105,7 +109,7 @@ export function TeamHistoryView({
                   <tr className="border-b border-pitch-200/80 bg-pitch-50/60">
                     <th
                       scope="colgroup"
-                      colSpan={5}
+                      colSpan={6}
                       className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-pitch-700"
                     >
                       Goalkeeper
@@ -124,8 +128,11 @@ export function TeamHistoryView({
                       <ContributionCell
                         value={goalkeeperContribution(club.concessions)}
                       />
-                      <td className="truncate px-3 py-3 text-pitch-700">
-                        {club.current_owner ?? "—"}
+                      <td className="whitespace-nowrap px-3 py-3 text-pitch-700">
+                        {formatMembershipDate(club.joined_on)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-pitch-700">
+                        {formatMembershipDate(club.left_on)}
                       </td>
                     </tr>
                   ))}
@@ -137,7 +144,7 @@ export function TeamHistoryView({
                   <tr className="border-b border-pitch-200/80 bg-pitch-50/60">
                     <th
                       scope="colgroup"
-                      colSpan={5}
+                      colSpan={6}
                       className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-pitch-700"
                     >
                       {group.label}
@@ -163,8 +170,11 @@ export function TeamHistoryView({
                       <ContributionCell
                         value={outfieldContribution(player.goals)}
                       />
-                      <td className="truncate px-3 py-3 text-pitch-700">
-                        {player.current_owner ?? "—"}
+                      <td className="whitespace-nowrap px-3 py-3 text-pitch-700">
+                        {formatMembershipDate(player.joined_on)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-3 text-pitch-700">
+                        {formatMembershipDate(player.left_on)}
                       </td>
                     </tr>
                   ))}

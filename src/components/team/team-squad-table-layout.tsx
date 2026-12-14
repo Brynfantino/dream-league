@@ -2,9 +2,8 @@ import { formatContribution } from "@/lib/league/team-detail";
 
 /**
  * Shared grid for Current Squad and Team History tables.
- * Position / Name / Club / Contribution use identical fixed widths so the
- * History "Current Owner" column can extend to the right without shifting
- * the shared columns.
+ * Position / Name / Club / Contribution / Joined / Left use identical fixed
+ * widths so both tables stay aligned (Left is blank on Current Squad).
  */
 
 export const TEAM_SQUAD_COL = {
@@ -12,19 +11,20 @@ export const TEAM_SQUAD_COL = {
   name: "14rem",
   club: "14rem",
   contribution: "7rem",
-  currentOwner: "12rem",
+  joined: "8rem",
+  left: "8rem",
 } as const;
 
-/** Both tables use this full grid width (shared cols + Current Owner slot). */
-export const TEAM_HISTORY_TABLE_WIDTH = `${9 + 14 + 14 + 7 + 12}rem`;
+/** Both tables use this full grid width (shared cols + Joined + Left). */
+export const TEAM_HISTORY_TABLE_WIDTH = `${9 + 14 + 14 + 7 + 8 + 8}rem`;
 
 export const TEAM_SQUAD_TABLE_CLASS =
   "table-fixed border-collapse text-left text-sm";
 
 export function TeamSquadColGroup({
-  withCurrentOwner = false,
+  withStintDates = false,
 }: {
-  withCurrentOwner?: boolean;
+  withStintDates?: boolean;
 }) {
   return (
     <colgroup>
@@ -32,8 +32,11 @@ export function TeamSquadColGroup({
       <col style={{ width: TEAM_SQUAD_COL.name }} />
       <col style={{ width: TEAM_SQUAD_COL.club }} />
       <col style={{ width: TEAM_SQUAD_COL.contribution }} />
-      {withCurrentOwner ? (
-        <col style={{ width: TEAM_SQUAD_COL.currentOwner }} />
+      {withStintDates ? (
+        <>
+          <col style={{ width: TEAM_SQUAD_COL.joined }} />
+          <col style={{ width: TEAM_SQUAD_COL.left }} />
+        </>
       ) : null}
     </colgroup>
   );

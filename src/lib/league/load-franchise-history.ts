@@ -257,13 +257,13 @@ export async function loadFranchiseHistory(
     ),
     supabase
       .from("squad_memberships")
-      .select("player_id, players(id, name, club, position)")
+      .select("player_id, acquired_at, players(id, name, club, position)")
       .eq("season_id", selectedSeason.id)
       .eq("team_id", team.id)
       .is("released_at", null),
     supabase
       .from("goalkeeper_memberships")
-      .select("goalkeeper_club_id, goalkeeper_clubs(id, name)")
+      .select("goalkeeper_club_id, acquired_at, goalkeeper_clubs(id, name)")
       .eq("season_id", selectedSeason.id)
       .eq("team_id", team.id)
       .is("released_at", null)
@@ -328,6 +328,7 @@ export async function loadFranchiseHistory(
 
   type SquadJoinRow = {
     player_id: string;
+    acquired_at: string | null;
     players:
       | Pick<Player, "id" | "name" | "club" | "position">
       | Pick<Player, "id" | "name" | "club" | "position">[]
@@ -344,11 +345,13 @@ export async function loadFranchiseHistory(
       club: canonicalizeClubName(player.club),
       position: player.position as PlayerPosition,
       goals: goalsByPlayer.get(player.id) ?? 0,
+      joined_on: row.acquired_at ? row.acquired_at.slice(0, 10) : null,
     });
   }
 
   type GkJoinRow = {
     goalkeeper_club_id: string;
+    acquired_at: string | null;
     goalkeeper_clubs:
       | Pick<GoalkeeperClub, "id" | "name">
       | Pick<GoalkeeperClub, "id" | "name">[]
@@ -364,6 +367,7 @@ export async function loadFranchiseHistory(
         goalkeeper_club_id: club.id,
         name: canonicalizeClubName(club.name) ?? club.name,
         concessions: countGoalkeeperConcessions(teamEvents, club.id),
+        joined_on: gkRow.acquired_at ? gkRow.acquired_at.slice(0, 10) : null,
       };
     }
   }
