@@ -1,7 +1,6 @@
 {
   "season": "2026/2027",
-  "note": "Outfield only (PRD §3/§5). Positions DEF|MID|FWD. GKs are goalkeeper_clubs.",
-  "count": 184,
+  "count": 188,
   "players": [
     {
       "key": "ADAM SENIOR::BARNET",
@@ -178,8 +177,8 @@
       "position": "DEF"
     },
     {
-      "key": "VIRGIL VAN DIJK::LIVERPOOL",
-      "name": "VIRGIL VAN DIJK",
+      "key": "VIRGIL VAN DJIK::LIVERPOOL",
+      "name": "VIRGIL VAN DJIK",
       "club": "LIVERPOOL",
       "position": "DEF"
     },
@@ -208,8 +207,8 @@
       "position": "FWD"
     },
     {
-      "key": "ALEXANDER ISAK::LIVERPOOL",
-      "name": "ALEXANDER ISAK",
+      "key": "ALEKSANDER ISAK::LIVERPOOL",
+      "name": "ALEKSANDER ISAK",
       "club": "LIVERPOOL",
       "position": "FWD"
     },
@@ -328,8 +327,8 @@
       "position": "FWD"
     },
     {
-      "key": "DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY",
-      "name": "DAVIS KEILLOR-DUNN",
+      "key": "DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY",
+      "name": "DAVIS KEILLOR DUNN",
       "club": "SHEFFIELD WEDNESDAY",
       "position": "FWD"
     },
@@ -367,6 +366,12 @@
       "key": "EMMANUEL DIESERUVWE::ROCHDALE",
       "name": "EMMANUEL DIESERUVWE",
       "club": "ROCHDALE",
+      "position": "FWD"
+    },
+    {
+      "key": "EMMANUEL EMEGHA::CHELSEA",
+      "name": "EMMANUEL EMEGHA",
+      "club": "CHELSEA",
       "position": "FWD"
     },
     {
@@ -439,6 +444,12 @@
       "key": "JACK MCGLYNN::STOKE",
       "name": "JACK MCGLYNN",
       "club": "STOKE",
+      "position": "FWD"
+    },
+    {
+      "key": "JAY STANSFIELD::BIRMINGHAM",
+      "name": "JAY STANSFIELD",
+      "club": "BIRMINGHAM",
       "position": "FWD"
     },
     {
@@ -586,8 +597,8 @@
       "position": "FWD"
     },
     {
-      "key": "NAKHI WELLS::LUTON",
-      "name": "NAKHI WELLS",
+      "key": "NAHKI WELLS::LUTON",
+      "name": "NAHKI WELLS",
       "club": "LUTON",
       "position": "FWD"
     },
@@ -643,6 +654,12 @@
       "key": "RICHARD KONE::QPR",
       "name": "RICHARD KONE",
       "club": "QPR",
+      "position": "FWD"
+    },
+    {
+      "key": "RODRIGO MUNIZ::FULHAM",
+      "name": "RODRIGO MUNIZ",
+      "club": "FULHAM",
       "position": "FWD"
     },
     {
@@ -724,8 +741,8 @@
       "position": "FWD"
     },
     {
-      "key": "YOANE WISSA::NEWCASTLE",
-      "name": "YOANE WISSA",
+      "key": "YOANNE WISSA::NEWCASTLE",
+      "name": "YOANNE WISSA",
       "club": "NEWCASTLE",
       "position": "FWD"
     },
@@ -955,6 +972,12 @@
       "key": "JEREMY DOKU::MANCHESTER CITY",
       "name": "JEREMY DOKU",
       "club": "MANCHESTER CITY",
+      "position": "MID"
+    },
+    {
+      "key": "JOHAN MANZAMBI::ASTON VILLA",
+      "name": "JOHAN MANZAMBI",
+      "club": "ASTON VILLA",
       "position": "MID"
     },
     {

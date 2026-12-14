@@ -1,6 +1,6 @@
 {
   "season": "2026/2027",
-  "rule": "One login per person; a team may have multiple managers (PRD + Bryn 2026-11-25).",
+  "rule": "One login per person; a team may have multiple managers.",
   "count": 22,
   "managers": [
     {
@@ -16,75 +16,15 @@
       ]
     },
     {
-      "display_name": "JOE HARPER",
-      "teams": [
-        "CF CALA ALCAUFAR"
-      ]
-    },
-    {
-      "display_name": "SEAN HELSBY",
-      "teams": [
-        "SHEFSPANYOL"
-      ]
-    },
-    {
-      "display_name": "MIKE ASTLEY",
-      "teams": [
-        "SPORTING HOOF"
-      ]
-    },
-    {
-      "display_name": "MARK WHITTLE",
-      "teams": [
-        "RASH IN THE ATTIC"
-      ]
-    },
-    {
-      "display_name": "RICHARD KILPATRICK",
-      "teams": [
-        "ERIMUS"
-      ]
-    },
-    {
-      "display_name": "ADAM",
-      "teams": [
-        "WEETABIX 2 LONG FC"
-      ]
-    },
-    {
-      "display_name": "NATHAN",
-      "teams": [
-        "WEETABIX 2 LONG FC"
-      ]
-    },
-    {
-      "display_name": "DYLAN",
-      "teams": [
-        "WEETABIX 2 LONG FC"
-      ]
-    },
-    {
-      "display_name": "SEB BATE",
-      "teams": [
-        "WENGER BOYS"
-      ]
-    },
-    {
       "display_name": "SAM HARPER",
       "teams": [
         "LE HARPRE"
       ]
     },
     {
-      "display_name": "TAMIKO",
+      "display_name": "SEAN HELSBY",
       "teams": [
-        "MIDDLESBROTHERS"
-      ]
-    },
-    {
-      "display_name": "MAX",
-      "teams": [
-        "MIDDLESBROTHERS"
+        "SHEFSPANYOL"
       ]
     },
     {
@@ -106,15 +46,27 @@
       ]
     },
     {
-      "display_name": "JAMIE",
+      "display_name": "SEB BATE",
       "teams": [
-        "DUGGANS ARMANDILLOS"
+        "WENGER BOYS"
       ]
     },
     {
-      "display_name": "MIKE",
+      "display_name": "ADAM",
       "teams": [
-        "DUGGANS ARMANDILLOS"
+        "WEETABIX 2 LONG FC"
+      ]
+    },
+    {
+      "display_name": "NATHAN",
+      "teams": [
+        "WEETABIX 2 LONG FC"
+      ]
+    },
+    {
+      "display_name": "DYLAN",
+      "teams": [
+        "WEETABIX 2 LONG FC"
       ]
     },
     {
@@ -133,6 +85,54 @@
       "display_name": "DAVE",
       "teams": [
         "ATLETICO DEC"
+      ]
+    },
+    {
+      "display_name": "RICHARD KILPATRICK",
+      "teams": [
+        "ERIMUS"
+      ]
+    },
+    {
+      "display_name": "MARK WHITTLE",
+      "teams": [
+        "RASH IN THE ATTIC"
+      ]
+    },
+    {
+      "display_name": "MIKE ASTLEY",
+      "teams": [
+        "SPORTING HOOF"
+      ]
+    },
+    {
+      "display_name": "JAMIE",
+      "teams": [
+        "DUGGANS ARMANDILLOS"
+      ]
+    },
+    {
+      "display_name": "MIKE",
+      "teams": [
+        "DUGGANS ARMANDILLOS"
+      ]
+    },
+    {
+      "display_name": "JOE HARPER",
+      "teams": [
+        "CF CALA ALCAUFAR"
+      ]
+    },
+    {
+      "display_name": "TAMIKO",
+      "teams": [
+        "MIDDLESBROTHERS"
+      ]
+    },
+    {
+      "display_name": "MAX",
+      "teams": [
+        "MIDDLESBROTHERS"
       ]
     }
   ]

@@ -1,131 +1,131 @@
 {
   "season": "2026/2027",
-  "as_of": "spreadsheet snapshot (no explicit date)",
+  "as_of": "2026-12-14 catch-up (workbook through Sunday 13 Dec)",
   "standings": [
     {
       "position": 1,
       "manager": "BRYN COOMBE",
       "team": "DURHAM DYNAMO",
-      "points": 35,
-      "goals_for": 57,
-      "goals_against": 22,
+      "points": 43,
+      "goals_for": 67,
+      "goals_against": 24,
       "season": "2026/2027"
     },
     {
       "position": 2,
-      "manager": "SEAN HELSBY",
-      "team": "SHEFSPANYOL",
-      "points": 25,
-      "goals_for": 36,
-      "goals_against": 11,
-      "season": "2026/2027"
-    },
-    {
-      "position": 3,
       "manager": "ROB PICKETT",
       "team": "ROBS ROVERS",
-      "points": 22,
-      "goals_for": 35,
-      "goals_against": 13,
-      "season": "2026/2027"
-    },
-    {
-      "position": 4,
-      "manager": "SEB BATE",
-      "team": "WENGER BOYS",
-      "points": 21,
-      "goals_for": 34,
-      "goals_against": 13,
-      "season": "2026/2027"
-    },
-    {
-      "position": 5,
-      "manager": "SAM HARPER",
-      "team": "LE HARPRE",
-      "points": 20,
-      "goals_for": 40,
-      "goals_against": 20,
-      "season": "2026/2027"
-    },
-    {
-      "position": 6,
-      "manager": "CHARLIE, ELIO & DAVE",
-      "team": "ATLETICO DEC",
-      "points": 13,
-      "goals_for": 30,
+      "points": 25,
+      "goals_for": 42,
       "goals_against": 17,
       "season": "2026/2027"
     },
     {
+      "position": 3,
+      "manager": "SAM HARPER",
+      "team": "LE HARPRE",
+      "points": 23,
+      "goals_for": 47,
+      "goals_against": 24,
+      "season": "2026/2027"
+    },
+    {
+      "position": 4,
+      "manager": "SEAN HELSBY",
+      "team": "SHEFSPANYOL",
+      "points": 22,
+      "goals_for": 44,
+      "goals_against": 22,
+      "season": "2026/2027"
+    },
+    {
+      "position": 5,
+      "manager": "CHRIS MCD, JIMBO & ADG",
+      "team": "NEWELL'S OLD TIKI TAKA",
+      "points": 22,
+      "goals_for": 43,
+      "goals_against": 21,
+      "season": "2026/2027"
+    },
+    {
+      "position": 6,
+      "manager": "SEB BATE",
+      "team": "WENGER BOYS",
+      "points": 18,
+      "goals_for": 41,
+      "goals_against": 23,
+      "season": "2026/2027"
+    },
+    {
       "position": 7,
-      "manager": "RICHARD KILPATRICK",
-      "team": "ERIMUS",
-      "points": 12,
-      "goals_for": 38,
-      "goals_against": 26,
+      "manager": "ADAM, NATHAN & DYLAN",
+      "team": "WEETABIX 2 LONG FC",
+      "points": 15,
+      "goals_for": 45,
+      "goals_against": 30,
       "season": "2026/2027"
     },
     {
       "position": 8,
-      "manager": "CHRIS MCD, JIMBO & ADG",
-      "team": "NEWELL'S OLD TIKI TAKA",
-      "points": 12,
-      "goals_for": 33,
-      "goals_against": 21,
+      "manager": "CHARLIE, ELIO & DAVE",
+      "team": "ATLETICO DEC",
+      "points": 15,
+      "goals_for": 37,
+      "goals_against": 22,
       "season": "2026/2027"
     },
     {
       "position": 9,
-      "manager": "ADAM, NATHAN & DYLAN",
-      "team": "WEETABIX 2 LONG FC",
-      "points": 9,
-      "goals_for": 30,
-      "goals_against": 21,
+      "manager": "RICHARD KILPATRICK",
+      "team": "ERIMUS",
+      "points": 14,
+      "goals_for": 50,
+      "goals_against": 36,
       "season": "2026/2027"
     },
     {
       "position": 10,
       "manager": "MARK WHITTLE",
       "team": "RASH IN THE ATTIC",
-      "points": 8,
-      "goals_for": 39,
-      "goals_against": 31,
+      "points": 12,
+      "goals_for": 47,
+      "goals_against": 35,
       "season": "2026/2027"
     },
     {
       "position": 11,
       "manager": "MIKE ASTLEY",
       "team": "SPORTING HOOF",
-      "points": 5,
-      "goals_for": 20,
-      "goals_against": 15,
+      "points": 12,
+      "goals_for": 29,
+      "goals_against": 17,
       "season": "2026/2027"
     },
     {
       "position": 12,
       "manager": "JAMIE & MIKE",
       "team": "DUGGANS ARMANDILLOS",
-      "points": 4,
-      "goals_for": 35,
-      "goals_against": 31,
+      "points": 11,
+      "goals_for": 46,
+      "goals_against": 35,
       "season": "2026/2027"
     },
     {
       "position": 13,
       "manager": "JOE HARPER",
       "team": "CF CALA ALCAUFAR",
-      "points": 4,
-      "goals_for": 28,
-      "goals_against": 24,
+      "points": 8,
+      "goals_for": 34,
+      "goals_against": 26,
       "season": "2026/2027"
     },
     {
       "position": 14,
       "manager": "TAMIKO & MAX",
       "team": "MIDDLESBROTHERS",
-      "points": -3,
-      "goals_for": 19,
-      "goals_against": 22,
+      "points": -2,
+      "goals_for": 26,
+      "goals_against": 28,
       "season": "2026/2027"
     }
   ]
