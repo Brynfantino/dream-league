@@ -17,8 +17,11 @@ import {
   dualWriteMatchdayInserted,
   removeLedgerEventsForProviderIds,
 } from "./ledger-write";
-import { matchGkConcession, matchOutfieldScorer } from "./map-goal";
-import { loadMatchdayOwnership, type MatchdayOwnership } from "./ownership";
+import { pickGkAttribution, pickOutfieldAttribution } from "./map-goal";
+import {
+  loadMatchdayOwnershipForLedgerLeagues,
+  type MatchdayOwnership,
+} from "./ownership";
 import { reconcileFixtureMatchdayEvents } from "./reconcile-fixture";
 import {
   insertMatchdayEvent,
@@ -70,7 +73,8 @@ async function insertDreamLeagueGoalMoment(args: {
   fixtureLabel: string;
   leagueName: string | null;
   occurredOn: string;
-  ownership: MatchdayOwnership;
+  /** Fan-out ownerships; Dream League should be first when present. */
+  ownerships: MatchdayOwnership[];
   webhook: GoalApiWebhookPayload;
 }): Promise<MatchdayLiveEvent[]> {
   const inserted: MatchdayLiveEvent[] = [];
@@ -91,8 +95,10 @@ async function insertDreamLeagueGoalMoment(args: {
   // Skip minute-drift duplicates (e.g. already stored as 8', API now says 10').
   const existingForFixture = await listMatchdayEventsForFixture(args.fixtureId);
 
+  // Store one Matchday card when any fan-out community owns the asset
+  // (prefer Dream League attribution for the shared feed headline).
   const outfield = scorerName
-    ? matchOutfieldScorer(scorerName, scorerTeam, args.ownership)
+    ? pickOutfieldAttribution(scorerName, scorerTeam, args.ownerships)
     : null;
   if (outfield) {
     if (
@@ -125,7 +131,7 @@ async function insertDreamLeagueGoalMoment(args: {
   }
 
   const conceded = concededBy
-    ? matchGkConcession(concededBy, args.ownership)
+    ? pickGkAttribution(concededBy, args.ownerships)
     : null;
   if (conceded) {
     if (!alreadyHasMoment(existingForFixture, momentId, "gk_conceded")) {
@@ -159,8 +165,10 @@ async function insertDreamLeagueGoalMoment(args: {
 
 /**
  * Process one Goal API webhook delivery into Matchday feed rows.
- * When GOAL_API_LEDGER_WRITE + GOAL_API_CUTOVER_AT are set, also dual-writes
- * scoring moments into Supabase `goal_events` (official ledger).
+ * Attribution tries every fan-out community (Dream League first, then
+ * Founders). When GOAL_API_LEDGER_WRITE + GOAL_API_CUTOVER_AT are set,
+ * dual-writes scoring moments into each owning community's Supabase
+ * `goal_events` season.
  */
 export async function ingestGoalApiWebhook(
   payload: GoalApiWebhookPayload,
@@ -182,7 +190,7 @@ export async function ingestGoalApiWebhook(
     };
   }
 
-  const ownership = loadMatchdayOwnership();
+  const ownerships = loadMatchdayOwnershipForLedgerLeagues();
   const eventName = String(payload.event ?? payload.type ?? "");
   const data = payload.data ?? {};
   const fixtureId = String(
@@ -260,7 +268,7 @@ export async function ingestGoalApiWebhook(
           fixtureLabel,
           leagueName,
           occurredOn,
-          ownership,
+          ownerships,
           webhook: payload,
         })),
       );
@@ -381,7 +389,7 @@ export async function ingestGoalApiWebhook(
         fixtureLabel,
         leagueName,
         occurredOn,
-        ownership,
+        ownerships,
         webhook: payload,
       })),
     );
@@ -396,7 +404,7 @@ export async function ingestGoalApiWebhook(
       handled: eventName,
       inserted,
       removed,
-      ignoredReason: "not_dream_league_relevant",
+      ignoredReason: "not_owned_in_any_fanout_league",
       storageMode,
     };
   }

@@ -1,6 +1,6 @@
 # Goal API → official scoring ledger
 
-**Status:** design on main; Phase A+B implementation in progress (dual-write + cutover + catch-up).  
+**Status:** Phase A+B on main (dual-write + cutover + catch-up + Dream League/Founders fan-out). Phase C (Tracker reads ledger) still pending.  
 **Intent:** make Goal API the single source of truth for live scoring across the whole site, not a Matchday-only side feed. Until full go-live, keep a **manual catch-up / correction** path so standings can be forced correct at a known moment.  
 **Operator runbook:** `docs/goal-api-catch-up.md`.
 
@@ -8,10 +8,10 @@
 
 | Store | Where | Used by | Written by |
 |-------|--------|---------|------------|
-| `public.goal_events` | Supabase | League table, team page, insights, records, history | Season import / seeds (spreadsheet FOR/AGAINST expansion) |
+| `public.goal_events` | Supabase | League table, team page, insights, records, history | Season import / seeds + Goal API dual-write (per owning community) |
 | `matchday_live_events` | App Postgres (`DATABASE_URL`) | Gameweek Tracker only | Goal API webhooks (`/api/webhooks/goal-api`) |
 
-Matchday ingest explicitly **does not** write `goal_events` today. Tracker coverage is also capped by Goal API free-plan **follow 25 live matches**, so the feed is a sample of attributed goals, not a full weekend archive. Live site scoring can lag the real gameweek (e.g. ~a week) until catch-up or full coverage lands.
+When `GOAL_API_LEDGER_WRITE` is on, ingest dual-writes attributed moments into each owning community's active-season `goal_events` (Dream League + Founders). Tracker coverage is still capped by Goal API free-plan **follow 25 live matches**.
 
 ## Target state
 
@@ -99,8 +99,9 @@ Matchday ingest explicitly **does not** write `goal_events` today. Tracker cover
 ## First build PR (Phase A+B)
 
 1. ~~Lock Phase A types + provenance + cutover env.~~
-2. ~~Dual-write Goal API → `goal_events` for **Dream League** active season only~~ (Founders fan-out follows).
+2. ~~Dual-write Goal API → `goal_events` for **Dream League** active season only~~ → **fan-out** also writes Founders when that community owns the asset (`MATCHDAY_LEDGER_LEAGUE_SLUGS`).
 3. ~~Document catch-up to T~~ — see `docs/goal-api-catch-up.md`; re-seed from latest workbook still an operator step before enabling flags.
+4. Apply `supabase/migrations/20261214170000_goal_events_provider_id_per_season.sql` so the same Goal API moment can exist once per season (Dream League + Founders).
 
 ## References
 

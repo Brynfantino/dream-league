@@ -5,9 +5,10 @@ import type { MatchdayLiveEvent } from "./types";
 /**
  * Re-map stored Matchday rows onto another community's ownership.
  *
- * Webhooks attribute against Dream League at ingest; Founders (and future
- * leagues) rematch player/club → franchise at read time so the tracker stays
- * inside the league you opened.
+ * Webhooks store one Matchday card (preferring Dream League attribution when
+ * both own the asset). Founders (and future leagues) rematch player/club →
+ * franchise at read time — and dual-write uses the same rematch so each
+ * community's official ledger gets its own team UUIDs.
  */
 export function reattributeMatchdayEventsForOwnership(
   events: MatchdayLiveEvent[],

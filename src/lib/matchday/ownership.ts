@@ -23,6 +23,16 @@ const SEED_FOLDER_BY_LEAGUE: Record<string, string> = {
   "dream-league-founders": "data-2026-27-founders",
 };
 
+/**
+ * Communities that receive Goal API → official ledger fan-out (and Matchday
+ * attribution attempts). Prefer Dream League first so shared feed headlines
+ * stay DL-flavoured when both own the asset.
+ */
+export const MATCHDAY_LEDGER_LEAGUE_SLUGS: readonly string[] = [
+  DEFAULT_LEAGUE_SLUG,
+  "dream-league-founders",
+];
+
 export function matchdaySeedFolderForLeague(leagueSlug: string): string {
   return (
     SEED_FOLDER_BY_LEAGUE[leagueSlug] ??
@@ -122,4 +132,11 @@ export function loadMatchdayOwnershipForLeague(
       ownership.leagueName ??
       (leagueSlug === DEFAULT_LEAGUE_SLUG ? "Dream League" : leagueSlug),
   };
+}
+
+/** Ownership maps for every community on the Goal API fan-out list. */
+export function loadMatchdayOwnershipForLedgerLeagues(): MatchdayOwnership[] {
+  return MATCHDAY_LEDGER_LEAGUE_SLUGS.map((slug) =>
+    loadMatchdayOwnershipForLeague(slug),
+  );
 }

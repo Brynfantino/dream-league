@@ -92,3 +92,31 @@ export function matchGkConcession(
   if (!gk) return null;
   return { kind: "gk_conceded", gk, matchQuality: "club" };
 }
+
+/**
+ * Prefer the first ownership map that owns the scorer (caller should put
+ * Dream League first). Used so Matchday stores one feed card when any
+ * fan-out community owns the asset.
+ */
+export function pickOutfieldAttribution(
+  playerName: string,
+  teamName: string,
+  ownerships: MatchdayOwnership[],
+): MappedOutfieldHit | null {
+  for (const ownership of ownerships) {
+    const hit = matchOutfieldScorer(playerName, teamName, ownership);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+export function pickGkAttribution(
+  concededByClub: string,
+  ownerships: MatchdayOwnership[],
+): MappedGkHit | null {
+  for (const ownership of ownerships) {
+    const hit = matchGkConcession(concededByClub, ownership);
+    if (hit) return hit;
+  }
+  return null;
+}
