@@ -71,9 +71,9 @@ export function TopNav({
             <>
               <Link
                 href="/select-franchise"
-                className="hidden rounded-md px-2 py-1.5 text-pitch-700 hover:bg-pitch-100 sm:inline"
+                className="rounded-md px-2 py-1.5 text-pitch-700 hover:bg-pitch-100"
               >
-                Switch franchise
+                Switch
               </Link>
               <Link
                 href="/account-settings"
