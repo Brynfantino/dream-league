@@ -31,10 +31,22 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  min-height: 100%;
+}
+
 body {
-  background: linear-gradient(180deg, #eef5ea 0%, #e2ecdd 100%);
+  /* Solid end colour so tall pages never show a blank/tiling seam. */
+  background-color: #e2ecdd;
+  /* Fixed + no-repeat: one viewport wash — avoids the default tiled
+     gradient “page break” line cutting through Matchday rows / table. */
+  background-image: linear-gradient(180deg, #eef5ea 0%, #e2ecdd 100%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: 100% 100%;
   color: var(--foreground);
   font-family: var(--font-source-sans), ui-sans-serif, sans-serif;
+  min-height: 100%;
 }
 
 .font-display {
