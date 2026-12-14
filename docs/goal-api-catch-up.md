@@ -80,6 +80,8 @@ DELETE /api/commissioner/goal-events
 
 Apply `supabase/migrations/20261214160000_goal_events_ledger_source.sql` before relying on `source` / `provider_event_id` uniqueness.
 
+Manual POST/DELETE `/api/commissioner/goal-events` is scoped to seasons in leagues you own (`league_owners`) or platform admin. Also apply `20261214200000_goal_events_league_scoped_writes.sql` so RLS matches (and existing Dream League commissioners are backfilled as owners of `dream-league` only).
+
 ## Not in this phase
 
 - Gameweek Tracker still reads `matchday_live_events` (Phase C).

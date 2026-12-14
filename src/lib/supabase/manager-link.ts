@@ -4,17 +4,18 @@ import {
 } from "@/lib/auth/roles";
 import type { UserRole } from "@/types/database";
 
+import { assertTeamLeagueAccess } from "./assert-season-ledger-access";
 import type { createClient } from "./server";
 
 type SupabaseServer = NonNullable<Awaited<ReturnType<typeof createClient>>>;
 
 export type ManagerLinkResult =
   | { ok: true; message: string; profileId: string }
-  | { ok: false; error: string };
+  | { ok: false; error: string; status?: number };
 
 export type ManagerUnlinkResult =
   | { ok: true; message: string }
-  | { ok: false; error: string };
+  | { ok: false; error: string; status?: number };
 
 export async function linkTeamManagerSeat(
   supabase: SupabaseServer,
@@ -22,6 +23,8 @@ export async function linkTeamManagerSeat(
     teamManagerId: string;
     profileId?: string;
     email?: string;
+    actorUserId: string;
+    actorRole: UserRole;
   },
 ): Promise<ManagerLinkResult> {
   const teamManagerId = args.teamManagerId.trim();
@@ -31,6 +34,27 @@ export async function linkTeamManagerSeat(
 
   let profileId = (args.profileId ?? "").trim();
   const email = (args.email ?? "").trim();
+
+  const { data: seat, error: seatError } = await supabase
+    .from("team_managers")
+    .select("id, profile_id, team_id")
+    .eq("id", teamManagerId)
+    .maybeSingle();
+
+  if (seatError) return { ok: false, error: seatError.message };
+  if (!seat) return { ok: false, error: "Manager seat not found." };
+  if (seat.profile_id) {
+    return { ok: false, error: "That seat is already linked. Unlink first." };
+  }
+
+  const access = await assertTeamLeagueAccess(supabase, {
+    userId: args.actorUserId,
+    role: args.actorRole,
+    teamId: String(seat.team_id),
+  });
+  if (!access.ok) {
+    return { ok: false, error: access.error, status: access.status };
+  }
 
   if (!profileId && email) {
     const { data, error } = await supabase.rpc("profile_id_for_email", {
@@ -48,18 +72,6 @@ export async function linkTeamManagerSeat(
 
   if (!profileId) {
     return { ok: false, error: "Choose a profile or enter a signup email." };
-  }
-
-  const { data: seat, error: seatError } = await supabase
-    .from("team_managers")
-    .select("id, profile_id")
-    .eq("id", teamManagerId)
-    .maybeSingle();
-
-  if (seatError) return { ok: false, error: seatError.message };
-  if (!seat) return { ok: false, error: "Manager seat not found." };
-  if (seat.profile_id) {
-    return { ok: false, error: "That seat is already linked. Unlink first." };
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -107,7 +119,11 @@ export async function linkTeamManagerSeat(
 
 export async function unlinkTeamManagerSeat(
   supabase: SupabaseServer,
-  args: { teamManagerId: string },
+  args: {
+    teamManagerId: string;
+    actorUserId: string;
+    actorRole: UserRole;
+  },
 ): Promise<ManagerUnlinkResult> {
   const teamManagerId = args.teamManagerId.trim();
   if (!teamManagerId) {
@@ -116,7 +132,7 @@ export async function unlinkTeamManagerSeat(
 
   const { data: seat, error: seatError } = await supabase
     .from("team_managers")
-    .select("id, profile_id")
+    .select("id, profile_id, team_id")
     .eq("id", teamManagerId)
     .maybeSingle();
 
@@ -124,6 +140,15 @@ export async function unlinkTeamManagerSeat(
   if (!seat) return { ok: false, error: "Manager seat not found." };
   if (!seat.profile_id) {
     return { ok: false, error: "That seat is not linked." };
+  }
+
+  const access = await assertTeamLeagueAccess(supabase, {
+    userId: args.actorUserId,
+    role: args.actorRole,
+    teamId: String(seat.team_id),
+  });
+  if (!access.ok) {
+    return { ok: false, error: access.error, status: access.status };
   }
 
   const profileId = String(seat.profile_id);

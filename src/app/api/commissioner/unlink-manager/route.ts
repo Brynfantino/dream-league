@@ -22,10 +22,12 @@ export async function POST(request: Request) {
 
   const result = await unlinkTeamManagerSeat(auth.supabase, {
     teamManagerId: String(body.teamManagerId ?? ""),
+    actorUserId: auth.userId,
+    actorRole: auth.role,
   });
 
   if (!result.ok) {
-    return Response.json(result, { status: 400 });
+    return Response.json(result, { status: result.status ?? 400 });
   }
 
   return Response.json(result);
