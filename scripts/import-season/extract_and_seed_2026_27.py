@@ -725,6 +725,23 @@ def generate_seed(payload: dict) -> None:
   a("join public.goalkeeper_clubs g on g.name = v.club_name;")
   a("")
 
+  a(
+    "-- Re-link Bryn → DURHAM DYNAMO after catch-up recreate "
+    "(profile_id starts null)."
+  )
+  a("update public.team_managers tm")
+  a("set profile_id = u.id")
+  a("from public.teams t")
+  a("join public.seasons s on s.id = t.season_id")
+  a("join public.leagues l on l.id = s.league_id")
+  a("join auth.users u on lower(u.email) = lower('bryn.coombe@hotmail.com')")
+  a("where tm.team_id = t.id")
+  a("  and t.name = 'DURHAM DYNAMO'")
+  a(f"  and l.slug = {sql_str(LEAGUE_SLUG)}")
+  a(f"  and s.name = {sql_str(SEASON)}")
+  a("  and tm.display_name = 'BRYN COOMBE';")
+  a("")
+
   a("commit;")
   a("")
   a(
