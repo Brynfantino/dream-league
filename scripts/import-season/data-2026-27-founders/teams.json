@@ -20,6 +20,15 @@
       "in_league_table": true
     },
     {
+      "team": "SURREAL MADRID",
+      "manager": "CONAL HENRY",
+      "managers": [
+        "CONAL HENRY"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
       "team": "KING'S XI",
       "manager": "ROBIN MARSHALL",
       "managers": [
@@ -47,10 +56,10 @@
       "in_league_table": true
     },
     {
-      "team": "SURREAL MADRID",
-      "manager": "CONAL HENRY",
+      "team": "CR\u00c8ME D'ADVOCAAT",
+      "manager": "GORDON PETERSON",
       "managers": [
-        "CONAL HENRY"
+        "GORDON PETERSON"
       ],
       "placeholder": false,
       "in_league_table": true
@@ -74,28 +83,19 @@
       "in_league_table": true
     },
     {
-      "team": "EDINBURGH STEALERS",
-      "manager": "AUSTIN LALLY",
-      "managers": [
-        "AUSTIN LALLY"
-      ],
-      "placeholder": false,
-      "in_league_table": true
-    },
-    {
-      "team": "CR\u00c8ME D'ADVOCAAT",
-      "manager": "GORDON PETERSON",
-      "managers": [
-        "GORDON PETERSON"
-      ],
-      "placeholder": false,
-      "in_league_table": true
-    },
-    {
       "team": "GLENS",
       "manager": "TED LINEHAN",
       "managers": [
         "TED LINEHAN"
+      ],
+      "placeholder": false,
+      "in_league_table": true
+    },
+    {
+      "team": "EDINBURGH STEALERS",
+      "manager": "AUSTIN LALLY",
+      "managers": [
+        "AUSTIN LALLY"
       ],
       "placeholder": false,
       "in_league_table": true

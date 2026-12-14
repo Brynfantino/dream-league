@@ -1,91 +1,72 @@
 {
   "season": "2026/2027",
-  "note": "Club-based goalkeeper assets (PRD §4/§16). Not players.",
-  "count": 21,
+  "count": 22,
   "clubs": [
     {
-      "name": "ARSENAL",
-      "key": "GK::ARSENAL"
+      "name": "ARSENAL"
     },
     {
-      "name": "BARNET",
-      "key": "GK::BARNET"
+      "name": "BARNET"
     },
     {
-      "name": "BRADFORD",
-      "key": "GK::BRADFORD"
+      "name": "BRADFORD"
     },
     {
-      "name": "BRENTFORD",
-      "key": "GK::BRENTFORD"
+      "name": "BRENTFORD"
     },
     {
-      "name": "BRIGHTON",
-      "key": "GK::BRIGHTON"
+      "name": "BRIGHTON"
     },
     {
-      "name": "CHELSEA",
-      "key": "GK::CHELSEA"
+      "name": "CHELSEA"
     },
     {
-      "name": "CREWE",
-      "key": "GK::CREWE"
+      "name": "CREWE"
     },
     {
-      "name": "EVERTON",
-      "key": "GK::EVERTON"
+      "name": "EVERTON"
     },
     {
-      "name": "FULHAM",
-      "key": "GK::FULHAM"
+      "name": "EXETER"
     },
     {
-      "name": "HUDDERSFIELD",
-      "key": "GK::HUDDERSFIELD"
+      "name": "FULHAM"
     },
     {
-      "name": "LEEDS",
-      "key": "GK::LEEDS"
+      "name": "HUDDERSFIELD"
     },
     {
-      "name": "LEICESTER",
-      "key": "GK::LEICESTER"
+      "name": "LEEDS"
     },
     {
-      "name": "MANCHESTER CITY",
-      "key": "GK::MANCHESTER CITY"
+      "name": "LEICESTER"
     },
     {
-      "name": "MANCHESTER UNITED",
-      "key": "GK::MANCHESTER UNITED"
+      "name": "MANCHESTER CITY"
     },
     {
-      "name": "MIDDLESBROUGH",
-      "key": "GK::MIDDLESBROUGH"
+      "name": "MANCHESTER UNITED"
     },
     {
-      "name": "NOTTINGHAM FOREST",
-      "key": "GK::NOTTINGHAM FOREST"
+      "name": "MIDDLESBROUGH"
     },
     {
-      "name": "SHEFFIELD WEDNESDAY",
-      "key": "GK::SHEFFIELD WEDNESDAY"
+      "name": "NOTTINGHAM FOREST"
     },
     {
-      "name": "STOKE",
-      "key": "GK::STOKE"
+      "name": "SHEFFIELD WEDNESDAY"
     },
     {
-      "name": "SWANSEA",
-      "key": "GK::SWANSEA"
+      "name": "STOKE"
     },
     {
-      "name": "TOTTENHAM",
-      "key": "GK::TOTTENHAM"
+      "name": "SWANSEA"
     },
     {
-      "name": "WEST HAM",
-      "key": "GK::WEST HAM"
+      "name": "TOTTENHAM"
+    },
+    {
+      "name": "WEST HAM"
     }
   ]
 }

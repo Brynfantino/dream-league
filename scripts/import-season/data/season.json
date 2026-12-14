@@ -1,25 +1,26 @@
 {
   "name": "2026/2027",
-  "label": "Dream League 2026/27",
-  "source_file": "docs/data/DreamLeague26-27.xlsx",
+  "label": "26/27",
+  "league_slug": "dream-league",
+  "league_name": "Dream League",
+  "starts_on": "2026-08-01",
+  "ends_on": "2027-05-31",
+  "is_active": true,
+  "source_file": "DreamLeague26-27.xlsx",
+  "as_of": "2026-12-14 catch-up (workbook through Sunday 13 Dec)",
   "team_count_in_table": 14,
-  "team_blocks_in_stats": 15,
-  "placeholder_teams": [
-    "I ROBOT"
+  "notes": [
+    "Community: Dream League (slug dream-league).",
+    "Catch-up extract through Sunday 13 Dec 2026 before Goal API cutover.",
+    "Skipped I ROBOT.",
+    "Cup empty until February."
   ],
-  "active_squad_shape": "1 GK + 2 DEF + 3 MID + 5 FWD = 11",
-  "scoring": {
-    "outfield_goal": "+1 GF for owning team",
-    "gk_club_conceded": "+1 GA for owning team",
-    "points": "GF - GA",
-    "tie_breaker": "GF"
-  },
   "verification": {
-    "all_table_rows_match_summed_membership_stats": true
+    "all_table_rows_match_summed_membership_stats": true,
+    "ok": 14,
+    "bad": []
   },
-  "schema_note": "PRD schema: goalkeeper_clubs + players DEF/MID/FWD; team_managers; no teams.manager_id",
-  "outfield_player_count": 184,
-  "goalkeeper_club_count": 21,
-  "outfield_membership_count": 190,
-  "goalkeeper_membership_count": 22
+  "outfield_membership_count": 196,
+  "goalkeeper_membership_count": 23,
+  "goal_events_estimate": 958
 }

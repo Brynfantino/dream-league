@@ -1,7 +1,7 @@
 {
   "season": "2026/2027",
   "note": "Outfield squad_memberships only.",
-  "count": 190,
+  "count": 196,
   "memberships": [
     {
       "id": "DURHAM DYNAMO::ADAM SENIOR::BARNET::r8",
@@ -50,8 +50,8 @@
       "status": "active",
       "acquired_date": "2026-09-17",
       "sold_date": null,
-      "goals_for_while_owned": 3,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 4,
+      "col_i_flag": null,
       "source_row": 10
     },
     {
@@ -67,7 +67,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 11
     },
@@ -98,7 +98,7 @@
       "position": "MID",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-08-27",
       "sold_date": "2026-11-12",
       "goals_for_while_owned": 0,
@@ -119,7 +119,7 @@
       "acquired_date": "2026-11-12",
       "sold_date": null,
       "goals_for_while_owned": 1,
-      "col_i_flag": 1,
+      "col_i_flag": null,
       "source_row": 14
     },
     {
@@ -135,8 +135,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 5,
+      "col_i_flag": null,
       "source_row": 15
     },
     {
@@ -152,7 +152,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 9,
+      "goals_for_while_owned": 11,
       "col_i_flag": null,
       "source_row": 16
     },
@@ -186,7 +186,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 10,
+      "goals_for_while_owned": 11,
       "col_i_flag": null,
       "source_row": 18
     },
@@ -203,7 +203,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 15,
+      "goals_for_while_owned": 18,
       "col_i_flag": null,
       "source_row": 19
     },
@@ -237,8 +237,8 @@
       "status": "active",
       "acquired_date": "2026-08-27",
       "sold_date": null,
-      "goals_for_while_owned": 6,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 7,
+      "col_i_flag": null,
       "source_row": 21
     },
     {
@@ -305,7 +305,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 39
     },
@@ -356,7 +356,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 44
     },
@@ -390,7 +390,7 @@
       "status": "active",
       "acquired_date": "2026-08-27",
       "sold_date": null,
-      "goals_for_while_owned": 9,
+      "goals_for_while_owned": 12,
       "col_i_flag": null,
       "source_row": 46
     },
@@ -441,7 +441,7 @@
       "status": "active",
       "acquired_date": "2026-10-29",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 49
     },
@@ -526,7 +526,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 9,
       "col_i_flag": null,
       "source_row": 67
     },
@@ -611,7 +611,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 72
     },
@@ -628,7 +628,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 6,
       "col_i_flag": null,
       "source_row": 73
     },
@@ -642,15 +642,32 @@
       "position": "FWD",
       "acquired_how": "auction",
       "auction_cost": 1.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
+      "sold_date": "2026-12-10",
       "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 74
     },
     {
-      "id": "CF CALA ALCAUFAR::GEORGINIO RUTTER::BRIGHTON::r75",
+      "id": "CF CALA ALCAUFAR::EMMANUEL EMEGHA::CHELSEA::r75",
+      "team": "CF CALA ALCAUFAR",
+      "manager": "JOE HARPER",
+      "player_key": "EMMANUEL EMEGHA::CHELSEA",
+      "player_name": "EMMANUEL EMEGHA",
+      "club": "CHELSEA",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-10",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "col_i_flag": null,
+      "source_row": 75
+    },
+    {
+      "id": "CF CALA ALCAUFAR::GEORGINIO RUTTER::BRIGHTON::r76",
       "team": "CF CALA ALCAUFAR",
       "manager": "JOE HARPER",
       "player_key": "GEORGINIO RUTTER::BRIGHTON",
@@ -664,7 +681,7 @@
       "sold_date": null,
       "goals_for_while_owned": 3,
       "col_i_flag": null,
-      "source_row": 75
+      "source_row": 76
     },
     {
       "id": "SHEFSPANYOL::NICO O'REILLY::MANCHESTER CITY::r89",
@@ -747,7 +764,7 @@
       "status": "active",
       "acquired_date": "2026-09-10",
       "sold_date": null,
-      "goals_for_while_owned": 10,
+      "goals_for_while_owned": 13,
       "col_i_flag": null,
       "source_row": 94
     },
@@ -798,7 +815,7 @@
       "status": "active",
       "acquired_date": "2026-10-29",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "col_i_flag": null,
       "source_row": 98
     },
@@ -815,8 +832,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 8,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 11,
+      "col_i_flag": null,
       "source_row": 99
     },
     {
@@ -900,7 +917,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "col_i_flag": null,
       "source_row": 104
     },
@@ -917,7 +934,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "col_i_flag": null,
       "source_row": 116
     },
@@ -985,7 +1002,7 @@
       "status": "active",
       "acquired_date": "2026-11-12",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 121
     },
@@ -1019,7 +1036,7 @@
       "status": "active",
       "acquired_date": "2026-08-27",
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 123
     },
@@ -1092,11 +1109,11 @@
       "source_row": 127
     },
     {
-      "id": "SPORTING HOOF::DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY::r128",
+      "id": "SPORTING HOOF::DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY::r128",
       "team": "SPORTING HOOF",
       "manager": "MIKE ASTLEY",
-      "player_key": "DAVIS KEILLOR-DUNN::SHEFFIELD WEDNESDAY",
-      "player_name": "DAVIS KEILLOR-DUNN",
+      "player_key": "DAVIS KEILLOR DUNN::SHEFFIELD WEDNESDAY",
+      "player_name": "DAVIS KEILLOR DUNN",
       "club": "SHEFFIELD WEDNESDAY",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -1104,7 +1121,7 @@
       "status": "active",
       "acquired_date": "2026-09-10",
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "col_i_flag": null,
       "source_row": 128
     },
@@ -1138,8 +1155,8 @@
       "status": "active",
       "acquired_date": "2026-10-15",
       "sold_date": null,
-      "goals_for_while_owned": 4,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 5,
+      "col_i_flag": null,
       "source_row": 130
     },
     {
@@ -1172,7 +1189,7 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 132
     },
@@ -1291,7 +1308,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 7,
+      "goals_for_while_owned": 9,
       "col_i_flag": null,
       "source_row": 150
     },
@@ -1308,7 +1325,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 8,
       "col_i_flag": null,
       "source_row": 151
     },
@@ -1364,11 +1381,11 @@
       "source_row": 154
     },
     {
-      "id": "RASH IN THE ATTIC::NAKHI WELLS::LUTON::r155",
+      "id": "RASH IN THE ATTIC::NAHKI WELLS::LUTON::r155",
       "team": "RASH IN THE ATTIC",
       "manager": "MARK WHITTLE",
-      "player_key": "NAKHI WELLS::LUTON",
-      "player_name": "NAKHI WELLS",
+      "player_key": "NAHKI WELLS::LUTON",
+      "player_name": "NAHKI WELLS",
       "club": "LUTON",
       "position": "FWD",
       "acquired_how": "transfer",
@@ -1376,8 +1393,8 @@
       "status": "active",
       "acquired_date": "2026-10-22",
       "sold_date": null,
-      "goals_for_while_owned": 3,
-      "col_i_flag": 2,
+      "goals_for_while_owned": 7,
+      "col_i_flag": null,
       "source_row": 155
     },
     {
@@ -1407,7 +1424,7 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-08-27",
       "sold_date": "2026-09-03",
       "goals_for_while_owned": 0,
@@ -1495,7 +1512,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 7,
       "col_i_flag": null,
       "source_row": 174
     },
@@ -1512,7 +1529,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 7,
+      "goals_for_while_owned": 8,
       "col_i_flag": null,
       "source_row": 175
     },
@@ -1529,7 +1546,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 178
     },
@@ -1546,8 +1563,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 9,
+      "col_i_flag": null,
       "source_row": 179
     },
     {
@@ -1563,7 +1580,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 10,
+      "goals_for_while_owned": 11,
       "col_i_flag": null,
       "source_row": 180
     },
@@ -1597,8 +1614,8 @@
       "status": "active",
       "acquired_date": "2026-09-24",
       "sold_date": null,
-      "goals_for_while_owned": 1,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 3,
+      "col_i_flag": null,
       "source_row": 182
     },
     {
@@ -1614,7 +1631,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 183
     },
@@ -1631,16 +1648,16 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 197
     },
     {
-      "id": "WEETABIX 2 LONG FC::VIRGIL VAN DIJK::LIVERPOOL::r198",
+      "id": "WEETABIX 2 LONG FC::VIRGIL VAN DJIK::LIVERPOOL::r198",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
-      "player_key": "VIRGIL VAN DIJK::LIVERPOOL",
-      "player_name": "VIRGIL VAN DIJK",
+      "player_key": "VIRGIL VAN DJIK::LIVERPOOL",
+      "player_name": "VIRGIL VAN DJIK",
       "club": "LIVERPOOL",
       "position": "DEF",
       "acquired_how": "auction",
@@ -1665,7 +1682,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 200
     },
@@ -1682,8 +1699,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 5,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 8,
+      "col_i_flag": null,
       "source_row": 201
     },
     {
@@ -1699,8 +1716,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 6,
+      "col_i_flag": null,
       "source_row": 202
     },
     {
@@ -1730,15 +1747,32 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2026-08-20",
-      "sold_date": null,
-      "goals_for_while_owned": 2,
+      "sold_date": "2026-12-10",
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 206
     },
     {
-      "id": "WEETABIX 2 LONG FC::LORENT TOLAJ::BRISTOL CITY::r207",
+      "id": "WEETABIX 2 LONG FC::MATHEUS CUNHA::MANCHESTER UNITED::r207",
+      "team": "WEETABIX 2 LONG FC",
+      "manager": "ADAM, NATHAN & DYLAN",
+      "player_key": "MATHEUS CUNHA::MANCHESTER UNITED",
+      "player_name": "MATHEUS CUNHA",
+      "club": "MANCHESTER UNITED",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-10",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "col_i_flag": null,
+      "source_row": 207
+    },
+    {
+      "id": "WEETABIX 2 LONG FC::LORENT TOLAJ::BRISTOL CITY::r208",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
       "player_key": "LORENT TOLAJ::BRISTOL CITY",
@@ -1752,10 +1786,10 @@
       "sold_date": null,
       "goals_for_while_owned": 2,
       "col_i_flag": null,
-      "source_row": 207
+      "source_row": 208
     },
     {
-      "id": "WEETABIX 2 LONG FC::DOMINIC CALVERT-LEWIN::LEEDS::r208",
+      "id": "WEETABIX 2 LONG FC::DOMINIC CALVERT-LEWIN::LEEDS::r209",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
       "player_key": "DOMINIC CALVERT-LEWIN::LEEDS",
@@ -1767,16 +1801,16 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
-      "col_i_flag": 1,
-      "source_row": 208
+      "goals_for_while_owned": 9,
+      "col_i_flag": null,
+      "source_row": 209
     },
     {
-      "id": "WEETABIX 2 LONG FC::ALEXANDER ISAK::LIVERPOOL::r209",
+      "id": "WEETABIX 2 LONG FC::ALEKSANDER ISAK::LIVERPOOL::r210",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
-      "player_key": "ALEXANDER ISAK::LIVERPOOL",
-      "player_name": "ALEXANDER ISAK",
+      "player_key": "ALEKSANDER ISAK::LIVERPOOL",
+      "player_name": "ALEKSANDER ISAK",
       "club": "LIVERPOOL",
       "position": "FWD",
       "acquired_how": "auction",
@@ -1784,12 +1818,12 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 8,
+      "goals_for_while_owned": 10,
       "col_i_flag": null,
-      "source_row": 209
+      "source_row": 210
     },
     {
-      "id": "WEETABIX 2 LONG FC::ADAMA SIDIBEH::STOCKPORT::r210",
+      "id": "WEETABIX 2 LONG FC::ADAMA SIDIBEH::STOCKPORT::r211",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
       "player_key": "ADAMA SIDIBEH::STOCKPORT",
@@ -1803,10 +1837,10 @@
       "sold_date": "2026-10-15",
       "goals_for_while_owned": 0,
       "col_i_flag": null,
-      "source_row": 210
+      "source_row": 211
     },
     {
-      "id": "WEETABIX 2 LONG FC::ALEX NEWBY::YORK::r211",
+      "id": "WEETABIX 2 LONG FC::ALEX NEWBY::YORK::r212",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
       "player_key": "ALEX NEWBY::YORK",
@@ -1815,15 +1849,15 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-10-15",
       "sold_date": "2026-11-05",
       "goals_for_while_owned": 0,
       "col_i_flag": null,
-      "source_row": 211
+      "source_row": 212
     },
     {
-      "id": "WEETABIX 2 LONG FC::RONAN HALE::GILLINGHAM::r212",
+      "id": "WEETABIX 2 LONG FC::RONAN HALE::GILLINGHAM::r213",
       "team": "WEETABIX 2 LONG FC",
       "manager": "ADAM, NATHAN & DYLAN",
       "player_key": "RONAN HALE::GILLINGHAM",
@@ -1836,8 +1870,8 @@
       "acquired_date": "2026-11-05",
       "sold_date": null,
       "goals_for_while_owned": 2,
-      "col_i_flag": 2,
-      "source_row": 212
+      "col_i_flag": null,
+      "source_row": 213
     },
     {
       "id": "WENGER BOYS::TERRY DEVLIN::PORTSMOUTH::r224",
@@ -1869,7 +1903,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 225
     },
@@ -1903,7 +1937,7 @@
       "status": "active",
       "acquired_date": "2026-11-05",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "col_i_flag": null,
       "source_row": 228
     },
@@ -1937,7 +1971,7 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 230
     },
@@ -1988,7 +2022,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 233
     },
@@ -2005,7 +2039,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "col_i_flag": null,
       "source_row": 234
     },
@@ -2039,7 +2073,7 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 7,
       "col_i_flag": null,
       "source_row": 236
     },
@@ -2074,7 +2108,7 @@
       "acquired_date": "2026-10-22",
       "sold_date": null,
       "goals_for_while_owned": 5,
-      "col_i_flag": 1,
+      "col_i_flag": null,
       "source_row": 238
     },
     {
@@ -2087,12 +2121,29 @@
       "position": "FWD",
       "acquired_how": "auction",
       "auction_cost": 13.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
+      "sold_date": "2026-12-10",
       "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 239
+    },
+    {
+      "id": "WENGER BOYS::RODRIGO MUNIZ::FULHAM::r240",
+      "team": "WENGER BOYS",
+      "manager": "SEB BATE",
+      "player_key": "RODRIGO MUNIZ::FULHAM",
+      "player_name": "RODRIGO MUNIZ",
+      "club": "FULHAM",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-10",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "col_i_flag": null,
+      "source_row": 240
     },
     {
       "id": "LE HARPRE::MARC GUEHI::MANCHESTER CITY::r251",
@@ -2172,7 +2223,7 @@
       "position": "MID",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-09-24",
       "sold_date": "2026-10-29",
       "goals_for_while_owned": 0,
@@ -2192,7 +2243,7 @@
       "status": "active",
       "acquired_date": "2026-10-29",
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 7,
       "col_i_flag": null,
       "source_row": 257
     },
@@ -2260,8 +2311,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
-      "col_i_flag": 1,
+      "goals_for_while_owned": 9,
+      "col_i_flag": null,
       "source_row": 261
     },
     {
@@ -2294,7 +2345,7 @@
       "status": "active",
       "acquired_date": "2026-10-29",
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 263
     },
@@ -2308,12 +2359,29 @@
       "position": "FWD",
       "acquired_how": "auction",
       "auction_cost": 1.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
+      "sold_date": "2026-12-03",
       "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 264
+    },
+    {
+      "id": "LE HARPRE::OLI MCBURNIE::HULL::r265",
+      "team": "LE HARPRE",
+      "manager": "SAM HARPER",
+      "player_key": "OLI MCBURNIE::HULL",
+      "player_name": "OLI MCBURNIE",
+      "club": "HULL",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-03",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "col_i_flag": null,
+      "source_row": 265
     },
     {
       "id": "MIDDLESBROTHERS::HARRY SOUTTAR::LEICESTER::r278",
@@ -2345,7 +2413,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 279
     },
@@ -2362,7 +2430,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 281
     },
@@ -2430,7 +2498,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 287
     },
@@ -2448,7 +2516,7 @@
       "acquired_date": null,
       "sold_date": null,
       "goals_for_while_owned": 7,
-      "col_i_flag": 1,
+      "col_i_flag": null,
       "source_row": 288
     },
     {
@@ -2464,7 +2532,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 289
     },
@@ -2567,7 +2635,7 @@
       "acquired_date": "2026-09-03",
       "sold_date": null,
       "goals_for_while_owned": 3,
-      "col_i_flag": 2,
+      "col_i_flag": null,
       "source_row": 310
     },
     {
@@ -2617,7 +2685,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 14,
+      "goals_for_while_owned": 18,
       "col_i_flag": null,
       "source_row": 313
     },
@@ -2651,7 +2719,7 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 7,
+      "goals_for_while_owned": 8,
       "col_i_flag": null,
       "source_row": 315
     },
@@ -2665,15 +2733,32 @@
       "position": "FWD",
       "acquired_how": "auction",
       "auction_cost": 1.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
-      "goals_for_while_owned": 2,
+      "sold_date": "2026-12-17",
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 316
     },
     {
-      "id": "NEWELL'S OLD TIKI TAKA::CHARLES VERNAM::GRIMSBY::r317",
+      "id": "NEWELL'S OLD TIKI TAKA::JEAN-PHILIPPE MATETA::CRYSTAL PALACE::r317",
+      "team": "NEWELL'S OLD TIKI TAKA",
+      "manager": "CHRIS MCD, JIMBO & ADG",
+      "player_key": "JEAN-PHILIPPE MATETA::CRYSTAL PALACE",
+      "player_name": "JEAN-PHILIPPE MATETA",
+      "club": "CRYSTAL PALACE",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-17",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "col_i_flag": null,
+      "source_row": 317
+    },
+    {
+      "id": "NEWELL'S OLD TIKI TAKA::CHARLES VERNAM::GRIMSBY::r318",
       "team": "NEWELL'S OLD TIKI TAKA",
       "manager": "CHRIS MCD, JIMBO & ADG",
       "player_key": "CHARLES VERNAM::GRIMSBY",
@@ -2687,10 +2772,10 @@
       "sold_date": "2026-10-22",
       "goals_for_while_owned": 0,
       "col_i_flag": null,
-      "source_row": 317
+      "source_row": 318
     },
     {
-      "id": "NEWELL'S OLD TIKI TAKA::AUGUST PRISKE::BIRMINGHAM::r318",
+      "id": "NEWELL'S OLD TIKI TAKA::AUGUST PRISKE::BIRMINGHAM::r319",
       "team": "NEWELL'S OLD TIKI TAKA",
       "manager": "CHRIS MCD, JIMBO & ADG",
       "player_key": "AUGUST PRISKE::BIRMINGHAM",
@@ -2702,12 +2787,12 @@
       "status": "active",
       "acquired_date": "2026-10-22",
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
-      "source_row": 318
+      "source_row": 319
     },
     {
-      "id": "NEWELL'S OLD TIKI TAKA::MO FAAL::PORT VALE::r319",
+      "id": "NEWELL'S OLD TIKI TAKA::MO FAAL::PORT VALE::r320",
       "team": "NEWELL'S OLD TIKI TAKA",
       "manager": "CHRIS MCD, JIMBO & ADG",
       "player_key": "MO FAAL::PORT VALE",
@@ -2721,10 +2806,10 @@
       "sold_date": "2026-09-03",
       "goals_for_while_owned": 0,
       "col_i_flag": null,
-      "source_row": 319
+      "source_row": 320
     },
     {
-      "id": "NEWELL'S OLD TIKI TAKA::YUSUF AKHAMRICH::LEYTON ORIENT::r320",
+      "id": "NEWELL'S OLD TIKI TAKA::YUSUF AKHAMRICH::LEYTON ORIENT::r321",
       "team": "NEWELL'S OLD TIKI TAKA",
       "manager": "CHRIS MCD, JIMBO & ADG",
       "player_key": "YUSUF AKHAMRICH::LEYTON ORIENT",
@@ -2736,9 +2821,9 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "col_i_flag": null,
-      "source_row": 320
+      "source_row": 321
     },
     {
       "id": "DUGGANS ARMANDILLOS::MALACHI FAGAN-WALCOTT::HEART OF MIDLOTHIAN::r332",
@@ -2770,7 +2855,7 @@
       "status": "active",
       "acquired_date": "2026-08-27",
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 333
     },
@@ -2787,7 +2872,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 334
     },
@@ -2818,15 +2903,32 @@
       "position": "MID",
       "acquired_how": "auction",
       "auction_cost": 1.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
+      "sold_date": "2026-10-22",
       "goals_for_while_owned": 0,
       "col_i_flag": null,
       "source_row": 336
     },
     {
-      "id": "DUGGANS ARMANDILLOS::CRYSENCIO SUMMERVILLE::AL HILAL::r337",
+      "id": "DUGGANS ARMANDILLOS::JOHAN MANZAMBI::ASTON VILLA::r337",
+      "team": "DUGGANS ARMANDILLOS",
+      "manager": "JAMIE & MIKE",
+      "player_key": "JOHAN MANZAMBI::ASTON VILLA",
+      "player_name": "JOHAN MANZAMBI",
+      "club": "ASTON VILLA",
+      "position": "MID",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-10-22",
+      "sold_date": null,
+      "goals_for_while_owned": 1,
+      "col_i_flag": null,
+      "source_row": 337
+    },
+    {
+      "id": "DUGGANS ARMANDILLOS::CRYSENCIO SUMMERVILLE::AL HILAL::r338",
       "team": "DUGGANS ARMANDILLOS",
       "manager": "JAMIE & MIKE",
       "player_key": "CRYSENCIO SUMMERVILLE::AL HILAL",
@@ -2840,10 +2942,10 @@
       "sold_date": "2026-09-03",
       "goals_for_while_owned": 0,
       "col_i_flag": null,
-      "source_row": 337
+      "source_row": 338
     },
     {
-      "id": "DUGGANS ARMANDILLOS::KIERNAN DEWSBURY-HALL::EVERTON::r338",
+      "id": "DUGGANS ARMANDILLOS::KIERNAN DEWSBURY-HALL::EVERTON::r339",
       "team": "DUGGANS ARMANDILLOS",
       "manager": "JAMIE & MIKE",
       "player_key": "KIERNAN DEWSBURY-HALL::EVERTON",
@@ -2855,9 +2957,9 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
-      "source_row": 338
+      "source_row": 339
     },
     {
       "id": "DUGGANS ARMANDILLOS::KYLE WOOTTON::STOCKPORT::r340",
@@ -2872,7 +2974,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 12,
+      "goals_for_while_owned": 13,
       "col_i_flag": null,
       "source_row": 340
     },
@@ -2889,7 +2991,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 3,
       "col_i_flag": null,
       "source_row": 341
     },
@@ -2923,7 +3025,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 343
     },
@@ -2974,7 +3076,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "col_i_flag": null,
       "source_row": 360
     },
@@ -2991,7 +3093,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "col_i_flag": null,
       "source_row": 362
     },
@@ -3042,7 +3144,7 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 5,
       "col_i_flag": null,
       "source_row": 365
     },
@@ -3059,7 +3161,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 7,
       "col_i_flag": null,
       "source_row": 366
     },
@@ -3081,16 +3183,16 @@
       "source_row": 367
     },
     {
-      "id": "ATLETICO DEC::YOANE WISSA::NEWCASTLE::r368",
+      "id": "ATLETICO DEC::YOANNE WISSA::NEWCASTLE::r368",
       "team": "ATLETICO DEC",
       "manager": "CHARLIE, ELIO & DAVE",
-      "player_key": "YOANE WISSA::NEWCASTLE",
-      "player_name": "YOANE WISSA",
+      "player_key": "YOANNE WISSA::NEWCASTLE",
+      "player_name": "YOANNE WISSA",
       "club": "NEWCASTLE",
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-09-03",
       "sold_date": "2026-10-29",
       "goals_for_while_owned": 0,
@@ -3111,7 +3213,7 @@
       "acquired_date": "2026-10-29",
       "sold_date": null,
       "goals_for_while_owned": 4,
-      "col_i_flag": 1,
+      "col_i_flag": null,
       "source_row": 369
     },
     {
@@ -3141,7 +3243,7 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-09-03",
       "sold_date": "2026-10-08",
       "goals_for_while_owned": 0,
@@ -3161,7 +3263,7 @@
       "status": "active",
       "acquired_date": "2026-10-08",
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 4,
       "col_i_flag": null,
       "source_row": 372
     },
@@ -3192,7 +3294,7 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "transferred_out",
+      "status": "sold",
       "acquired_date": "2026-08-20",
       "sold_date": "2026-10-29",
       "goals_for_while_owned": 0,

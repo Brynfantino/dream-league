@@ -1,6 +1,6 @@
 {
   "season": "2026/2027",
-  "count": 198,
+  "count": 203,
   "memberships": [
     {
       "id": "MUNTERS UNITED::MALACHI FAGAN-WALCOTT::YORK::r8",
@@ -47,7 +47,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 8,
       "source_row": 11
     },
     {
@@ -172,14 +172,30 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2026-09-02",
-      "sold_date": null,
+      "sold_date": "2026-12-07",
       "goals_for_while_owned": 0,
       "source_row": 20
     },
     {
-      "id": "MUNTERS UNITED::DOMINIC CALVERT-LEWIN::LEEDS::r21",
+      "id": "MUNTERS UNITED::EMMANUEL EMEGHA::CHELSEA::r21",
+      "team": "MUNTERS UNITED",
+      "manager": "TONY APPLETON",
+      "player_key": "EMMANUEL EMEGHA::CHELSEA",
+      "player_name": "EMMANUEL EMEGHA",
+      "club": "CHELSEA",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-07",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "source_row": 21
+    },
+    {
+      "id": "MUNTERS UNITED::DOMINIC CALVERT-LEWIN::LEEDS::r22",
       "team": "MUNTERS UNITED",
       "manager": "TONY APPLETON",
       "player_key": "DOMINIC CALVERT-LEWIN::LEEDS",
@@ -192,10 +208,10 @@
       "acquired_date": null,
       "sold_date": "2026-08-31",
       "goals_for_while_owned": 1,
-      "source_row": 21
+      "source_row": 22
     },
     {
-      "id": "MUNTERS UNITED::TOM CANNON::SHEFFIELD UNITED::r22",
+      "id": "MUNTERS UNITED::TOM CANNON::SHEFFIELD UNITED::r23",
       "team": "MUNTERS UNITED",
       "manager": "TONY APPLETON",
       "player_key": "TOM CANNON::SHEFFIELD UNITED",
@@ -208,10 +224,10 @@
       "acquired_date": "2026-08-31",
       "sold_date": null,
       "goals_for_while_owned": 2,
-      "source_row": 22
+      "source_row": 23
     },
     {
-      "id": "MUNTERS UNITED::TOMMY CONWAY::MIDDLESBROUGH::r23",
+      "id": "MUNTERS UNITED::TOMMY CONWAY::MIDDLESBROUGH::r24",
       "team": "MUNTERS UNITED",
       "manager": "TONY APPLETON",
       "player_key": "TOMMY CONWAY::MIDDLESBROUGH",
@@ -224,10 +240,10 @@
       "acquired_date": null,
       "sold_date": null,
       "goals_for_while_owned": 1,
-      "source_row": 23
+      "source_row": 24
     },
     {
-      "id": "MUNTERS UNITED::BRYAN MBEUMO::MANCHESTER UNITED::r24",
+      "id": "MUNTERS UNITED::BRYAN MBEUMO::MANCHESTER UNITED::r25",
       "team": "MUNTERS UNITED",
       "manager": "TONY APPLETON",
       "player_key": "BRYAN MBEUMO::MANCHESTER UNITED",
@@ -239,8 +255,8 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
-      "source_row": 24
+      "goals_for_while_owned": 5,
+      "source_row": 25
     },
     {
       "id": "WOODHALL SPA WHITES::ADAM SENIOR::BARNET::r35",
@@ -319,7 +335,7 @@
       "status": "active",
       "acquired_date": "2026-09-02",
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "source_row": 40
     },
     {
@@ -351,7 +367,7 @@
       "status": "active",
       "acquired_date": "2026-09-14",
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 3,
       "source_row": 42
     },
     {
@@ -383,7 +399,7 @@
       "status": "active",
       "acquired_date": "2026-08-14",
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "source_row": 44
     },
     {
@@ -399,7 +415,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 5,
       "source_row": 46
     },
     {
@@ -415,7 +431,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "source_row": 47
     },
     {
@@ -431,7 +447,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 16,
+      "goals_for_while_owned": 18,
       "source_row": 48
     },
     {
@@ -463,7 +479,7 @@
       "status": "active",
       "acquired_date": "2026-08-29",
       "sold_date": null,
-      "goals_for_while_owned": 9,
+      "goals_for_while_owned": 10,
       "source_row": 50
     },
     {
@@ -479,7 +495,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 9,
+      "goals_for_while_owned": 10,
       "source_row": 51
     },
     {
@@ -527,7 +543,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 4,
       "source_row": 65
     },
     {
@@ -543,7 +559,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "source_row": 66
     },
     {
@@ -655,7 +671,7 @@
       "status": "active",
       "acquired_date": "2026-09-02",
       "sold_date": null,
-      "goals_for_while_owned": 7,
+      "goals_for_while_owned": 9,
       "source_row": 74
     },
     {
@@ -735,7 +751,7 @@
       "status": "active",
       "acquired_date": "2026-09-03",
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "source_row": 92
     },
     {
@@ -783,7 +799,7 @@
       "status": "active",
       "acquired_date": "2026-08-16",
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 4,
       "source_row": 95
     },
     {
@@ -847,7 +863,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 7,
       "source_row": 100
     },
     {
@@ -1087,7 +1103,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 5,
       "source_row": 126
     },
     {
@@ -1103,7 +1119,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 5,
+      "goals_for_while_owned": 6,
       "source_row": 127
     },
     {
@@ -1343,7 +1359,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 15,
+      "goals_for_while_owned": 19,
       "source_row": 154
     },
     {
@@ -1391,7 +1407,7 @@
       "status": "active",
       "acquired_date": "2026-11-25",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "source_row": 157
     },
     {
@@ -1407,7 +1423,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 7,
+      "goals_for_while_owned": 8,
       "source_row": 158
     },
     {
@@ -1439,7 +1455,7 @@
       "status": "active",
       "acquired_date": "2026-09-17",
       "sold_date": null,
-      "goals_for_while_owned": 7,
+      "goals_for_while_owned": 9,
       "source_row": 160
     },
     {
@@ -1471,11 +1487,11 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 2,
+      "goals_for_while_owned": 3,
       "source_row": 171
     },
     {
-      "id": "DYNAMO DURHAM::KIERAN GREEN::GRIMSBY::r173",
+      "id": "DYNAMO DURHAM::KIERAN GREEN::GRIMSBY::r172",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "KIERAN GREEN::GRIMSBY",
@@ -1488,10 +1504,10 @@
       "acquired_date": null,
       "sold_date": null,
       "goals_for_while_owned": 4,
-      "source_row": 173
+      "source_row": 172
     },
     {
-      "id": "DYNAMO DURHAM::RYAN GRAYDON::SALFORD::r174",
+      "id": "DYNAMO DURHAM::RYAN GRAYDON::SALFORD::r173",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "RYAN GRAYDON::SALFORD",
@@ -1504,10 +1520,10 @@
       "acquired_date": null,
       "sold_date": "2026-08-16",
       "goals_for_while_owned": 0,
-      "source_row": 174
+      "source_row": 173
     },
     {
-      "id": "DYNAMO DURHAM::CHARLIE WHITAKER::TRANMERE::r175",
+      "id": "DYNAMO DURHAM::CHARLIE WHITAKER::TRANMERE::r174",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "CHARLIE WHITAKER::TRANMERE",
@@ -1520,10 +1536,10 @@
       "acquired_date": "2026-08-16",
       "sold_date": "2026-09-13",
       "goals_for_while_owned": 0,
-      "source_row": 175
+      "source_row": 174
     },
     {
-      "id": "DYNAMO DURHAM::CHARLIE MCCANN::CHELTENHAM::r176",
+      "id": "DYNAMO DURHAM::CHARLIE MCCANN::CHELTENHAM::r175",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "CHARLIE MCCANN::CHELTENHAM",
@@ -1536,10 +1552,10 @@
       "acquired_date": "2026-09-13",
       "sold_date": null,
       "goals_for_while_owned": 3,
-      "source_row": 176
+      "source_row": 175
     },
     {
-      "id": "DYNAMO DURHAM::BOBBY POINTON::BRADFORD::r177",
+      "id": "DYNAMO DURHAM::BOBBY POINTON::BRADFORD::r176",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "BOBBY POINTON::BRADFORD",
@@ -1548,10 +1564,26 @@
       "position": "MID",
       "acquired_how": "auction",
       "auction_cost": 1.0,
-      "status": "active",
+      "status": "sold",
       "acquired_date": null,
-      "sold_date": null,
+      "sold_date": "2026-12-13",
       "goals_for_while_owned": 2,
+      "source_row": 176
+    },
+    {
+      "id": "DYNAMO DURHAM::DILAN MARKANDAY::CHESTERFIELD::r177",
+      "team": "DYNAMO DURHAM",
+      "manager": "BRYN COOMBE",
+      "player_key": "DILAN MARKANDAY::CHESTERFIELD",
+      "player_name": "DILAN MARKANDAY",
+      "club": "CHESTERFIELD",
+      "position": "MID",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-13",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
       "source_row": 177
     },
     {
@@ -1567,7 +1599,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 12,
+      "goals_for_while_owned": 13,
       "source_row": 179
     },
     {
@@ -1628,14 +1660,30 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2026-09-01",
-      "sold_date": null,
-      "goals_for_while_owned": 3,
+      "sold_date": "2026-12-08",
+      "goals_for_while_owned": 4,
       "source_row": 183
     },
     {
-      "id": "DYNAMO DURHAM::ADAM ARMSTRONG::WOLVES::r184",
+      "id": "DYNAMO DURHAM::JEAN-PHILIPPE MATETA::CRYSTAL PALACE::r184",
+      "team": "DYNAMO DURHAM",
+      "manager": "BRYN COOMBE",
+      "player_key": "JEAN-PHILIPPE MATETA::CRYSTAL PALACE",
+      "player_name": "JEAN-PHILIPPE MATETA",
+      "club": "CRYSTAL PALACE",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-08",
+      "sold_date": null,
+      "goals_for_while_owned": 2,
+      "source_row": 184
+    },
+    {
+      "id": "DYNAMO DURHAM::ADAM ARMSTRONG::WOLVES::r185",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "ADAM ARMSTRONG::WOLVES",
@@ -1647,11 +1695,11 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 8,
-      "source_row": 184
+      "goals_for_while_owned": 9,
+      "source_row": 185
     },
     {
-      "id": "DYNAMO DURHAM::MATHEUS CUNHA::MANCHESTER UNITED::r185",
+      "id": "DYNAMO DURHAM::MATHEUS CUNHA::MANCHESTER UNITED::r186",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "MATHEUS CUNHA::MANCHESTER UNITED",
@@ -1664,10 +1712,10 @@
       "acquired_date": null,
       "sold_date": "2026-10-21",
       "goals_for_while_owned": 2,
-      "source_row": 185
+      "source_row": 186
     },
     {
-      "id": "DYNAMO DURHAM::ANDRI GUDJOHNSEN::BLACKBURN::r186",
+      "id": "DYNAMO DURHAM::ANDRI GUDJOHNSEN::BLACKBURN::r187",
       "team": "DYNAMO DURHAM",
       "manager": "BRYN COOMBE",
       "player_key": "ANDRI GUDJOHNSEN::BLACKBURN",
@@ -1680,7 +1728,7 @@
       "acquired_date": "2026-10-21",
       "sold_date": null,
       "goals_for_while_owned": 5,
-      "source_row": 186
+      "source_row": 187
     },
     {
       "id": "PHOENIX FLYERS::TAYLOR HARWOOD-BELLIS::ASTON VILLA::r198",
@@ -1756,14 +1804,30 @@
       "position": "MID",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2026-10-25",
-      "sold_date": null,
+      "sold_date": "2026-12-02",
       "goals_for_while_owned": 0,
       "source_row": 203
     },
     {
-      "id": "PHOENIX FLYERS::FINN AZAZ::SOUTHAMPTON::r204",
+      "id": "PHOENIX FLYERS::ANTOINE SEMENYO::MANCHESTER CITY::r204",
+      "team": "PHOENIX FLYERS",
+      "manager": "GARY COOMBE",
+      "player_key": "ANTOINE SEMENYO::MANCHESTER CITY",
+      "player_name": "ANTOINE SEMENYO",
+      "club": "MANCHESTER CITY",
+      "position": "MID",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-02",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "source_row": 204
+    },
+    {
+      "id": "PHOENIX FLYERS::FINN AZAZ::SOUTHAMPTON::r205",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "FINN AZAZ::SOUTHAMPTON",
@@ -1775,11 +1839,11 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
-      "source_row": 204
+      "goals_for_while_owned": 5,
+      "source_row": 205
     },
     {
-      "id": "PHOENIX FLYERS::JORDAN CLARK::LUTON::r205",
+      "id": "PHOENIX FLYERS::JORDAN CLARK::LUTON::r206",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "JORDAN CLARK::LUTON",
@@ -1790,12 +1854,12 @@
       "auction_cost": 3.0,
       "status": "sold",
       "acquired_date": null,
-      "sold_date": "2026-08-23",
+      "sold_date": null,
       "goals_for_while_owned": 0,
-      "source_row": 205
+      "source_row": 206
     },
     {
-      "id": "PHOENIX FLYERS::MARTIN ODEGAARD::ARSENAL::r206",
+      "id": "PHOENIX FLYERS::MARTIN ODEGAARD::ARSENAL::r207",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "MARTIN ODEGAARD::ARSENAL",
@@ -1805,13 +1869,13 @@
       "acquired_how": "transfer",
       "auction_cost": null,
       "status": "active",
-      "acquired_date": "2026-08-23",
+      "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 3,
-      "source_row": 206
+      "goals_for_while_owned": 6,
+      "source_row": 207
     },
     {
-      "id": "PHOENIX FLYERS::JOAO PEDRO::CHELSEA::r208",
+      "id": "PHOENIX FLYERS::JOAO PEDRO::CHELSEA::r209",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "JOAO PEDRO::CHELSEA",
@@ -1824,10 +1888,10 @@
       "acquired_date": null,
       "sold_date": null,
       "goals_for_while_owned": 5,
-      "source_row": 208
+      "source_row": 209
     },
     {
-      "id": "PHOENIX FLYERS::JAYDEN WAREHAM::WYCOMBE::r209",
+      "id": "PHOENIX FLYERS::JAYDEN WAREHAM::WYCOMBE::r210",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "JAYDEN WAREHAM::WYCOMBE",
@@ -1840,10 +1904,10 @@
       "acquired_date": null,
       "sold_date": null,
       "goals_for_while_owned": 9,
-      "source_row": 209
+      "source_row": 210
     },
     {
-      "id": "PHOENIX FLYERS::HARRY LEONARD::PETERBOROUGH::r210",
+      "id": "PHOENIX FLYERS::HARRY LEONARD::PETERBOROUGH::r211",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "HARRY LEONARD::PETERBOROUGH",
@@ -1855,11 +1919,11 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 9,
-      "source_row": 210
+      "goals_for_while_owned": 11,
+      "source_row": 211
     },
     {
-      "id": "PHOENIX FLYERS::PATRICK BAMFORD::SHEFFIELD UNITED::r211",
+      "id": "PHOENIX FLYERS::PATRICK BAMFORD::SHEFFIELD UNITED::r212",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "PATRICK BAMFORD::SHEFFIELD UNITED",
@@ -1871,11 +1935,11 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 7,
-      "source_row": 211
+      "goals_for_while_owned": 8,
+      "source_row": 212
     },
     {
-      "id": "PHOENIX FLYERS::IGOR JESUS::NOTTINGHAM FOREST::r212",
+      "id": "PHOENIX FLYERS::IGOR JESUS::NOTTINGHAM FOREST::r213",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "IGOR JESUS::NOTTINGHAM FOREST",
@@ -1888,10 +1952,10 @@
       "acquired_date": null,
       "sold_date": "2026-08-23",
       "goals_for_while_owned": 0,
-      "source_row": 212
+      "source_row": 213
     },
     {
-      "id": "PHOENIX FLYERS::KAI HAVERTZ::ARSENAL::r213",
+      "id": "PHOENIX FLYERS::KAI HAVERTZ::ARSENAL::r214",
       "team": "PHOENIX FLYERS",
       "manager": "GARY COOMBE",
       "player_key": "KAI HAVERTZ::ARSENAL",
@@ -1903,8 +1967,8 @@
       "status": "active",
       "acquired_date": "2026-08-23",
       "sold_date": null,
-      "goals_for_while_owned": 3,
-      "source_row": 213
+      "goals_for_while_owned": 4,
+      "source_row": 214
     },
     {
       "id": "#HOLYF**K::GABRIEL MAGALHAES::ARSENAL::r224",
@@ -1919,7 +1983,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 1,
+      "goals_for_while_owned": 2,
       "source_row": 224
     },
     {
@@ -1999,7 +2063,7 @@
       "status": "active",
       "acquired_date": "2026-09-06",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "source_row": 230
     },
     {
@@ -2207,7 +2271,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 6,
+      "goals_for_while_owned": 7,
       "source_row": 254
     },
     {
@@ -2284,14 +2348,30 @@
       "position": "FWD",
       "acquired_how": "transfer",
       "auction_cost": null,
-      "status": "active",
+      "status": "sold",
       "acquired_date": "2026-09-08",
-      "sold_date": null,
+      "sold_date": "2026-12-13",
       "goals_for_while_owned": 2,
       "source_row": 260
     },
     {
-      "id": "NEWQUAY HORNETS::LORENT TOLAJ::BRISTOL CITY::r261",
+      "id": "NEWQUAY HORNETS::MATIAS FERNANDEZ-PARDO::NEWCASTLE::r261",
+      "team": "NEWQUAY HORNETS",
+      "manager": "JULIAN SLADE",
+      "player_key": "MATIAS FERNANDEZ-PARDO::NEWCASTLE",
+      "player_name": "MATIAS FERNANDEZ-PARDO",
+      "club": "NEWCASTLE",
+      "position": "FWD",
+      "acquired_how": "transfer",
+      "auction_cost": null,
+      "status": "active",
+      "acquired_date": "2026-12-13",
+      "sold_date": null,
+      "goals_for_while_owned": 0,
+      "source_row": 261
+    },
+    {
+      "id": "NEWQUAY HORNETS::LORENT TOLAJ::BRISTOL CITY::r262",
       "team": "NEWQUAY HORNETS",
       "manager": "JULIAN SLADE",
       "player_key": "LORENT TOLAJ::BRISTOL CITY",
@@ -2304,10 +2384,10 @@
       "acquired_date": null,
       "sold_date": "2026-10-26",
       "goals_for_while_owned": 2,
-      "source_row": 261
+      "source_row": 262
     },
     {
-      "id": "NEWQUAY HORNETS::JOSH STONES::YORK::r262",
+      "id": "NEWQUAY HORNETS::JOSH STONES::YORK::r263",
       "team": "NEWQUAY HORNETS",
       "manager": "JULIAN SLADE",
       "player_key": "JOSH STONES::YORK",
@@ -2319,11 +2399,11 @@
       "status": "active",
       "acquired_date": "2026-10-26",
       "sold_date": null,
-      "goals_for_while_owned": 1,
-      "source_row": 262
+      "goals_for_while_owned": 3,
+      "source_row": 263
     },
     {
-      "id": "NEWQUAY HORNETS::JAY STANSFIELD::BIRMINGHAM::r263",
+      "id": "NEWQUAY HORNETS::JAY STANSFIELD::BIRMINGHAM::r264",
       "team": "NEWQUAY HORNETS",
       "manager": "JULIAN SLADE",
       "player_key": "JAY STANSFIELD::BIRMINGHAM",
@@ -2336,10 +2416,10 @@
       "acquired_date": null,
       "sold_date": "2026-09-01",
       "goals_for_while_owned": 0,
-      "source_row": 263
+      "source_row": 264
     },
     {
-      "id": "NEWQUAY HORNETS::NICOLAS JACKSON::ASTON VILLA::r264",
+      "id": "NEWQUAY HORNETS::NICOLAS JACKSON::ASTON VILLA::r265",
       "team": "NEWQUAY HORNETS",
       "manager": "JULIAN SLADE",
       "player_key": "NICOLAS JACKSON::ASTON VILLA",
@@ -2351,11 +2431,11 @@
       "status": "active",
       "acquired_date": "2026-09-01",
       "sold_date": null,
-      "goals_for_while_owned": 9,
-      "source_row": 264
+      "goals_for_while_owned": 12,
+      "source_row": 265
     },
     {
-      "id": "NEWQUAY HORNETS::HARRY KANE::WILD PUNT::r265",
+      "id": "NEWQUAY HORNETS::HARRY KANE::WILD PUNT::r266",
       "team": "NEWQUAY HORNETS",
       "manager": "JULIAN SLADE",
       "player_key": "HARRY KANE::WILD PUNT",
@@ -2368,10 +2448,10 @@
       "acquired_date": null,
       "sold_date": "2026-09-03",
       "goals_for_while_owned": 0,
-      "source_row": 265
+      "source_row": 266
     },
     {
-      "id": "NEWQUAY HORNETS::JAMAL LOWE::SHEFFIELD WEDNESDAY::r266",
+      "id": "NEWQUAY HORNETS::JAMAL LOWE::SHEFFIELD WEDNESDAY::r267",
       "team": "NEWQUAY HORNETS",
       "manager": "JULIAN SLADE",
       "player_key": "JAMAL LOWE::SHEFFIELD WEDNESDAY",
@@ -2384,7 +2464,7 @@
       "acquired_date": "2026-09-03",
       "sold_date": null,
       "goals_for_while_owned": 3,
-      "source_row": 266
+      "source_row": 267
     },
     {
       "id": "SURREAL MADRID::OMAR SOWUNMI::BROMLEY::r278",
@@ -2399,7 +2479,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 3,
       "source_row": 278
     },
     {
@@ -2543,7 +2623,7 @@
       "status": "active",
       "acquired_date": "2026-09-21",
       "sold_date": null,
-      "goals_for_while_owned": 3,
+      "goals_for_while_owned": 5,
       "source_row": 289
     },
     {
@@ -2559,7 +2639,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 10,
+      "goals_for_while_owned": 11,
       "source_row": 290
     },
     {
@@ -2591,7 +2671,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 9,
+      "goals_for_while_owned": 10,
       "source_row": 292
     },
     {
@@ -2623,7 +2703,7 @@
       "status": "active",
       "acquired_date": "2026-08-23",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 2,
       "source_row": 294
     },
     {
@@ -2687,7 +2767,7 @@
       "status": "active",
       "acquired_date": "2026-08-27",
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 6,
       "source_row": 308
     },
     {
@@ -2767,7 +2847,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 9,
+      "goals_for_while_owned": 11,
       "source_row": 314
     },
     {
@@ -2815,7 +2895,7 @@
       "status": "active",
       "acquired_date": "2026-08-27",
       "sold_date": null,
-      "goals_for_while_owned": 12,
+      "goals_for_while_owned": 14,
       "source_row": 317
     },
     {
@@ -2863,7 +2943,7 @@
       "status": "active",
       "acquired_date": "2026-10-18",
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 9,
       "source_row": 320
     },
     {
@@ -2895,7 +2975,7 @@
       "status": "active",
       "acquired_date": "2026-10-18",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "source_row": 322
     },
     {
@@ -2959,7 +3039,7 @@
       "status": "active",
       "acquired_date": null,
       "sold_date": null,
-      "goals_for_while_owned": 4,
+      "goals_for_while_owned": 6,
       "source_row": 335
     },
     {
@@ -3151,7 +3231,7 @@
       "status": "active",
       "acquired_date": "2026-10-29",
       "sold_date": null,
-      "goals_for_while_owned": 0,
+      "goals_for_while_owned": 1,
       "source_row": 348
     },
     {
