@@ -189,21 +189,22 @@ create policy "cup_competitions_public_read"
   to anon, authenticated
   using (true);
 
+-- Writes locked until platform_admin helper + policies in 20261130230000.
 create policy "cup_competitions_commissioner_insert"
   on public.cup_competitions for insert
   to authenticated
-  with check (public.is_commissioner());
+  with check (false);
 
 create policy "cup_competitions_commissioner_update"
   on public.cup_competitions for update
   to authenticated
-  using (public.is_commissioner())
-  with check (public.is_commissioner());
+  using (false)
+  with check (false);
 
 create policy "cup_competitions_commissioner_delete"
   on public.cup_competitions for delete
   to authenticated
-  using (public.is_commissioner());
+  using (false);
 
 create policy "cup_weekends_public_read"
   on public.cup_weekends for select
@@ -213,18 +214,18 @@ create policy "cup_weekends_public_read"
 create policy "cup_weekends_commissioner_insert"
   on public.cup_weekends for insert
   to authenticated
-  with check (public.is_commissioner());
+  with check (false);
 
 create policy "cup_weekends_commissioner_update"
   on public.cup_weekends for update
   to authenticated
-  using (public.is_commissioner())
-  with check (public.is_commissioner());
+  using (false)
+  with check (false);
 
 create policy "cup_weekends_commissioner_delete"
   on public.cup_weekends for delete
   to authenticated
-  using (public.is_commissioner());
+  using (false);
 
 create policy "cup_entrants_public_read"
   on public.cup_entrants for select
@@ -234,18 +235,18 @@ create policy "cup_entrants_public_read"
 create policy "cup_entrants_commissioner_insert"
   on public.cup_entrants for insert
   to authenticated
-  with check (public.is_commissioner());
+  with check (false);
 
 create policy "cup_entrants_commissioner_update"
   on public.cup_entrants for update
   to authenticated
-  using (public.is_commissioner())
-  with check (public.is_commissioner());
+  using (false)
+  with check (false);
 
 create policy "cup_entrants_commissioner_delete"
   on public.cup_entrants for delete
   to authenticated
-  using (public.is_commissioner());
+  using (false);
 
 grant select on table public.cup_competitions to anon, authenticated;
 grant select on table public.cup_weekends to anon, authenticated;

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+  assertLeagueSlugAccess,
   assertSeasonLedgerAccess,
   assertTeamInSeason,
   assertTeamLeagueAccess,
@@ -126,6 +127,30 @@ async function main() {
       userId: "u9",
       role: "commissioner",
       teamId: "team-1",
+    });
+    assert.equal(denied.ok, false);
+  }
+
+  {
+    const supabase = mockClient({
+      leagues: { id: "league-a", slug: "dream-league" },
+      league_owners: {
+        id: "own-1",
+        league_id: "league-a",
+        profile_id: "u2",
+      },
+    });
+    const owner = await assertLeagueSlugAccess(supabase, {
+      userId: "u2",
+      role: "commissioner",
+      leagueSlug: "dream-league",
+    });
+    assert.equal(owner.ok, true);
+
+    const denied = await assertLeagueSlugAccess(supabase, {
+      userId: "u9",
+      role: "commissioner",
+      leagueSlug: "dream-league",
     });
     assert.equal(denied.ok, false);
   }

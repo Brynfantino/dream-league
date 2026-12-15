@@ -45,10 +45,11 @@ create policy "seasons_commissioner_delete"
 -- profiles
 -- ---------------------------------------------------------------------------
 
+-- Self-read only here; later migrations open league-owner / platform-admin reads.
 create policy "profiles_public_read"
   on public.profiles for select
-  to anon, authenticated
-  using (true);
+  to authenticated
+  using (auth.uid() = id);
 
 create policy "profiles_self_update"
   on public.profiles for update
@@ -57,11 +58,12 @@ create policy "profiles_self_update"
   with check (auth.uid() = id);
   -- Role changes for non-commissioners are blocked by prevent_role_self_escalation()
 
+-- Locked until multi-league league_owners policies replace this.
 create policy "profiles_commissioner_update"
   on public.profiles for update
   to authenticated
-  using (public.is_commissioner())
-  with check (public.is_commissioner());
+  using (false)
+  with check (false);
 
 -- ---------------------------------------------------------------------------
 -- teams
@@ -297,21 +299,22 @@ create policy "cup_ties_public_read"
   to anon, authenticated
   using (true);
 
+-- Cup writes locked here; platform_admin policies land in later cup migrations.
 create policy "cup_ties_commissioner_insert"
   on public.cup_ties for insert
   to authenticated
-  with check (public.is_commissioner());
+  with check (false);
 
 create policy "cup_ties_commissioner_update"
   on public.cup_ties for update
   to authenticated
-  using (public.is_commissioner())
-  with check (public.is_commissioner());
+  using (false)
+  with check (false);
 
 create policy "cup_ties_commissioner_delete"
   on public.cup_ties for delete
   to authenticated
-  using (public.is_commissioner());
+  using (false);
 
 -- ---------------------------------------------------------------------------
 -- honours

@@ -61,8 +61,8 @@ create policy "platform_cup_weekends_admin_delete"
 grant select on table public.platform_cup_weekends to anon, authenticated;
 grant insert, update, delete on table public.platform_cup_weekends to authenticated;
 
--- Platform Administration may write cup structure (draw sync from global weekends).
--- Commissioners retain write for operational participation (results), not calendar ownership.
+-- Cup structure writes are Platform Administration only (official draw / calendar
+-- sync). League owners do not mutate another community's cup tables via session.
 
 drop policy if exists "cup_competitions_commissioner_insert" on public.cup_competitions;
 drop policy if exists "cup_competitions_commissioner_update" on public.cup_competitions;
@@ -71,18 +71,18 @@ drop policy if exists "cup_competitions_commissioner_delete" on public.cup_compe
 create policy "cup_competitions_admin_insert"
   on public.cup_competitions for insert
   to authenticated
-  with check (public.is_commissioner() or public.is_platform_admin());
+  with check (public.is_platform_admin());
 
 create policy "cup_competitions_admin_update"
   on public.cup_competitions for update
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin())
-  with check (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin())
+  with check (public.is_platform_admin());
 
 create policy "cup_competitions_admin_delete"
   on public.cup_competitions for delete
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin());
 
 drop policy if exists "cup_weekends_commissioner_insert" on public.cup_weekends;
 drop policy if exists "cup_weekends_commissioner_update" on public.cup_weekends;
@@ -91,18 +91,18 @@ drop policy if exists "cup_weekends_commissioner_delete" on public.cup_weekends;
 create policy "cup_weekends_admin_insert"
   on public.cup_weekends for insert
   to authenticated
-  with check (public.is_commissioner() or public.is_platform_admin());
+  with check (public.is_platform_admin());
 
 create policy "cup_weekends_admin_update"
   on public.cup_weekends for update
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin())
-  with check (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin())
+  with check (public.is_platform_admin());
 
 create policy "cup_weekends_admin_delete"
   on public.cup_weekends for delete
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin());
 
 drop policy if exists "cup_entrants_commissioner_insert" on public.cup_entrants;
 drop policy if exists "cup_entrants_commissioner_update" on public.cup_entrants;
@@ -111,18 +111,18 @@ drop policy if exists "cup_entrants_commissioner_delete" on public.cup_entrants;
 create policy "cup_entrants_admin_insert"
   on public.cup_entrants for insert
   to authenticated
-  with check (public.is_commissioner() or public.is_platform_admin());
+  with check (public.is_platform_admin());
 
 create policy "cup_entrants_admin_update"
   on public.cup_entrants for update
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin())
-  with check (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin())
+  with check (public.is_platform_admin());
 
 create policy "cup_entrants_admin_delete"
   on public.cup_entrants for delete
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin());
 
 drop policy if exists "cup_ties_commissioner_insert" on public.cup_ties;
 drop policy if exists "cup_ties_commissioner_update" on public.cup_ties;
@@ -131,15 +131,15 @@ drop policy if exists "cup_ties_commissioner_delete" on public.cup_ties;
 create policy "cup_ties_admin_insert"
   on public.cup_ties for insert
   to authenticated
-  with check (public.is_commissioner() or public.is_platform_admin());
+  with check (public.is_platform_admin());
 
 create policy "cup_ties_admin_update"
   on public.cup_ties for update
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin())
-  with check (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin())
+  with check (public.is_platform_admin());
 
 create policy "cup_ties_admin_delete"
   on public.cup_ties for delete
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin());

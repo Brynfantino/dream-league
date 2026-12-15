@@ -7,6 +7,66 @@ export type SeasonLedgerAccess =
   | { ok: false; error: string; status: number };
 
 /**
+ * Ensure the signed-in user may operate on a community by slug:
+ * platform admin, or league_owners for that league.
+ */
+export async function assertLeagueSlugAccess(
+  supabase: SupabaseClient,
+  args: { userId: string; role: UserRole; leagueSlug: string },
+): Promise<SeasonLedgerAccess> {
+  const leagueSlug = args.leagueSlug.trim();
+  if (!leagueSlug) {
+    return { ok: false, error: "leagueSlug is required.", status: 400 };
+  }
+
+  if (args.role === "platform_admin") {
+    const { data: league, error } = await supabase
+      .from("leagues")
+      .select("id")
+      .eq("slug", leagueSlug)
+      .maybeSingle();
+    if (error) return { ok: false, error: error.message, status: 500 };
+    if (!league?.id) {
+      return { ok: false, error: "League not found.", status: 404 };
+    }
+    return { ok: true, leagueId: String(league.id) };
+  }
+
+  const { data: league, error: leagueError } = await supabase
+    .from("leagues")
+    .select("id")
+    .eq("slug", leagueSlug)
+    .maybeSingle();
+  if (leagueError) {
+    return { ok: false, error: leagueError.message, status: 500 };
+  }
+  if (!league?.id) {
+    return { ok: false, error: "League not found.", status: 404 };
+  }
+
+  const leagueId = String(league.id);
+  const { data: owner, error: ownerError } = await supabase
+    .from("league_owners")
+    .select("id")
+    .eq("league_id", leagueId)
+    .eq("profile_id", args.userId)
+    .maybeSingle();
+
+  if (ownerError) {
+    return { ok: false, error: ownerError.message, status: 500 };
+  }
+  if (!owner?.id) {
+    return {
+      ok: false,
+      error: "League owner or platform admin access required for this league.",
+      status: 403,
+    };
+  }
+
+  return { ok: true, leagueId };
+}
+
+/**
  * Ensure the signed-in user may write official goal_events for a season:
  * platform admin, or league_owners for that season's league.
  * Also used to gate DELETE after resolving the row's season_id.

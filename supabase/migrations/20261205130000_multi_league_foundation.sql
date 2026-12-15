@@ -70,7 +70,11 @@ create policy leagues_public_read
 create policy league_owners_public_read
   on public.league_owners
   for select
-  using (true);
+  to authenticated
+  using (
+    profile_id = auth.uid()
+    or public.is_platform_admin()
+  );
 
 create policy leagues_platform_write
   on public.leagues

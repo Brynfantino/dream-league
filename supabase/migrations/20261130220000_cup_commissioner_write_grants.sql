@@ -1,5 +1,5 @@
--- Commissioner write privileges for cup administration (Generate Draw).
--- RLS still requires public.is_commissioner(); grants alone are not enough.
+-- Authenticated write grants for cup tables (Generate Draw / platform sync).
+-- RLS still requires public.is_platform_admin(); grants alone are not enough.
 -- Idempotent: re-running GRANT is safe.
 
 grant insert, update, delete on table public.cup_competitions to authenticated;
