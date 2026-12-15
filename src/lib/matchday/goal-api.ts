@@ -63,12 +63,35 @@ export function eventScorerName(e: GoalApiEventRow): string {
   return "";
 }
 
+/** Strip Goal API own-goal markers so "M. Gillesphey (o.g.)" normalizes cleanly. */
+export function stripOwnGoalMarker(scorerName: string): string {
+  return scorerName
+    .replace(/\s*\(o\.?\s*g\.?\)\s*/gi, " ")
+    .replace(/\s+own\s+goals?\s*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * True when the Goal API credits an own goal (usually listed on the benefiting
+ * side with an "(o.g.)" / "own goal" marker). Dream League must not treat that
+ * name as an outfield scorer for the attacking club.
+ */
+export function eventIsOwnGoal(e: GoalApiEventRow): boolean {
+  const name = eventScorerName(e);
+  if (/\(o\.?\s*g\.?\)/i.test(name) || /\bown\s+goals?\b/i.test(name)) {
+    return true;
+  }
+  const detail = String(e.detail ?? e.info ?? "").toLowerCase();
+  return detail.includes("own goal") || detail.includes("o.g");
+}
+
 /**
  * Collapse "D. Calvert-Lewin" and "Dominic Calvert-Lewin" to the same key so
  * Goal API name-form rewrites do not look like a different goal moment.
  */
 export function normalizeMomentScorer(scorerName: string): string {
-  const raw = scorerName.trim().toLowerCase();
+  const raw = stripOwnGoalMarker(scorerName).toLowerCase();
   if (!raw) return "";
   // Already normalized (legacy or current provider ids).
   if (raw.includes("|")) return raw;

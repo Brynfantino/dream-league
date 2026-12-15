@@ -8,5 +8,9 @@ assert.equal(canonicalizeClubName("Spurs"), "TOTTENHAM");
 assert.equal(canonicalizeClubName("Tottenham"), "TOTTENHAM");
 assert.equal(clubKey("Tottenham Hotspur"), "TOTTENHAM");
 assert.equal(clubKey("Hull City"), "HULL");
+assert.equal(canonicalizeClubName("Bradford City"), "BRADFORD");
+assert.equal(canonicalizeClubName("Bradford"), "BRADFORD");
+assert.equal(clubKey("Bradford City"), "BRADFORD");
+assert.equal(clubKey("BRADFORD CITY"), "BRADFORD");
 
 console.log("club-aliases tests passed");

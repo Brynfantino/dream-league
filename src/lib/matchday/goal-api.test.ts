@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import {
+  eventIsOwnGoal,
   goalMomentsMatch,
   goalRowFromWebhookData,
   momentKeyFromProviderEventId,
@@ -8,6 +9,7 @@ import {
   normalizeMomentScorer,
   pickGoalForWebhook,
   stableGoalMomentId,
+  stripOwnGoalMarker,
   validGoalMomentIds,
   type GoalApiEventRow,
 } from "./goal-api";
@@ -49,6 +51,33 @@ assert.equal(normalizeMomentScorer("D. Calvert-Lewin"), "d|calvert-lewin");
 assert.equal(
   normalizeMomentScorer("Dominic Calvert-Lewin"),
   "d|calvert-lewin",
+);
+assert.equal(stripOwnGoalMarker("M. Gillesphey (o.g.)"), "M. Gillesphey");
+assert.equal(normalizeMomentScorer("M. Gillesphey (o.g.)"), "m|gillesphey");
+assert.equal(
+  eventIsOwnGoal({
+    type: "GOAL",
+    homeScorer: "M. Gillesphey (o.g.)",
+    timeNum: 53,
+  }),
+  true,
+);
+assert.equal(
+  eventIsOwnGoal({
+    type: "GOAL",
+    homeScorer: "A. Semenyo",
+    timeNum: 53,
+  }),
+  false,
+);
+assert.equal(
+  stableGoalMomentId({
+    fixtureId: "864904",
+    minute: "53",
+    scorerName: "M. Gillesphey (o.g.)",
+    side: "home",
+  }),
+  "goal:864904:home:53:m|gillesphey",
 );
 
 const cunha8 = stableGoalMomentId({
