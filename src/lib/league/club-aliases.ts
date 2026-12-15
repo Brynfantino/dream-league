@@ -47,6 +47,10 @@ const CLUB_ALIASES: Record<string, string> = {
   HULL: "HULL",
   "HULL CITY": "HULL",
 
+  // Bradford City — Goal API full name vs Dream League short form
+  BRADFORD: "BRADFORD",
+  "BRADFORD CITY": "BRADFORD",
+
   // Tottenham Hotspur — Goal API full name vs Dream League short form
   TOTTENHAM: "TOTTENHAM",
   "TOTTENHAM HOTSPUR": "TOTTENHAM",

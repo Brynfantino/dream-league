@@ -17,6 +17,7 @@ import {
   loadMatchdayOwnershipForLeague,
 } from "@/lib/matchday/ownership";
 import { matchdayStorageMode } from "@/lib/matchday/db";
+import { ensurePendingFixtureRepairs } from "@/lib/matchday/repair-fixture";
 import { reattributeMatchdayEventsForOwnership } from "@/lib/matchday/reattribute-events";
 import {
   isMatchdayLive,
@@ -73,6 +74,14 @@ export async function loadGameweekTracker(
   const gameweek =
     resolveGameweekById(gameweekId) ?? resolveGameweek();
   const ownership = loadMatchdayOwnershipForLeague(slug);
+
+  // One-shot post-deploy repairs (e.g. Bradford City alias + Semenyo OG).
+  // No-ops once marker rows exist; uses GOAL_API_KEY when configured.
+  try {
+    await ensurePendingFixtureRepairs();
+  } catch (error) {
+    console.error("matchday pending fixture repair failed", error);
+  }
 
   const [rawEvents, baseline] = await Promise.all([
     listMatchdayEventsInRange(gameweek.startsAt, gameweek.endsAt, 500),

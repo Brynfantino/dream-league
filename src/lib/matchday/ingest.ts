@@ -1,6 +1,7 @@
 import { matchdayStorageIsDurable, matchdayStorageMode } from "./db";
 import { emitCupUpdatesForEvent } from "./emit-cup-updates";
 import {
+  eventIsOwnGoal,
   eventMinute,
   eventScorerName,
   eventSide,
@@ -11,6 +12,7 @@ import {
   momentKeyFromProviderEventId,
   pickGoalForWebhook,
   stableGoalMomentId,
+  stripOwnGoalMarker,
   type GoalApiEventRow,
 } from "./goal-api";
 import {
@@ -81,7 +83,11 @@ async function insertDreamLeagueGoalMoment(args: {
   const side = eventSide(args.goalRow);
   if (!side) return inserted;
 
-  const scorerName = eventScorerName(args.goalRow);
+  const rawScorerName = eventScorerName(args.goalRow);
+  const ownGoal = eventIsOwnGoal(args.goalRow);
+  // Display / match own-goal names without the "(o.g.)" suffix so moment ids
+  // stay stable if Goal API later drops the marker.
+  const scorerName = stripOwnGoalMarker(rawScorerName) || rawScorerName;
   const scorerTeam = side === "home" ? args.home : args.away;
   const concededBy = side === "home" ? args.away : args.home;
   const minute = eventMinute(args.goalRow);
@@ -95,11 +101,12 @@ async function insertDreamLeagueGoalMoment(args: {
   // Skip minute-drift duplicates (e.g. already stored as 8', API now says 10').
   const existingForFixture = await listMatchdayEventsForFixture(args.fixtureId);
 
-  // Store one Matchday card when any fan-out community owns the asset
-  // (prefer Dream League attribution for the shared feed headline).
-  const outfield = scorerName
-    ? pickOutfieldAttribution(scorerName, scorerTeam, args.ownerships)
-    : null;
+  // Own goals are credited to the benefiting side by Goal API, but the named
+  // player is from the conceding club — never award Dream League GF for them.
+  const outfield =
+    !ownGoal && scorerName
+      ? pickOutfieldAttribution(scorerName, scorerTeam, args.ownerships)
+      : null;
   if (outfield) {
     if (
       !alreadyHasMoment(existingForFixture, momentId, "outfield_goal")
@@ -141,7 +148,7 @@ async function insertDreamLeagueGoalMoment(args: {
         occurredOn: args.occurredOn,
         minute,
         headline: `${conceded.gk.club} concede — ${conceded.gk.team} −1`,
-        detail: `Goal by ${scorerName || "unknown"} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
+        detail: `${ownGoal ? "Own goal by" : "Goal by"} ${scorerName || "unknown"} (${scorerTeam}) · ${args.fixtureLabel}${minute ? ` · ${minute}'` : ""}`,
         goalkeeperClub: conceded.gk.club,
         dreamLeagueTeam: conceded.gk.team,
         fixtureLabel: args.fixtureLabel,
@@ -161,6 +168,68 @@ async function insertDreamLeagueGoalMoment(args: {
   }
 
   return inserted;
+}
+
+/**
+ * Reconcile + backfill Matchday rows from the live Goal API events list.
+ * Shared by score.changed, match.finished, and manual fixture repair.
+ */
+async function reconcileAndBackfillFixture(args: {
+  fixtureId: string;
+  home: string;
+  away: string;
+  fixtureLabel: string;
+  leagueName: string | null;
+  occurredOn: string;
+  ownerships: MatchdayOwnership[];
+  webhook: GoalApiWebhookPayload;
+  apiKey: string;
+  eventName: string;
+}): Promise<IngestResult> {
+  const storageMode = matchdayStorageMode();
+  const inserted: MatchdayLiveEvent[] = [];
+  const removed: MatchdayLiveEvent[] = [];
+
+  const events = await fetchFixtureEvents(args.fixtureId, args.apiKey);
+  const reconcile = await reconcileFixtureMatchdayEvents({
+    fixtureId: args.fixtureId,
+    apiEvents: events,
+  });
+  removed.push(...reconcile.removed);
+  inserted.push(...reconcile.inserted);
+  await syncOfficialLedger({ inserted, removed });
+
+  const backfilled: MatchdayLiveEvent[] = [];
+  for (const goalRow of events.filter(eventLooksLikeGoal)) {
+    backfilled.push(
+      ...(await insertDreamLeagueGoalMoment({
+        goalRow,
+        fixtureId: args.fixtureId,
+        home: args.home,
+        away: args.away,
+        fixtureLabel: args.fixtureLabel,
+        leagueName: args.leagueName,
+        occurredOn: args.occurredOn,
+        ownerships: args.ownerships,
+        webhook: args.webhook,
+      })),
+    );
+  }
+  inserted.push(...backfilled);
+  if (backfilled.length > 0) {
+    await syncOfficialLedger({ inserted: backfilled, removed: [] });
+  }
+
+  return {
+    handled: args.eventName,
+    inserted,
+    removed,
+    ignoredReason:
+      inserted.length === 0 && removed.length === 0
+        ? "no_matchday_rows_to_reverse"
+        : undefined,
+    storageMode,
+  };
 }
 
 /**
@@ -214,9 +283,9 @@ export async function ingestGoalApiWebhook(
   const inserted: MatchdayLiveEvent[] = [];
   const removed: MatchdayLiveEvent[] = [];
 
-  // Kick-off / full-time webhooks are acknowledged but not shown — they add
-  // noise for Dream League managers without changing GF/GA.
-  if (eventName === "match.started" || eventName === "match.finished") {
+  // Kick-off is noise; full-time still reconciles so late scorer rewrites
+  // (e.g. Semenyo → own goal) land after the final whistle.
+  if (eventName === "match.started") {
     return {
       handled: eventName,
       inserted,
@@ -226,8 +295,8 @@ export async function ingestGoalApiWebhook(
     };
   }
 
-  // VAR / offside / provider correction — score moved without a new goal.
-  if (eventName === "score.changed") {
+  // VAR / offside / provider correction — and end-of-match safety net.
+  if (eventName === "score.changed" || eventName === "match.finished") {
     if (!fixtureId) {
       return {
         handled: eventName,
@@ -247,47 +316,18 @@ export async function ingestGoalApiWebhook(
         storageMode,
       };
     }
-    const events = await fetchFixtureEvents(fixtureId, apiKey);
-    const reconcile = await reconcileFixtureMatchdayEvents({
+    return reconcileAndBackfillFixture({
       fixtureId,
-      apiEvents: events,
+      home,
+      away,
+      fixtureLabel,
+      leagueName,
+      occurredOn,
+      ownerships,
+      webhook: payload,
+      apiKey,
+      eventName,
     });
-    removed.push(...reconcile.removed);
-    inserted.push(...reconcile.inserted);
-    await syncOfficialLedger({ inserted, removed });
-
-    // Backfill any live Goal API goals we missed (e.g. earlier webhook race).
-    const backfilled: MatchdayLiveEvent[] = [];
-    for (const goalRow of events.filter(eventLooksLikeGoal)) {
-      backfilled.push(
-        ...(await insertDreamLeagueGoalMoment({
-          goalRow,
-          fixtureId,
-          home,
-          away,
-          fixtureLabel,
-          leagueName,
-          occurredOn,
-          ownerships,
-          webhook: payload,
-        })),
-      );
-    }
-    inserted.push(...backfilled);
-    if (backfilled.length > 0) {
-      await syncOfficialLedger({ inserted: backfilled, removed: [] });
-    }
-
-    return {
-      handled: eventName,
-      inserted,
-      removed,
-      ignoredReason:
-        inserted.length === 0 && removed.length === 0
-          ? "no_matchday_rows_to_reverse"
-          : undefined,
-      storageMode,
-    };
   }
 
   if (eventName !== "goal.scored") {
