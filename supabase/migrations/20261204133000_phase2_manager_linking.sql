@@ -55,11 +55,13 @@ end;
 $$;
 
 drop policy if exists "profiles_commissioner_update" on public.profiles;
+-- Temporary: platform admin only. League-owner profile updates land in
+-- 20261215223000_cup_profiles_league_scope.sql once league_owners exists.
 create policy "profiles_commissioner_update"
   on public.profiles for update
   to authenticated
-  using (public.is_commissioner() or public.is_platform_admin())
-  with check (public.is_commissioner() or public.is_platform_admin());
+  using (public.is_platform_admin())
+  with check (public.is_platform_admin());
 
 drop policy if exists "team_managers_commissioner_insert" on public.team_managers;
 create policy "team_managers_commissioner_insert"

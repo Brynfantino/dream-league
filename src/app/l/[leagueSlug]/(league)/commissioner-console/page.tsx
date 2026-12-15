@@ -11,6 +11,7 @@ import {
 import { canAccessCommissionerConsole } from "@/lib/auth/roles";
 import { loadActiveSeasonForLeagueSlug } from "@/lib/league/active-season";
 import { leaguePath } from "@/lib/league/paths";
+import { assertLeagueSlugAccess } from "@/lib/supabase/assert-season-ledger-access";
 import { getCurrentProfile, getSessionUser } from "@/lib/supabase/auth";
 import { SUPABASE_UNCONFIGURED_HINT } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
@@ -57,7 +58,7 @@ async function CommissionerConsoleContent({
 
   const session = await getSessionUser();
   const profile = session ? await getCurrentProfile() : null;
-  if (!canAccessCommissionerConsole(profile?.role)) {
+  if (!session || !canAccessCommissionerConsole(profile?.role)) {
     return (
       <AccessDenied message="Commissioner Console is limited to commissioners and platform admins. Sign in with the right account, or ask a platform admin to promote you." />
     );
@@ -69,6 +70,17 @@ async function CommissionerConsoleContent({
       <p className="border-l-4 border-pitch-300 py-2 pl-3 text-sm text-pitch-700">
         {SUPABASE_UNCONFIGURED_HINT}
       </p>
+    );
+  }
+
+  const leagueAccess = await assertLeagueSlugAccess(supabase, {
+    userId: session.id,
+    role: profile!.role,
+    leagueSlug,
+  });
+  if (!leagueAccess.ok) {
+    return (
+      <AccessDenied message="Commissioner Console is limited to owners of this league. Switch franchise community, or ask a platform admin to grant ownership." />
     );
   }
 
